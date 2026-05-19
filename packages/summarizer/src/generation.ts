@@ -21,6 +21,14 @@ export interface GenerateDailyJournalResult {
   error?: string;
 }
 
+export interface GenerateDailyJournalForDateOptions {
+  appDir: string;
+  storage: LocalStorage;
+  date: string;
+  env: Record<string, string | undefined>;
+  summarize: Summarize;
+}
+
 export interface GenerateSessionDigestOptions {
   appDir: string;
   storage: LocalStorage;
@@ -85,6 +93,18 @@ export async function generateDailyJournal(options: GenerateDailyJournalOptions)
     options.storage.storeJournalEntry(entry);
     return { status: "generation_failed", journal: entry, prompt, error: entry.metadata.error as string };
   }
+}
+
+export async function generateDailyJournalForDate(options: GenerateDailyJournalForDateOptions): Promise<GenerateDailyJournalResult> {
+  const messages = options.storage.listMessagesForDate(options.date);
+  return generateDailyJournal({
+    appDir: options.appDir,
+    storage: options.storage,
+    date: options.date,
+    env: options.env,
+    messages,
+    summarize: options.summarize,
+  });
 }
 
 export async function generateSessionDigest(options: GenerateSessionDigestOptions): Promise<GenerateSessionDigestResult> {

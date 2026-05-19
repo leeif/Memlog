@@ -219,6 +219,21 @@ interface MessageTraceDbRow {
   provenance_id: string;
 }
 
+interface MessageWithProvenanceDbRow {
+  id: string;
+  conversation_id: string;
+  source: string;
+  session_id: string;
+  actor: string;
+  content: string;
+  occurred_at: string;
+  raw_event_id: string;
+  metadata_json: string;
+  provenance_id: string;
+  transcript_path: string | null;
+  provenance_metadata_json: string;
+}
+
 interface ProvenanceLinkDbRow {
   id: string;
   source: string;
@@ -364,6 +379,40 @@ export class LocalStorage {
       rawEventId: row.raw_event_id,
       provenanceId: row.provenance_id,
     };
+  }
+
+  listMessagesForDate(date: string): Message[] {
+    const rows = this.database
+      .prepare(
+        `SELECT messages.id, messages.conversation_id, messages.source, messages.session_id, messages.actor, messages.content, messages.occurred_at, messages.raw_event_id, messages.metadata_json,
+                provenance_links.id AS provenance_id, provenance_links.transcript_path, provenance_links.metadata_json AS provenance_metadata_json
+         FROM messages
+         JOIN provenance_links ON provenance_links.id = messages.provenance_id
+         WHERE messages.occurred_at LIKE ?
+         ORDER BY messages.occurred_at, messages.id`,
+      )
+      .all(`${date}%`) as MessageWithProvenanceDbRow[];
+
+    return rows.map((row) => MessageSchema.parse({
+      id: row.id,
+      conversationId: row.conversation_id,
+      source: row.source,
+      sessionId: row.session_id,
+      actor: row.actor,
+      content: row.content,
+      occurredAt: row.occurred_at,
+      rawEventId: row.raw_event_id,
+      provenance: {
+        id: row.provenance_id,
+        source: row.source,
+        sessionId: row.session_id,
+        rawEventId: row.raw_event_id,
+        messageId: row.id,
+        transcriptPath: row.transcript_path ?? undefined,
+        metadata: JSON.parse(row.provenance_metadata_json) as Record<string, unknown>,
+      },
+      metadata: JSON.parse(row.metadata_json) as Record<string, unknown>,
+    }));
   }
 
   getRawPayloadPointer(rawEventId: string): RawPayloadPointer | undefined {
