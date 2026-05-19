@@ -95,7 +95,7 @@ Dependencies: B3
 
 Description: Implement the source adapter contract and hook install/test/uninstall flows. Bare `memoryforhuman hooks install` must be interactive in a TTY: detect supported agents, show status/capture mode, support multi-select, preview changes, and confirm before writing. Non-TTY mode must require explicit arguments and never hang.
 
-### Task B6: Normalization, provenance, and source-open actions
+### Task B6: ✅ DONE Normalization, provenance, and source-open actions
 
 Files: Create `packages/adapters/src/normalize.ts`, `packages/adapters/src/open-source.ts`, `packages/adapters/test/fixtures/*.json`, `packages/adapters/test/normalize.test.ts`, `packages/adapters/test/open-source.test.ts`, `packages/daemon/src/routes/open.ts`
 

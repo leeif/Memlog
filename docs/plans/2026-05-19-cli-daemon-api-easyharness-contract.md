@@ -123,11 +123,11 @@ complex
 ## Task B6: Normalization, provenance, and source-open actions
 
 ### Acceptance Criteria
-- [ ] AC-B6.1: Fixture payloads for all six Phase 1 sources normalize into common `Conversation`, `Message`, and `ProvenanceLink` records.
-- [ ] AC-B6.2: A payload missing `transcript_path` still produces provenance containing source and session ID.
-- [ ] AC-B6.3: An invalid or malicious provenance ID cannot execute arbitrary shell commands.
-- [ ] AC-B6.4: Source-open action is returned only when the adapter declares a safe opener for the stored provenance.
-- [ ] AC-B6.5: System/boilerplate messages and oversized tool responses are represented as filter/cut decisions for summary context without deleting the original raw event or normalized provenance.
+- [x] AC-B6.1: Fixture payloads for all six Phase 1 sources normalize into common `Conversation`, `Message`, and `ProvenanceLink` records.
+- [x] AC-B6.2: A payload missing `transcript_path` still produces provenance containing source and session ID.
+- [x] AC-B6.3: An invalid or malicious provenance ID cannot execute arbitrary shell commands.
+- [x] AC-B6.4: Source-open action is returned only when the adapter declares a safe opener for the stored provenance.
+- [x] AC-B6.5: System/boilerplate messages and oversized tool responses are represented as filter/cut decisions for summary context without deleting the original raw event or normalized provenance.
 
 ### Architectural Constraints
 - Open actions must be generated from stored provenance plus adapter code, never directly from raw hook input.

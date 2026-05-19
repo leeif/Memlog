@@ -27,3 +27,9 @@
 - **Gotcha**: Returning preview data is not enough for an interactive CLI contract; tests must prove preview text is emitted before cancellation or install writes.
 - **Codebase note**: Hook installers use Memory for Human managed blocks inside source-specific `hooks.json` files under a caller-provided config root, preserving non-managed user content.
 - **Evaluator insight**: Regression guards need failure-path tests, not just happy-path preservation. Injecting a failing writer proved existing user config survives install write errors.
+
+### Task B6: Normalization, provenance, and source-open actions — PASS
+- **Pattern**: Source-open actions must flow through stored provenance plus adapter code. Keep the daemon route storage-backed and let adapters opt into safe open commands.
+- **Gotcha**: Shape/count fixture tests are too weak for adapter regression guards. Use exact `toEqual` locks for normalized outputs across every existing source fixture.
+- **Codebase note**: Summary context is a derived view: system/boilerplate messages are excluded, oversized tool responses become pointer-backed previews, and raw/provenance records remain untouched.
+- **Evaluator insight**: Functional ACs can pass while regression guard still fails; evaluator required exact full-structure assertions before accepting B6.
