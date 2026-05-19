@@ -30,11 +30,11 @@ medium
 ## Task B2: Local storage and migrations
 
 ### Acceptance Criteria
-- [ ] AC-B2.1: Storing a raw event creates a JSON file under `raw-events/<source>/<date>/` and a SQLite `raw_events` row containing source, hash, payload path, and status.
-- [ ] AC-B2.2: Storing the same source/hash twice does not create duplicate normalized conversation/message records.
-- [ ] AC-B2.3: A malformed payload is persisted as a raw event and marked `normalization_failed` without deleting the raw JSON file.
-- [ ] AC-B2.4: A normalized message row can be traced to one raw event row and one provenance link row.
-- [ ] AC-B2.5: Oversized raw payload content can be stored behind a `RawPayloadPointer` while SQLite stores the pointer, byte size, hash, and status.
+- [x] AC-B2.1: Storing a raw event creates a JSON file under `raw-events/<source>/<date>/` and a SQLite `raw_events` row containing source, hash, payload path, and status.
+- [x] AC-B2.2: Storing the same source/hash twice does not create duplicate normalized conversation/message records.
+- [x] AC-B2.3: A malformed payload is persisted as a raw event and marked `normalization_failed` without deleting the raw JSON file.
+- [x] AC-B2.4: A normalized message row can be traced to one raw event row and one provenance link row.
+- [x] AC-B2.5: Oversized raw payload content can be stored behind a `RawPayloadPointer` while SQLite stores the pointer, byte size, hash, and status.
 
 ### Architectural Constraints
 - Raw event file writes must happen before normalized records are created.

@@ -55,7 +55,7 @@ Dependencies: none
 
 Description: Establish the monorepo-style TypeScript foundation and shared domain schemas used by CLI, daemon, adapters, storage, summarizer, and web API contracts. Define typed entities for sources, raw events, raw payload/blob pointers, conversations, messages, provenance links, summary context items, session digests, journal entries, journal citations, model providers, and summary model config. Do not add tag, keyword, or graph entities in Phase 1.
 
-### Task B2: Local storage and migrations
+### Task B2: ✅ DONE Local storage and migrations
 
 Files: Create `packages/storage/src/index.ts`, `packages/storage/src/migrations/001_initial.sql`, `packages/storage/test/storage.test.ts`
 
