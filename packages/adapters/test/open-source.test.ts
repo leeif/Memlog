@@ -14,6 +14,7 @@ describe("source-open actions", () => {
       resolveSourceOpenAction({
         provenanceId: "p-safe",
         provenance: { id: "p-safe", source: "opencode", sessionId: "s1", rawEventId: "raw1", metadata: {} },
+        openSource: () => ({ status: "open_unavailable", provenance: { source: "opencode", sessionId: "s1" } }),
       }),
     ).toMatchObject({ status: "open_unavailable", provenance: { source: "opencode", sessionId: "s1" } });
   });
@@ -22,6 +23,7 @@ describe("source-open actions", () => {
     expect(
       resolveSourceOpenAction({
         provenanceId: "p-safe",
+        openSource: (provenance) => ({ status: "open_available", command: "open", args: [String(provenance.transcriptPath)], provenance }),
         provenance: {
           id: "p-safe",
           source: "claude-code",
@@ -38,7 +40,7 @@ describe("source-open actions", () => {
     expect(
       resolveSourceOpenAction({
         provenanceId: "p-safe",
-        adapterCanOpen: false,
+        openSource: () => ({ status: "open_unavailable", provenance: {} }),
         provenance: {
           id: "p-safe",
           source: "claude-code",

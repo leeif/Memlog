@@ -82,8 +82,9 @@ export function buildSummaryContext(options: BuildSummaryContextOptions): Summar
   return options.messages.flatMap((message) => {
     const oversizedTool = message.actor === "tool" && message.content.length > toolPreviewLimit;
     const systemMessage = message.actor === "system";
+    const boilerplateMessage = isBoilerplateMessage(message.content);
 
-    if (systemMessage) {
+    if (systemMessage || boilerplateMessage) {
       return [];
     }
 
@@ -113,6 +114,10 @@ export function buildSummaryContext(options: BuildSummaryContextOptions): Summar
       metadata: {},
     })];
   });
+}
+
+function isBoilerplateMessage(content: string): boolean {
+  return /memoryforhuman boilerplate|hook heartbeat/i.test(content);
 }
 
 function readString(value: unknown): string | undefined {

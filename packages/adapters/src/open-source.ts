@@ -1,9 +1,10 @@
 import type { ProvenanceLink } from "../../core/src/domain.js";
+import { getAdapter, type AdapterOpenResult } from "./index.js";
 
 export interface ResolveSourceOpenActionOptions {
   provenanceId: string;
   provenance?: ProvenanceLink;
-  adapterCanOpen?: boolean;
+  openSource?: (provenance: ProvenanceLink) => AdapterOpenResult;
 }
 
 export type SourceOpenAction =
@@ -21,8 +22,11 @@ export function resolveSourceOpenAction(options: ResolveSourceOpenActionOptions)
     return { status: "not_found" };
   }
 
-  if (options.adapterCanOpen !== false && options.provenance.source === "claude-code" && options.provenance.transcriptPath) {
-    return { status: "open_available", command: "open", args: [options.provenance.transcriptPath], provenance: options.provenance };
+  const adapterOpen = options.openSource ?? getAdapter(options.provenance.source)?.openSource;
+  const result = adapterOpen?.(options.provenance);
+
+  if (result?.status === "open_available" && result.command === "open" && result.args) {
+    return { status: "open_available", command: "open", args: result.args, provenance: options.provenance };
   }
 
   return { status: "open_unavailable", provenance: options.provenance };

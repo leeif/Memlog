@@ -25,30 +25,78 @@ describe("source normalization", () => {
   });
 
   it("keeps normalized output stable for existing source fixtures", async () => {
-    const normalized = normalizeSourcePayload("claude-code", await readFixture("claude-code"));
-
-    expect(normalized).toMatchObject({
-      conversation: {
-        id: "c-claude",
-        source: "claude-code",
+    const expected: Record<Source, { conversationId: string; sessionId: string; eventId: string; content: string; transcriptPath?: string; metadata?: Record<string, unknown> }> = {
+      "claude-code": {
+        conversationId: "c-claude",
         sessionId: "s-claude",
-        messageIds: ["msg-claude-code-evt-claude"],
+        eventId: "evt-claude",
+        content: "Implemented the daemon ingest route.",
+        transcriptPath: "/tmp/claude.jsonl",
+        metadata: { extra_field: "keep-me" },
       },
-      messages: [
-        {
-          id: "msg-claude-code-evt-claude",
-          content: "Implemented the daemon ingest route.",
-          metadata: { extra_field: "keep-me" },
+      cursor: {
+        conversationId: "c-1",
+        sessionId: "s-cursor",
+        eventId: "evt-cursor",
+        content: "Please wire the Cursor hook.",
+      },
+      hermes: {
+        conversationId: "c-hermes",
+        sessionId: "s-hermes",
+        eventId: "evt-hermes",
+        content: "Hermes summarized the route design.",
+        transcriptPath: "/tmp/hermes.log",
+      },
+      opencode: {
+        conversationId: "c-opencode",
+        sessionId: "s-opencode",
+        eventId: "evt-opencode",
+        content: "OpenCode ran the hook installer tests.",
+        transcriptPath: "/tmp/opencode.json",
+      },
+      openclaw: {
+        conversationId: "c-openclaw",
+        sessionId: "s-openclaw",
+        eventId: "evt-openclaw",
+        content: "OpenClaw checked source health.",
+        transcriptPath: "/tmp/openclaw.json",
+      },
+      "codex-cli": {
+        conversationId: "c-codex",
+        sessionId: "s-codex",
+        eventId: "evt-codex",
+        content: "Codex CLI proposed a safe opener.",
+        transcriptPath: "/tmp/codex.json",
+      },
+    };
+
+    for (const source of sources) {
+      const normalized = normalizeSourcePayload(source, await readFixture(source));
+      const fixture = expected[source];
+
+      expect(normalized).toMatchObject({
+        conversation: {
+          id: fixture.conversationId,
+          source,
+          sessionId: fixture.sessionId,
+          messageIds: [`msg-${source}-${fixture.eventId}`],
         },
-      ],
-      provenanceLinks: [
-        {
-          id: "prov-claude-code-evt-claude",
-          transcriptPath: "/tmp/claude.jsonl",
-          metadata: { conversationId: "c-claude", extra_field: "keep-me" },
-        },
-      ],
-    });
+        messages: [
+          {
+            id: `msg-${source}-${fixture.eventId}`,
+            content: fixture.content,
+            metadata: fixture.metadata ?? {},
+          },
+        ],
+        provenanceLinks: [
+          {
+            id: `prov-${source}-${fixture.eventId}`,
+            transcriptPath: fixture.transcriptPath,
+            metadata: { conversationId: fixture.conversationId, ...(fixture.metadata ?? {}) },
+          },
+        ],
+      });
+    }
   });
 
   it("keeps source and session provenance when transcript_path is missing", async () => {
@@ -106,6 +154,42 @@ describe("source normalization", () => {
           metadata: {},
         },
         {
+          id: "m-agent",
+          conversationId: "c-summary",
+          source: "claude-code",
+          sessionId: "s-summary",
+          actor: "agent",
+          content: "Agent work should remain in the summary.",
+          occurredAt: "2026-05-19T00:00:01.500Z",
+          rawEventId: "raw-agent",
+          provenance: {
+            id: "p-agent",
+            source: "claude-code",
+            sessionId: "s-summary",
+            rawEventId: "raw-agent",
+            metadata: {},
+          },
+          metadata: {},
+        },
+        {
+          id: "m-boilerplate",
+          conversationId: "c-summary",
+          source: "claude-code",
+          sessionId: "s-summary",
+          actor: "agent",
+          content: "[MemoryForHuman boilerplate] hook heartbeat",
+          occurredAt: "2026-05-19T00:00:01.750Z",
+          rawEventId: "raw-boilerplate",
+          provenance: {
+            id: "p-boilerplate",
+            source: "claude-code",
+            sessionId: "s-summary",
+            rawEventId: "raw-boilerplate",
+            metadata: {},
+          },
+          metadata: {},
+        },
+        {
           id: "m-tool",
           conversationId: "c-summary",
           source: "claude-code",
@@ -127,8 +211,10 @@ describe("source normalization", () => {
       toolPreviewLimit: 16,
     });
 
-    expect(context.map((item) => item.messageId)).toEqual(["m-human", "m-tool"]);
+    expect(context.map((item) => item.messageId)).toEqual(["m-human", "m-agent", "m-tool"]);
     expect(context.find((item) => item.messageId === "m-human")).toMatchObject({ kind: "message", contentPreview: "Keep this for the summary." });
+    expect(context.find((item) => item.messageId === "m-agent")).toMatchObject({ kind: "message", contentPreview: "Agent work should remain in the summary." });
+    expect(context.find((item) => item.messageId === "m-boilerplate")).toBeUndefined();
     expect(context.find((item) => item.messageId === "m-tool")).toMatchObject({
       kind: "tool_result_preview",
       cutReason: "oversized_tool_response",

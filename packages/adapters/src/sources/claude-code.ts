@@ -1,3 +1,16 @@
-import { createManagedHookAdapter } from "../index.js";
+import { createManagedHookAdapter, type HookAdapter } from "../index.js";
 
-export const claudeCodeAdapter = createManagedHookAdapter("claude-code", "Claude Code");
+const baseAdapter = createManagedHookAdapter("claude-code", "Claude Code");
+
+export const claudeCodeAdapter: HookAdapter = {
+  ...baseAdapter,
+  openSource: (provenance) => {
+    const transcriptPath = typeof provenance.transcriptPath === "string" ? provenance.transcriptPath : undefined;
+
+    if (!transcriptPath) {
+      return { status: "open_unavailable", provenance };
+    }
+
+    return { status: "open_available", command: "open", args: [transcriptPath], provenance };
+  },
+};

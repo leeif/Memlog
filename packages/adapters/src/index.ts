@@ -55,7 +55,9 @@ export interface AdapterNormalizedPayload {
 }
 
 export interface AdapterOpenResult {
-  status: "open_unavailable";
+  status: "open_unavailable" | "open_available";
+  command?: "open";
+  args?: string[];
   provenance: Record<string, unknown>;
 }
 
