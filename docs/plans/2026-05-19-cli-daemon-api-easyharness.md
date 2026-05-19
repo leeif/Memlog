@@ -115,7 +115,7 @@ Dependencies: B4, B6
 
 Description: Generate cited session digests and daily journal entries using the configured model provider. Build summary context from normalized messages after deterministic filter/cut processing: duplicate normalized messages, system/boilerplate messages, and oversized tool responses should not be fed to the model verbatim, but the raw source data must remain available through provenance. Every generated summary bullet must have structured citation records pointing to source/session/message/transcript provenance.
 
-### Task B8: Safety, privacy, and backend documentation
+### Task B8: ✅ DONE Safety, privacy, and backend documentation
 
 Files: Create `packages/daemon/src/security.ts`, `packages/daemon/test/security.test.ts`, `packages/adapters/test/failure-isolation.test.ts`, `docs/setup/backend.md`
 

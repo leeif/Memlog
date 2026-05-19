@@ -173,10 +173,10 @@ complex
 ## Task B8: Safety, privacy, and backend documentation
 
 ### Acceptance Criteria
-- [ ] AC-B8.1: Generated hook scripts fail fast when the daemon is unavailable.
-- [ ] AC-B8.2: Daemon APIs never return plaintext model credential values.
-- [ ] AC-B8.3: Source health includes last success, last failure, and adapter version.
-- [ ] AC-B8.4: `docs/setup/backend.md` documents hook removal, local data deletion, model auth setup, Phase 1 source boundaries, the raw + summary-only pipeline, and the explicit Phase 1 exclusion of tag/keyword/`[[link]]` indexing.
+- [x] AC-B8.1: Generated hook scripts fail fast when the daemon is unavailable.
+- [x] AC-B8.2: Daemon APIs never return plaintext model credential values.
+- [x] AC-B8.3: Source health includes last success, last failure, and adapter version.
+- [x] AC-B8.4: `docs/setup/backend.md` documents hook removal, local data deletion, model auth setup, Phase 1 source boundaries, the raw + summary-only pipeline, and the explicit Phase 1 exclusion of tag/keyword/`[[link]]` indexing.
 
 ### Architectural Constraints
 - Logs and API responses must redact credential values.
