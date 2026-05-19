@@ -231,10 +231,11 @@ describe("source normalization", () => {
       toolPreviewLimit: 16,
     });
 
-    expect(context.map((item) => item.messageId)).toEqual(["m-human", "m-agent", "m-tool"]);
+    expect(context.map((item) => item.messageId)).toEqual(["m-system", "m-human", "m-agent", "m-boilerplate", "m-tool"]);
+    expect(context.find((item) => item.messageId === "m-system")).toMatchObject({ cutReason: "system_or_boilerplate", provenanceIds: ["p-system"] });
     expect(context.find((item) => item.messageId === "m-human")).toMatchObject({ kind: "message", contentPreview: "Keep this for the summary." });
     expect(context.find((item) => item.messageId === "m-agent")).toMatchObject({ kind: "message", contentPreview: "Agent work should remain in the summary." });
-    expect(context.find((item) => item.messageId === "m-boilerplate")).toBeUndefined();
+    expect(context.find((item) => item.messageId === "m-boilerplate")).toMatchObject({ cutReason: "system_or_boilerplate", provenanceIds: ["p-boilerplate"] });
     expect(context.find((item) => item.messageId === "m-tool")).toMatchObject({
       kind: "tool_result_preview",
       cutReason: "oversized_tool_response",
@@ -244,5 +245,28 @@ describe("source normalization", () => {
         status: "stored",
       },
     });
+  });
+
+  it("represents repeated normalized messages as duplicate cut decisions", () => {
+    const first = normalizeSourcePayload("cursor", {
+      eventId: "evt-dup-1",
+      sessionId: "s-dup",
+      conversationId: "c-dup",
+      actor: "agent",
+      content: "Repeated normalized content.",
+    }).messages[0];
+    const second = normalizeSourcePayload("cursor", {
+      eventId: "evt-dup-2",
+      sessionId: "s-dup",
+      conversationId: "c-dup",
+      actor: "agent",
+      content: "Repeated normalized content.",
+    }).messages[0];
+
+    const context = buildSummaryContext({ sessionId: "s-dup", messages: [first, second] });
+
+    expect(context).toHaveLength(2);
+    expect(context[0]).toMatchObject({ messageId: first.id, cutReason: undefined });
+    expect(context[1]).toMatchObject({ messageId: second.id, cutReason: "duplicate", provenanceIds: [second.provenance.id] });
   });
 });

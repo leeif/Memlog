@@ -27,6 +27,38 @@ describe("daemon ingest API", () => {
     expect(storage.countRows("raw_events")).toBe(1);
   });
 
+  it("normalizes ingested events into messages and provenance for journal generation", async () => {
+    const storage = createStorage({ appDir: await createTempAppDir() });
+    const server = createDaemonServer({ storage });
+
+    const response = await server.inject({
+      method: "POST",
+      url: "/api/ingest/claude-code",
+      payload: {
+        eventId: "evt-normalized-http",
+        sessionId: "s-normalized-http",
+        conversationId: "c-normalized-http",
+        actor: "human",
+        content: "This daemon-ingested event should reach the journal pipeline.",
+        occurredAt: "2026-05-19T02:03:04.000Z",
+      },
+    });
+
+    const messages = storage.listMessagesForDate("2026-05-19");
+
+    expect(response.statusCode).toBe(200);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatchObject({
+      id: "msg-claude-code-evt-normalized-http",
+      rawEventId: "raw-claude-code-evt-normalized-http",
+      content: "This daemon-ingested event should reach the journal pipeline.",
+      provenance: {
+        id: "prov-claude-code-evt-normalized-http",
+        rawEventId: "raw-claude-code-evt-normalized-http",
+      },
+    });
+  });
+
   it("rejects unsupported sources without writing raw events", async () => {
     const storage = createStorage({ appDir: await createTempAppDir() });
     const server = createDaemonServer({ storage });

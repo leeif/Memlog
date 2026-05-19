@@ -1,3 +1,4 @@
+import { normalizeSourcePayload } from "../../../adapters/src/normalize.js";
 import type { Source } from "../../../core/src/index.js";
 import { SourceSchema } from "../../../core/src/index.js";
 import type { LocalStorage, StoredRawEvent } from "../../../storage/src/index.js";
@@ -48,6 +49,8 @@ export async function ingestPayload(storage: LocalStorage, source: Source, paylo
     },
     metadata,
     status: "captured",
+  }, {
+    normalize: (storedRawEvent) => normalizeSourcePayload(source, storedRawEvent.payload),
   });
 
   return {

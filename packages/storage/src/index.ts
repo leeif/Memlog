@@ -327,6 +327,7 @@ export class LocalStorage {
 
       if (normalized) {
         this.storeNormalizedRecords(normalized);
+        this.database.prepare("UPDATE raw_events SET status = ? WHERE id = ?").run("normalized", rawEvent.id);
       }
     }
 

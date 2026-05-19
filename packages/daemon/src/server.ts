@@ -6,6 +6,7 @@ import { getModelsResponse } from "./routes/models.js";
 import { getOpenActionFromStorage } from "./routes/open.js";
 import { generateJournalResponse } from "./routes/journals.js";
 import { getSourcesResponse, recordHookSuccess } from "./routes/sources.js";
+import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
 import { getDaemonStatus } from "./routes/status.js";
 import { ingestPayload, isJsonRecord, parseSource } from "./routes/ingest.js";
 
@@ -68,6 +69,6 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
 
 export async function startDaemonServer(options: CreateDaemonServerOptions & { port?: number; host?: string }): Promise<FastifyInstance> {
   const server = createDaemonServer(options);
-  await server.listen({ host: options.host ?? "127.0.0.1", port: options.port ?? 39397 });
+  await server.listen({ host: options.host ?? DEFAULT_PRIVILEGED_API_HOST, port: options.port ?? 39397 });
   return server;
 }

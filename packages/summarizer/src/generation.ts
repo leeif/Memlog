@@ -2,6 +2,7 @@ import type { JournalEntry, Message, SessionDigest, Source, SummaryContextItem }
 import type { LocalStorage } from "../../storage/src/index.js";
 import { buildSummaryContext } from "../../adapters/src/normalize.js";
 import { getModelStatus } from "./model-config.js";
+import { buildJournalPrompt } from "./prompts.js";
 
 export type Summarize = (prompt: string) => Promise<string>;
 export type ConfiguredSummarize = Summarize;
@@ -70,7 +71,7 @@ export async function generateDailyJournal(options: GenerateDailyJournalOptions)
   }
 
   const context = buildSummaryContext({ sessionId: "daily", messages: options.messages });
-  const prompt = context.map((item) => item.contentPreview).join("\n");
+  const prompt = buildJournalPrompt(context);
 
   try {
     const summary = await options.summarize(prompt);
@@ -127,7 +128,7 @@ export async function generateSessionDigest(options: GenerateSessionDigestOption
     return { status: blockedGenerationStatus(status.status) };
   }
 
-  const prompt = options.summaryContext.map((item) => item.contentPreview).join("\n");
+  const prompt = buildJournalPrompt(options.summaryContext);
 
   try {
     const summary = await options.summarize(prompt);

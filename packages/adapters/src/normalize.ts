@@ -78,42 +78,68 @@ export function normalizeSourcePayload(source: Source, payload: Record<string, u
 
 export function buildSummaryContext(options: BuildSummaryContextOptions): SummaryContextItem[] {
   const toolPreviewLimit = options.toolPreviewLimit ?? 1024;
+  const seenMessageFingerprints = new Set<string>();
 
   return options.messages.flatMap((message) => {
     const oversizedTool = message.actor === "tool" && message.content.length > toolPreviewLimit;
     const systemMessage = message.actor === "system";
     const boilerplateMessage = isBoilerplateMessage(message.content);
+    const fingerprint = summaryFingerprint(message);
+    const duplicateMessage = seenMessageFingerprints.has(fingerprint);
+    seenMessageFingerprints.add(fingerprint);
 
     if (systemMessage || boilerplateMessage) {
-      return [];
+      return [summaryContextItem(message, options.sessionId, message.content.slice(0, 120), "message", "system_or_boilerplate")];
     }
 
     const contentPreview = oversizedTool ? `${message.content.slice(0, toolPreviewLimit)}…` : message.content;
 
-    return [SummaryContextItemSchema.parse({
-      id: `ctx-${message.id}`,
-      source: message.source,
-      sessionId: options.sessionId,
-      messageId: message.id,
-      kind: oversizedTool ? "tool_result_preview" : "message",
+    return [summaryContextItem(
+      message,
+      options.sessionId,
       contentPreview,
-      rawPayloadPointer: oversizedTool
-        ? {
-            id: `payload-${message.rawEventId}`,
-            rawEventId: message.rawEventId,
-            path: `raw-payloads/${message.rawEventId}.json`,
-            byteSize: Buffer.byteLength(message.content, "utf8"),
-            sha256: createHash("sha256").update(message.content).digest("hex"),
-            status: "stored",
-            metadata: {},
-          }
-        : undefined,
-      cutReason: oversizedTool ? "oversized_tool_response" : undefined,
-      provenanceIds: [message.provenance.id],
-      occurredAt: message.occurredAt,
-      metadata: {},
-    })];
+      oversizedTool ? "tool_result_preview" : "message",
+      duplicateMessage ? "duplicate" : oversizedTool ? "oversized_tool_response" : undefined,
+      oversizedTool,
+    )];
   });
+}
+
+function summaryContextItem(
+  message: Message,
+  sessionId: string,
+  contentPreview: string,
+  kind: "message" | "tool_result_preview",
+  cutReason?: "oversized_tool_response" | "system_or_boilerplate" | "duplicate",
+  includeRawPayloadPointer = false,
+): SummaryContextItem {
+  return SummaryContextItemSchema.parse({
+    id: `ctx-${message.id}`,
+    source: message.source,
+    sessionId,
+    messageId: message.id,
+    kind,
+    contentPreview,
+    rawPayloadPointer: includeRawPayloadPointer
+      ? {
+          id: `payload-${message.rawEventId}`,
+          rawEventId: message.rawEventId,
+          path: `raw-payloads/${message.rawEventId}.json`,
+          byteSize: Buffer.byteLength(message.content, "utf8"),
+          sha256: createHash("sha256").update(message.content).digest("hex"),
+          status: "stored",
+          metadata: {},
+        }
+      : undefined,
+    cutReason,
+    provenanceIds: [message.provenance.id],
+    occurredAt: message.occurredAt,
+    metadata: {},
+  });
+}
+
+function summaryFingerprint(message: Message): string {
+  return `${message.source}\u0000${message.sessionId}\u0000${message.actor}\u0000${message.content.trim()}`;
 }
 
 function isBoilerplateMessage(content: string): boolean {
