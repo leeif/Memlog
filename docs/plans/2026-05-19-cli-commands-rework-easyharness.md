@@ -76,7 +76,7 @@ Dependencies: C1
 
 Description: Replace the current 10-line `models test` command with a single export `runModelsCommand({ appDir, isTTY }): Promise<{ ok: boolean; error?: string }>`. Non-TTY returns `{ ok: false, error: "requires_tty" }` with guidance. In TTY: `clack.intro("memoryforhuman models")`, then `clack.select()` with `[{ value: "github-copilot", label: "GitHub Copilot", hint: "OAuth device flow" }]`. On selection, run a Copilot device flow inspired by `opencode/src/plugin/github-copilot/copilot.ts:212-276`: POST `https://github.com/login/device/code` with `client_id=Ov23li8tweQw6odWQebz` and `scope=read:user`, render `clack.note()` with `verification_uri` + `user_code`, start a `clack.spinner()`, and poll `https://github.com/login/oauth/access_token` every `interval` seconds with `grant_type=urn:ietf:params:oauth:grant-type:device_code`. Handle `authorization_pending` (continue), `slow_down` (interval += 5s), `expired_token` (stop spinner, return `{ ok: false, error: "expired" }`), `access_denied` (stop spinner, error), and success (save via `saveAuth(appDir, { provider: "github-copilot", accessToken: token })`). Finish with `clack.outro("GitHub Copilot configured!")`. No token refresh, no token validation call, no other providers, no device_code persistence across runs.
 
-### Task C5: Wire entry.ts dispatch and integration smoke test
+### Task C5: ✅ DONE Wire entry.ts dispatch and integration smoke test
 
 Files: Modify `packages/cli/src/entry.ts`, `packages/cli/src/index.ts`, `packages/cli/tsdown.config.ts`.
 

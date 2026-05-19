@@ -111,12 +111,12 @@ complex
 ## Task C5: Wire entry.ts dispatch and integration smoke test
 
 ### Acceptance Criteria
-- [ ] AC-C5.1: `pnpm build` succeeds against the rewritten command set.
-- [ ] AC-C5.2: `pnpm typecheck` succeeds with no errors.
-- [ ] AC-C5.3: `memoryforhuman --help` lists `daemon` with `start|stop|status` and no longer mentions `models test`.
-- [ ] AC-C5.4: `memoryforhuman daemon status` invoked with no daemon running prints `stopped` (or equivalent "not running") and exits 0.
-- [ ] AC-C5.5: `memoryforhuman hooks install` piped from non-TTY exits non-zero with TTY guidance.
-- [ ] AC-C5.6: `memoryforhuman models` piped from non-TTY exits non-zero with TTY guidance.
+- [x] AC-C5.1: `pnpm build` succeeds against the rewritten command set.
+- [x] AC-C5.2: `pnpm typecheck` succeeds with no errors.
+- [x] AC-C5.3: `memoryforhuman --help` lists `daemon` with `start|stop|status` and no longer mentions `models test`.
+- [x] AC-C5.4: `memoryforhuman daemon status` invoked with no daemon running prints `stopped` (or equivalent "not running") and exits 0.
+- [x] AC-C5.5: `memoryforhuman hooks install` piped from non-TTY exits non-zero with TTY guidance.
+- [x] AC-C5.6: `memoryforhuman models` piped from non-TTY exits non-zero with TTY guidance.
 
 ### Architectural Constraints
 - Dispatch must remain a manual `argv` switch in `entry.ts` — no commander/yargs introduction.

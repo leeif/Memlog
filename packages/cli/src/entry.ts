@@ -7,8 +7,10 @@ import process from "node:process";
 import {
   runHooksInstallCommand,
   runIngestCommand,
-  runModelsTestCommand,
-  startDaemonCommand,
+  startDaemon,
+  stopDaemon,
+  daemonStatus,
+  runModelsCommand,
 } from "./index.js";
 
 const HELP_TEXT = `memoryforhuman — local memory daemon CLI
@@ -17,10 +19,10 @@ Usage:
   memoryforhuman <command> [options]
 
 Commands:
-  daemon                            Start the local daemon HTTP server
+  daemon start|stop|status          Manage the local daemon HTTP server
   ingest --source <s> --event-json -  Ingest a JSON event from stdin
-  models test                       Test the configured summarizer model
-  hooks install [source|all]        Install hook adapters for supported sources
+  models                            Configure AI provider credentials
+  hooks install                     Install hook adapters for supported sources
 
 Global options:
   --app-dir <path>   Override the app data directory (default: ~/.memoryforhuman)
@@ -28,9 +30,32 @@ Global options:
   -v, --version      Show CLI version
 
 Examples:
-  memoryforhuman daemon
+  memoryforhuman daemon start
+  memoryforhuman daemon stop
+  memoryforhuman daemon status
   echo '{"foo":1}' | memoryforhuman ingest --source claude-code --event-json -
-  memoryforhuman hooks install all
+  memoryforhuman hooks install
+  memoryforhuman models
+`;
+
+const DAEMON_HELP_TEXT = `memoryforhuman daemon — manage the local daemon
+
+Usage:
+  memoryforhuman daemon <subcommand>
+
+Subcommands:
+  start                 Start the daemon
+  stop                  Stop the daemon
+  status                Check daemon status
+`;
+
+const HOOKS_HELP_TEXT = `memoryforhuman hooks — manage hook adapters
+
+Usage:
+  memoryforhuman hooks <subcommand>
+
+Subcommands:
+  install               Install hooks for supported sources
 `;
 
 function resolveAppDir(argv: string[]): string {
@@ -70,14 +95,54 @@ async function main(rawArgv: string[]): Promise<number> {
 
   switch (command) {
     case "daemon": {
-      await startDaemonCommand(appDir);
-      process.stdout.write(`memoryforhuman daemon listening (app-dir=${appDir})\n`);
-      await new Promise<void>((resolve) => {
-        const stop = () => resolve();
-        process.once("SIGINT", stop);
-        process.once("SIGTERM", stop);
-      });
-      return 0;
+      const subcommand = rest[0];
+      if (!subcommand || subcommand === "-h" || subcommand === "--help") {
+        process.stdout.write(DAEMON_HELP_TEXT);
+        return 0;
+      }
+
+      switch (subcommand) {
+        case "start": {
+          const result = await startDaemon(appDir);
+          if (result.ok) {
+            process.stdout.write(`started pid=${result.pid}\n`);
+            return 0;
+          } else {
+            if (result.error === "already_running") {
+              process.stderr.write(`Error: daemon already running\n`);
+            } else {
+              process.stderr.write(`Error: failed to start daemon\n`);
+            }
+            return 1;
+          }
+        }
+
+        case "stop": {
+          const result = await stopDaemon(appDir);
+          if (result.ok) {
+            process.stdout.write(`stopped\n`);
+            return 0;
+          } else {
+            process.stderr.write(`Error: daemon not running\n`);
+            return 1;
+          }
+        }
+
+        case "status": {
+          const result = await daemonStatus(appDir);
+          if (result.running) {
+            process.stdout.write(`running pid=${result.pid} port=${result.port}\n`);
+          } else {
+            process.stdout.write(`stopped\n`);
+          }
+          return 0;
+        }
+
+        default: {
+          process.stderr.write(`Unknown daemon subcommand: ${subcommand}\n\n${DAEMON_HELP_TEXT}`);
+          return 2;
+        }
+      }
     }
 
     case "ingest": {
@@ -91,24 +156,29 @@ async function main(rawArgv: string[]): Promise<number> {
     }
 
     case "models": {
-      if (rest[0] !== "test") {
-        process.stderr.write(`Unknown models subcommand: ${rest[0] ?? "(none)"}\n`);
-        return 2;
-      }
-      const result = await runModelsTestCommand({ appDir, env: process.env });
-      process.stdout.write(`${JSON.stringify(result)}\n`);
-      return result.status === "ok" ? 0 : 1;
+      const result = await runModelsCommand({
+        appDir,
+        isTTY: process.stdout.isTTY ?? false,
+      });
+      return result.ok ? 0 : 1;
     }
 
     case "hooks": {
-      if (rest[0] !== "install") {
-        process.stderr.write(`Unknown hooks subcommand: ${rest[0] ?? "(none)"}\n`);
+      const subcommand = rest[0];
+      if (!subcommand || subcommand === "-h" || subcommand === "--help") {
+        process.stdout.write(HOOKS_HELP_TEXT);
+        return 0;
+      }
+
+      if (subcommand !== "install") {
+        process.stderr.write(`Unknown hooks subcommand: ${subcommand}\n\n${HOOKS_HELP_TEXT}`);
         return 2;
       }
+
       const configDir = process.env.MEMORYFORHUMAN_CONFIG_DIR ?? homedir();
       const result = await runHooksInstallCommand({
         configDir,
-        isTTY: Boolean(process.stdin.isTTY),
+        isTTY: process.stdout.isTTY ?? false,
       });
       return result.ok ? 0 : 1;
     }

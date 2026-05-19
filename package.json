@@ -1,5 +1,5 @@
 {
-  "name": "memoryforhuman",
+  "name": "memoryforhuman-workspace",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,8 @@
   "scripts": {
     "test": "vitest run",
     "test:core": "vitest run packages/core/test/domain.test.ts",
-    "typecheck": "tsc -p tsconfig.base.json --noEmit"
+    "typecheck": "tsc -p tsconfig.base.json --noEmit",
+    "build": "pnpm --filter memoryforhuman build"
   },
   "dependencies": {
     "better-sqlite3": "^11.10.0",
@@ -20,6 +21,7 @@
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^20.17.10",
+    "tsdown": "^0.9.0",
     "typescript": "^5.7.2",
     "vitest": "^4.0.0"
   }

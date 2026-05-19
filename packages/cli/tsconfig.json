@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "../..",
+    "noEmit": false
+  },
+  "include": [
+    "src/**/*.ts",
+    "../adapters/src/**/*.ts",
+    "../core/src/**/*.ts",
+    "../daemon/src/**/*.ts",
+    "../storage/src/**/*.ts",
+    "../summarizer/src/**/*.ts"
+  ]
+}
