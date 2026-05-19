@@ -56,15 +56,15 @@ simple
 ### Complexity
 complex
 
-## Task C3: Hooks install interactive rewrite
+## Task C3: Hooks install interactive rewrite ✅ DONE
 
 ### Acceptance Criteria
-- [ ] AC-C3.1: `runHooksInstallCommand` accepts no positional arguments — no `all`, no `<source>` — and ignores any `argv` it is given.
-- [ ] AC-C3.2: Non-TTY invocation returns `{ ok: false, error: "requires_tty" }` and prints guidance pointing the user to run in an interactive shell.
-- [ ] AC-C3.3: In TTY mode, `getSupportedAdapters()` is called and each adapter's `detect({ configDir })` is awaited; detected adapters appear in a `clack.multiselect()` with hint `"detected"` or `"already installed"`.
-- [ ] AC-C3.4: A `clack.confirm()` step appears after multi-select and before `installHooks()` is invoked.
-- [ ] AC-C3.5: Cancelling via Ctrl+C/ESC at either prompt is detected via `clack.isCancel()` and returns `{ ok: false, cancelled: true }` without writing files.
-- [ ] AC-C3.6: `pnpm typecheck` passes after the rewrite.
+- [x] AC-C3.1: `runHooksInstallCommand` accepts no positional arguments — no `all`, no `<source>` — and ignores any `argv` it is given.
+- [x] AC-C3.2: Non-TTY invocation returns `{ ok: false, error: "requires_tty" }` and prints guidance pointing the user to run in an interactive shell.
+- [x] AC-C3.3: In TTY mode, `getSupportedAdapters()` is called and each adapter's `detect({ configDir })` is awaited; detected adapters appear in a `clack.multiselect()` with hint `"detected"` or `"already installed"`.
+- [x] AC-C3.4: A `clack.confirm()` step appears after multi-select and before `installHooks()` is invoked.
+- [x] AC-C3.5: Cancelling via Ctrl+C/ESC at either prompt is detected via `clack.isCancel()` and returns `{ ok: false, cancelled: true }` without writing files.
+- [x] AC-C3.6: `pnpm typecheck` passes after the rewrite.
 
 ### Architectural Constraints
 - `hooks.ts` must export a single command entry point (`runHooksInstallCommand`); no `uninstall` or `status` subcommands may be exported.

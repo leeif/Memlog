@@ -1,90 +1,64 @@
-import type { Source } from "../../../core/src/domain.js";
-import { getSupportedAdapters, installHooks, previewHookInstall, type HookDetection, type HookPreviewChange } from "../../../adapters/src/index.js";
+import * as clack from "@clack/prompts";
 
-export interface RunHooksInstallOptions {
-  argv: string[];
-  configDir: string;
-  isTTY: boolean;
-  writeOutput?: (line: string) => void;
-  selection?: {
-    sources: Source[];
-    confirm: boolean;
-  };
-}
+import type { Source } from "../../../core/src/domain.js";
+import { getSupportedAdapters, installHooks } from "../../../adapters/src/index.js";
 
 export interface HooksInstallResult {
   ok: boolean;
-  sources: HookDetection[];
-  preview: HookPreviewChange[];
-  installed: Source[];
+  installed?: string[];
   cancelled?: boolean;
   error?: string;
-  guidance?: string;
 }
 
-export async function runHooksInstallCommand(options: RunHooksInstallOptions): Promise<HooksInstallResult> {
-  const sources = await Promise.all(getSupportedAdapters().map((adapter) => adapter.detect({ configDir: options.configDir })));
-  renderHookStatuses(sources, options.writeOutput);
-  const requestedSources = selectRequestedSources(options);
-
-  if (!requestedSources) {
-    return {
-      ok: false,
-      sources,
-      preview: [],
-      installed: [],
-      error: "source_required_non_tty",
-      guidance: "Run `memoryforhuman hooks install all` or `memoryforhuman hooks install <source>` in non-TTY mode.",
-    };
+export async function runHooksInstallCommand(options: { configDir: string; isTTY: boolean }): Promise<HooksInstallResult> {
+  if (!options.isTTY) {
+    process.stderr.write("hooks install requires an interactive TTY. Run from a terminal directly.\n");
+    return { ok: false, error: "requires_tty" };
   }
 
-  const preview = previewHookInstall({ configDir: options.configDir, sources: requestedSources });
-  renderHookPreview(preview, options.writeOutput);
+  clack.intro("memoryforhuman hooks install");
 
-  if (options.isTTY && options.argv.length === 0 && options.selection?.confirm !== true) {
-    return { ok: false, sources, preview, installed: [], cancelled: true };
+  const adapters = getSupportedAdapters();
+  const detections = await Promise.all(adapters.map((a) => a.detect({ configDir: options.configDir })));
+  const detected = detections.filter((d) => d.detected);
+
+  if (detected.length === 0) {
+    clack.note("No supported tools found on this system.");
+    clack.outro("");
+    return { ok: true, installed: [] };
   }
 
-  const installed = await installHooks({ configDir: options.configDir, sources: requestedSources });
-  return { ok: true, sources, preview, installed: installed.map((result) => result.source) };
-}
+  const selection = await clack.multiselect({
+    message: "Select hooks to install",
+    options: detected.map((d) => ({
+      value: d.source,
+      label: d.displayName,
+      hint: d.installed ? "already installed" : "detected",
+    })),
+    required: false,
+  });
 
-function selectRequestedSources(options: RunHooksInstallOptions): Source[] | undefined {
-  if (options.argv[0] === "all") {
-    return getSupportedAdapters().map((adapter) => adapter.source);
+  if (clack.isCancel(selection)) {
+    clack.cancel("Cancelled.");
+    return { ok: false, cancelled: true };
   }
 
-  if (isSource(options.argv[0])) {
-    return [options.argv[0]];
+  if ((selection as string[]).length === 0) {
+    clack.outro("Nothing selected.");
+    return { ok: true, installed: [] };
   }
 
-  if (options.isTTY && options.argv.length === 0) {
-    return options.selection?.sources ?? [];
+  const selected = selection as Source[];
+
+  const confirmed = await clack.confirm({ message: `Install hooks for ${selected.join(", ")}?` });
+
+  if (clack.isCancel(confirmed) || !confirmed) {
+    clack.cancel("Cancelled.");
+    return { ok: false, cancelled: true };
   }
 
-  return undefined;
-}
+  await installHooks({ configDir: options.configDir, sources: selected });
 
-function isSource(value: string | undefined): value is Source {
-  return getSupportedAdapters().some((adapter) => adapter.source === value);
-}
-
-function renderHookStatuses(sources: HookDetection[], writeOutput: ((line: string) => void) | undefined): void {
-  if (!writeOutput) {
-    return;
-  }
-
-  for (const source of sources) {
-    writeOutput(`${source.displayName} — detected: ${source.detected ? "yes" : "no"} — installed: ${source.installed ? "yes" : "no"}`);
-  }
-}
-
-function renderHookPreview(preview: HookPreviewChange[], writeOutput: ((line: string) => void) | undefined): void {
-  if (!writeOutput) {
-    return;
-  }
-
-  for (const change of preview) {
-    writeOutput(`Preview ${change.action} ${change.source} -> ${change.configPath}`);
-  }
+  clack.outro(`Installed hooks for: ${selected.join(", ")}`);
+  return { ok: true, installed: selected };
 }

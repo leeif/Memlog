@@ -56,7 +56,7 @@ Dependencies: C1
 
 Description: Replace the current 6-line daemon command with three exported functions: `startDaemon(appDir)`, `stopDaemon(appDir)`, `daemonStatus(appDir)`. `startDaemon` checks PID file liveness with `process.kill(pid, 0)`, cleans stale PIDs, forks `daemon-child.ts` via `spawn(execPath, [childPath, appDir], { detached: true, stdio: ['ignore', logFd, logFd] })`, calls `child.unref()`, waits ~1.5s to verify the child is still alive, then writes `appDir/daemon.pid`. `stopDaemon` sends `SIGTERM` and removes the PID file. `daemonStatus` returns `{ running, pid?, port? }` after combining PID liveness with a 1s HTTP probe to `http://127.0.0.1:39397/api/status`. Daemon stdout/stderr is appended to `appDir/daemon.log`. No launchd/systemd, no `restart` subcommand, no graceful shutdown beyond `SIGTERM`.
 
-### Task C3: Hooks install interactive rewrite
+### Task C3: Hooks install interactive rewrite ✅ DONE
 
 Files: Rewrite `packages/cli/src/commands/hooks.ts`.
 

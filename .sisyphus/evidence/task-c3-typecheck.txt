@@ -1,0 +1,19 @@
+
+> memoryforhuman-workspace@0.0.0 typecheck /Users/liyifan/Documents/Github/memoryforhuman
+> tsc -p tsconfig.base.json --noEmit
+
+packages/cli/src/commands/models.ts(53,14): error TS2339: Property 'error' does not exist on type '{ accessToken: string; } | { error: string; }'.
+  Property 'error' does not exist on type '{ accessToken: string; }'.
+packages/cli/src/commands/models.ts(54,16): error TS2339: Property 'error' does not exist on type '{ accessToken: string; } | { error: string; }'.
+  Property 'error' does not exist on type '{ accessToken: string; }'.
+packages/cli/src/commands/models.ts(55,52): error TS2339: Property 'error' does not exist on type '{ accessToken: string; } | { error: string; }'.
+  Property 'error' does not exist on type '{ accessToken: string; }'.
+packages/cli/src/commands/models.ts(57,39): error TS2339: Property 'error' does not exist on type '{ accessToken: string; } | { error: string; }'.
+  Property 'error' does not exist on type '{ accessToken: string; }'.
+packages/cli/src/commands/models.ts(62,25): error TS2339: Property 'accessToken' does not exist on type '{ accessToken: string; } | { error: string; }'.
+  Property 'accessToken' does not exist on type '{ error: string; }'.
+packages/cli/src/index.ts(4,10): error TS2724: '"./commands/models.js"' has no exported member named 'runModelsTestCommand'. Did you mean 'runModelsCommand'?
+packages/cli/test/models.test.ts(8,10): error TS2724: '"../src/commands/models.js"' has no exported member named 'runModelsTestCommand'. Did you mean 'runModelsCommand'?
+ ELIFECYCLE  Command failed with exit code 2.
+Hooks-specific typecheck errors:
+(none)

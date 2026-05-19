@@ -1,0 +1,10 @@
+
+ RUN  v4.1.6 /Users/liyifan/Documents/Github/memoryforhuman
+
+hooks install requires an interactive TTY. Run from a terminal directly.
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:56:46
+   Duration  105ms (transform 28ms, setup 0ms, import 40ms, tests 2ms, environment 0ms)
+
