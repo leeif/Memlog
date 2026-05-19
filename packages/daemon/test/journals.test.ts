@@ -16,7 +16,7 @@ describe("daemon journal generation route", () => {
   it("generates a journal for a date", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
-    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    await configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" });
     await seedJournalMessage(storage, { id: "human", actor: "human", content: "Human persisted journal input" });
     await seedJournalMessage(storage, { id: "agent", actor: "agent", content: "Agent persisted journal input" });
     const prompts: string[] = [];
@@ -46,7 +46,7 @@ describe("daemon journal generation route", () => {
   it("ignores caller-supplied messages and uses persisted normalized state", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
-    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    await configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" });
     await seedJournalMessage(storage, { id: "stored", actor: "human", content: "Stored message wins" });
     const prompts: string[] = [];
     const server = createDaemonServer({
@@ -73,7 +73,7 @@ describe("daemon journal generation route", () => {
   it("uses configured provider-backed summarizer when no test summarizer is injected", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
-    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    await configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" });
     await seedJournalMessage(storage, { id: "stored-default", actor: "human", content: "Stored default path" });
     const server = createDaemonServer({ storage, appDir, env: { OPENAI_API_KEY: "test-key" } });
 

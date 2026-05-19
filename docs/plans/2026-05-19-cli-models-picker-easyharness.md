@@ -56,7 +56,7 @@ Dependencies: none
 
 Description: Define a Zod-backed `Settings` schema with an optional `model` field of the form `"<providerId>/<modelId>"`. Provide `loadSettings(appDir)`, `saveSettings(appDir, settings)`, `updateSettings(appDir, patch)` (merge semantics), and a pure `parseModelString(value)` helper returning `{ providerId, modelId }` or throwing on invalid format. Tolerate unknown forward-compatible fields when reading.
 
-### Task M2: Settings-backed summary model config
+### Task M2: Settings-backed summary model config ✅ DONE
 
 Files: Modify `packages/summarizer/src/model-config.ts`, `packages/summarizer/src/providers.ts`, `packages/summarizer/test/model-config.test.ts`, `packages/daemon/src/routes/models.ts` (only if import path changes), `packages/daemon/test/models.test.ts`, and any callers in `packages/summarizer/src/generation.ts` / `packages/daemon/src/routes/journals.ts` whose call signatures change.
 

@@ -34,12 +34,7 @@ describe("daemon model status", () => {
   it("blocks summary generation but keeps ingest available when selected model credentials are invalid", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
-    await configureSummaryModel({
-      appDir,
-      providerId: "openai",
-      modelId: "gpt-4o-mini",
-      authRef: { type: "env", name: "OPENAI_API_KEY" },
-    });
+    await configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" });
     const server = createDaemonServer({ storage, appDir, env: {} });
 
     await expect(assertCanGenerateSummary({ appDir, env: {} })).rejects.toThrow(/invalid_credentials/);
@@ -57,12 +52,7 @@ describe("daemon model status", () => {
   it("does not return plaintext model credentials from browser-facing model API", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
-    await configureSummaryModel({
-      appDir,
-      providerId: "openai",
-      modelId: "gpt-4o-mini",
-      authRef: { type: "env", name: "OPENAI_API_KEY" },
-    });
+    await configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" });
     const server = createDaemonServer({ storage, appDir, env: { OPENAI_API_KEY: "secret-abc" } });
 
     const response = await server.inject({ method: "GET", url: "/api/models" });

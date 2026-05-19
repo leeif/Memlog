@@ -57,3 +57,9 @@
 - **Gotcha**: The workspace currently contains pre-C5 entry wiring, so a compatibility shim in `packages/cli/src/index.ts` can keep typecheck/build green without changing `entry.ts` yet.
 - **Codebase note**: For NodeNext CLI code, `URLSearchParams` bodies plus `Accept: application/json` / `Content-Type: application/x-www-form-urlencoded` match GitHub's device-flow endpoints cleanly.
 - **Evaluator insight**: Non-TTY safety is easiest to prove by stubbing `globalThis.fetch` and showing the early return happens before `runCopilotDeviceFlow()` is ever reached.
+
+### Task M2: Settings-backed summary model config — PASS
+- **Pattern**: Per-provider `defaultAuthRef` + `dynamicModels` flag in the registry keeps `isSupportedModel`/`hasCredential` centralized; callers stay declarative ("look up provider X") rather than branching on provider IDs.
+- **Gotcha**: Extending `hasCredential` to support `stored` auth required making it async (reads `appDir/auth.json`); all call sites in `model-config.ts` already awaited it via getModelStatus chain, so the change was contained.
+- **Codebase note**: Tests across packages share fixture seeding through `configureSummaryModel`; changing its signature ripples through `packages/summarizer/test/generation.test.ts` and `packages/daemon/test/journals.test.ts` — both updatable via mechanical sed.
+- **Evaluator insight**: Non-blocking suggestion to add explicit assertions for `status`/`providerId`/`modelId` on daemon `/api/models` configured response (current daemon tests cover `provider`/`model`/`authRef` shape but the top-level scalars are only checked indirectly via summarizer tests).

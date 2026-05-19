@@ -1,7 +1,8 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+
+import { loadSettings, parseModelString, updateSettings } from "../../core/src/settings.js";
 
 import {
+  getDefaultAuthRef,
   getModelMetadata,
   getProviderMetadata,
   hasCredential,
@@ -17,7 +18,6 @@ export interface SummaryModelConfigRecord {
   modelId: string;
   authRef: ProviderAuthRef;
   status: "configured" | "invalid_credentials";
-  validationStatus?: "success" | "failed";
 }
 
 export interface ModelStatus {
@@ -27,7 +27,6 @@ export interface ModelStatus {
   modelId?: string;
   model?: ModelMetadata;
   authRef?: ProviderAuthRef;
-  validationStatus?: "success" | "failed";
 }
 
 export interface ModelConfigOptions {
@@ -37,9 +36,7 @@ export interface ModelConfigOptions {
 
 export interface ConfigureSummaryModelOptions {
   appDir: string;
-  providerId: string;
-  modelId: string;
-  authRef: ProviderAuthRef;
+  model: string;
 }
 
 export interface TestSummaryModelResult {
@@ -48,110 +45,66 @@ export interface TestSummaryModelResult {
   modelId: string;
 }
 
-export async function configureSummaryModel(options: ConfigureSummaryModelOptions): Promise<SummaryModelConfigRecord> {
-  const config: SummaryModelConfigRecord = {
-    providerId: options.providerId,
-    modelId: options.modelId,
-    authRef: options.authRef,
+export async function configureSummaryModel(
+  options: ConfigureSummaryModelOptions,
+): Promise<SummaryModelConfigRecord> {
+  const { providerId, modelId } = parseModelString(options.model);
+  await updateSettings(options.appDir, { model: `${providerId}/${modelId}` });
+  return {
+    providerId,
+    modelId,
+    authRef: getDefaultAuthRef(providerId),
     status: "configured",
   };
-
-  await writeConfig(options.appDir, config);
-  return config;
 }
 
 export async function getModelStatus(options: ModelConfigOptions): Promise<ModelStatus> {
-  const config = await readConfig(options.appDir);
-
-  if (!config) {
+  const settings = await loadSettings(options.appDir);
+  if (!settings.model) {
     return { status: "summary_model_not_configured" };
   }
 
-  if (!hasCredential(config.authRef, options.env)) {
-    return {
-      status: "invalid_credentials",
-      providerId: config.providerId,
-      provider: getProviderMetadata(config.providerId),
-      modelId: config.modelId,
-      model: getModelMetadata(config.providerId, config.modelId),
-      authRef: config.authRef,
-      validationStatus: config.validationStatus,
-    };
-  }
+  const { providerId, modelId } = parseModelString(settings.model);
+  const authRef = getDefaultAuthRef(providerId);
+  const credentialed = await hasCredential(authRef, options.env, { appDir: options.appDir });
 
   return {
-    status: config.status,
-    providerId: config.providerId,
-    provider: getProviderMetadata(config.providerId),
-    modelId: config.modelId,
-    model: getModelMetadata(config.providerId, config.modelId),
-    authRef: config.authRef,
-    validationStatus: config.validationStatus,
+    status: credentialed ? "configured" : "invalid_credentials",
+    providerId,
+    provider: getProviderMetadata(providerId),
+    modelId,
+    model: getModelMetadata(providerId, modelId),
+    authRef,
   };
 }
 
 export async function testSummaryModel(options: ModelConfigOptions): Promise<TestSummaryModelResult> {
-  const config = await readConfig(options.appDir);
-
-  if (!config) {
+  const settings = await loadSettings(options.appDir);
+  if (!settings.model) {
     throw new Error("summary_model_not_configured");
   }
+  const { providerId, modelId } = parseModelString(settings.model);
 
-  validateSelectedProviderModel(config);
+  if (!isSupportedProvider(providerId)) {
+    throw new Error("unsupported_provider");
+  }
+  if (!isSupportedModel(providerId, modelId)) {
+    throw new Error("unsupported_model");
+  }
 
-  const status: "success" | "invalid_credentials" = hasCredential(config.authRef, options.env) ? "success" : "invalid_credentials";
-  const updated: SummaryModelConfigRecord = {
-    ...config,
-    status: status === "success" ? "configured" : "invalid_credentials",
-    validationStatus: status === "success" ? "success" : "failed",
-  };
-
-  await writeConfig(options.appDir, updated);
+  const authRef = getDefaultAuthRef(providerId);
+  const credentialed = await hasCredential(authRef, options.env, { appDir: options.appDir });
 
   return {
-    status,
-    providerId: config.providerId,
-    modelId: config.modelId,
+    status: credentialed ? "success" : "invalid_credentials",
+    providerId,
+    modelId,
   };
 }
 
 export async function assertCanGenerateSummary(options: ModelConfigOptions): Promise<void> {
   const status = await getModelStatus(options);
-
   if (status.status !== "configured") {
     throw new Error(status.status);
   }
-}
-
-function validateSelectedProviderModel(config: SummaryModelConfigRecord): void {
-  if (!isSupportedProvider(config.providerId)) {
-    throw new Error("unsupported_provider");
-  }
-
-  if (!isSupportedModel(config.providerId, config.modelId)) {
-    throw new Error("unsupported_model");
-  }
-}
-
-async function readConfig(appDir: string): Promise<SummaryModelConfigRecord | undefined> {
-  try {
-    const contents = await readFile(configPath(appDir), "utf8");
-    return JSON.parse(contents) as SummaryModelConfigRecord;
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      return undefined;
-    }
-
-    throw error;
-  }
-}
-
-async function writeConfig(appDir: string, config: SummaryModelConfigRecord): Promise<void> {
-  const path = configPath(appDir);
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, `${JSON.stringify(config, null, 2)}\n`, "utf8");
-}
-
-function configPath(appDir: string): string {
-  return join(appDir, "summary-model-config.json");
 }

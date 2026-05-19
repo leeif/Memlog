@@ -1,3 +1,7 @@
+
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
 export interface ProviderAuthRef {
   type: "env" | "stored" | "none";
   name?: string;
@@ -31,7 +35,14 @@ export interface DetectProviderStatusOptions {
   env: Record<string, string | undefined>;
 }
 
-const providerRegistry: Record<string, { provider: ProviderMetadata; models: ModelMetadata[] }> = {
+interface ProviderRegistryEntry {
+  provider: ProviderMetadata;
+  models: ModelMetadata[];
+  defaultAuthRef: ProviderAuthRef;
+  dynamicModels?: boolean;
+}
+
+const providerRegistry: Record<string, ProviderRegistryEntry> = {
   openai: {
     provider: {
       id: "openai",
@@ -39,6 +50,7 @@ const providerRegistry: Record<string, { provider: ProviderMetadata; models: Mod
       auth: { supportsEnv: true, envVar: "OPENAI_API_KEY" },
     },
     models: [{ id: "gpt-4o-mini", providerId: "openai", displayName: "GPT-4o mini" }],
+    defaultAuthRef: { type: "env", name: "OPENAI_API_KEY" },
   },
   anthropic: {
     provider: {
@@ -47,6 +59,17 @@ const providerRegistry: Record<string, { provider: ProviderMetadata; models: Mod
       auth: { supportsEnv: true, envVar: "ANTHROPIC_API_KEY" },
     },
     models: [{ id: "claude-3-5-haiku-latest", providerId: "anthropic", displayName: "Claude 3.5 Haiku" }],
+    defaultAuthRef: { type: "env", name: "ANTHROPIC_API_KEY" },
+  },
+  "github-copilot": {
+    provider: {
+      id: "github-copilot",
+      displayName: "GitHub Copilot",
+      auth: { supportsEnv: false },
+    },
+    models: [],
+    defaultAuthRef: { type: "stored", name: "github-copilot" },
+    dynamicModels: true,
   },
 };
 
@@ -58,6 +81,7 @@ export function detectProviderStatus(options: DetectProviderStatusOptions): Prov
       auth: { supportsEnv: false },
     },
     models: [],
+    defaultAuthRef: { type: "none" } satisfies ProviderAuthRef,
   };
   const envName = registryEntry.provider.auth.envVar;
 
@@ -84,23 +108,37 @@ export function getProviderMetadata(providerId: string): ProviderMetadata {
   return detectProviderStatus({ providerId, env: {} }).provider;
 }
 
+export function getDefaultAuthRef(providerId: string): ProviderAuthRef {
+  return providerRegistry[providerId]?.defaultAuthRef ?? { type: "none" };
+}
+
 export function isSupportedProvider(providerId: string): boolean {
   return providerId in providerRegistry;
 }
 
 export function isSupportedModel(providerId: string, modelId: string): boolean {
-  return Boolean(providerRegistry[providerId]?.models.some((model) => model.id === modelId));
+  const entry = providerRegistry[providerId];
+  if (!entry) return false;
+  if (entry.dynamicModels) return modelId.length > 0;
+  return entry.models.some((model) => model.id === modelId);
 }
 
 export function getModelMetadata(providerId: string, modelId: string): ModelMetadata {
-  return detectProviderStatus({ providerId, env: {} }).models.find((model) => model.id === modelId) ?? {
-    id: modelId,
-    providerId,
-    displayName: modelId,
-  };
+  const entry = providerRegistry[providerId];
+  const known = entry?.models.find((model) => model.id === modelId);
+  if (known) return known;
+  return { id: modelId, providerId, displayName: modelId };
 }
 
-export function hasCredential(authRef: ProviderAuthRef, env: Record<string, string | undefined>): boolean {
+export interface HasCredentialOptions {
+  appDir?: string;
+}
+
+export async function hasCredential(
+  authRef: ProviderAuthRef,
+  env: Record<string, string | undefined>,
+  options: HasCredentialOptions = {},
+): Promise<boolean> {
   if (authRef.type === "none") {
     return true;
   }
@@ -109,5 +147,33 @@ export function hasCredential(authRef: ProviderAuthRef, env: Record<string, stri
     return Boolean(authRef.name && env[authRef.name]);
   }
 
+  if (authRef.type === "stored") {
+    if (!authRef.name || !options.appDir) return false;
+    return checkStoredCredential(options.appDir, authRef.name);
+  }
+
   return false;
+}
+
+async function checkStoredCredential(appDir: string, providerName: string): Promise<boolean> {
+  try {
+    const raw = await readFile(join(appDir, "auth.json"), "utf8");
+    const parsed: unknown = JSON.parse(raw);
+    const entries: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
+    for (const entry of entries) {
+      if (
+        entry &&
+        typeof entry === "object" &&
+        (entry as { provider?: unknown }).provider === providerName &&
+        typeof (entry as { accessToken?: unknown }).accessToken === "string" &&
+        ((entry as { accessToken: string }).accessToken).length > 0
+      ) {
+        return true;
+      }
+    }
+    return false;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return false;
+    return false;
+  }
 }

@@ -63,7 +63,7 @@ describe("summary generation", () => {
   it("generates a daily journal with topics, sections, provider/model metadata, and citations", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
-    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    await configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" });
     const messages = [...sessionMessages("s1"), ...sessionMessages("s2")];
 
     const result = await generateDailyJournal({
@@ -107,7 +107,7 @@ describe("summary generation", () => {
   it("marks generation failed without deleting normalized data when summarizer fails", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
-    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    await configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" });
 
     await storage.storeRawEvent({
       id: "raw-existing",
@@ -188,7 +188,7 @@ describe("summary generation", () => {
   it("regenerates a journal without deleting source raw events or normalized messages", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
-    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    await configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" });
     await storage.storeRawEvent({
       id: "raw-regenerate",
       source: "claude-code",
@@ -217,7 +217,7 @@ describe("summary generation", () => {
   it("generates a session digest with template version, inputs, provider/model, and citations", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
-    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    await configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" });
     const messages = sessionMessages("s1");
     const context = buildSummaryContext({ sessionId: "s1", messages });
 
@@ -269,7 +269,7 @@ describe("summary generation", () => {
   it("uses filtered summary context rather than unfiltered raw hook payloads", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
-    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    await configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" });
     const messages = [
       ...sessionMessages("s1"),
       message({
@@ -299,7 +299,7 @@ describe("summary generation", () => {
   it("uses oversized tool previews instead of full raw tool payloads", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
-    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    await configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" });
     const oversizedToolBody = "tool-output-".repeat(200);
     const toolMessage: Message = {
       id: "m-tool-large",

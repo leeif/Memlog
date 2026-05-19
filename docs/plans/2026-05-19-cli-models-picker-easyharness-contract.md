@@ -36,18 +36,18 @@ simple
 ## Task M2: Settings-backed summary model config
 
 ### Acceptance Criteria
-- [ ] AC-M2.1: `configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" })` writes `model: "openai/gpt-4o-mini"` to `appDir/settings.json` and returns a record with `providerId: "openai"`, `modelId: "gpt-4o-mini"`, `status: "configured"`.
-- [ ] AC-M2.2: After `configureSummaryModel`, no `summary-model-config.json` file is created at `appDir/summary-model-config.json`.
-- [ ] AC-M2.3: `getModelStatus({ appDir, env: {} })` returns `{ status: "summary_model_not_configured" }` when `settings.json` is missing or has no `model`.
-- [ ] AC-M2.4: With `settings.json` containing `model: "openai/gpt-4o-mini"` and env without `OPENAI_API_KEY`, `getModelStatus` returns `status: "invalid_credentials"` and includes `providerId`, `modelId`, and `authRef.type === "env"`.
-- [ ] AC-M2.5: With `settings.json` containing `model: "openai/gpt-4o-mini"` and `OPENAI_API_KEY` set, `getModelStatus` returns `status: "configured"`.
-- [ ] AC-M2.6: With `settings.json` containing `model: "github-copilot/gpt-5"` and `appDir/auth.json` containing `{ "provider": "github-copilot", "accessToken": "tok" }`, `getModelStatus` returns `status: "configured"` and `authRef.type === "stored"`.
-- [ ] AC-M2.7: With `settings.json` containing `model: "github-copilot/gpt-5"` and no `auth.json`, `getModelStatus` returns `status: "invalid_credentials"`.
-- [ ] AC-M2.8: `testSummaryModel` for an unsupported provider (e.g. `model: "weirdco/foo"`) throws `Error("unsupported_provider")`.
-- [ ] AC-M2.9: `testSummaryModel` for `model: "openai/not-a-real-id"` throws `Error("unsupported_model")` (openai keeps a closed model list).
-- [ ] AC-M2.10: `testSummaryModel` for `model: "github-copilot/<any-non-empty>"` does not throw `unsupported_model` (copilot models resolve dynamically).
-- [ ] AC-M2.11: `assertCanGenerateSummary` rejects with `Error` whose message equals the `status` value when status is not `configured`.
-- [ ] AC-M2.12: Daemon `getModelsResponse` returns a JSON object containing `status`, `providerId`, `modelId`, and `authRef` fields when configured, matching the pre-existing shape used by W2/W5.
+- [x] AC-M2.1: `configureSummaryModel({ appDir, model: "openai/gpt-4o-mini" })` writes `model: "openai/gpt-4o-mini"` to `appDir/settings.json` and returns a record with `providerId: "openai"`, `modelId: "gpt-4o-mini"`, `status: "configured"`.
+- [x] AC-M2.2: After `configureSummaryModel`, no `summary-model-config.json` file is created at `appDir/summary-model-config.json`.
+- [x] AC-M2.3: `getModelStatus({ appDir, env: {} })` returns `{ status: "summary_model_not_configured" }` when `settings.json` is missing or has no `model`.
+- [x] AC-M2.4: With `settings.json` containing `model: "openai/gpt-4o-mini"` and env without `OPENAI_API_KEY`, `getModelStatus` returns `status: "invalid_credentials"` and includes `providerId`, `modelId`, and `authRef.type === "env"`.
+- [x] AC-M2.5: With `settings.json` containing `model: "openai/gpt-4o-mini"` and `OPENAI_API_KEY` set, `getModelStatus` returns `status: "configured"`.
+- [x] AC-M2.6: With `settings.json` containing `model: "github-copilot/gpt-5"` and `appDir/auth.json` containing `{ "provider": "github-copilot", "accessToken": "tok" }`, `getModelStatus` returns `status: "configured"` and `authRef.type === "stored"`.
+- [x] AC-M2.7: With `settings.json` containing `model: "github-copilot/gpt-5"` and no `auth.json`, `getModelStatus` returns `status: "invalid_credentials"`.
+- [x] AC-M2.8: `testSummaryModel` for an unsupported provider (e.g. `model: "weirdco/foo"`) throws `Error("unsupported_provider")`.
+- [x] AC-M2.9: `testSummaryModel` for `model: "openai/not-a-real-id"` throws `Error("unsupported_model")` (openai keeps a closed model list).
+- [x] AC-M2.10: `testSummaryModel` for `model: "github-copilot/<any-non-empty>"` does not throw `unsupported_model` (copilot models resolve dynamically).
+- [x] AC-M2.11: `assertCanGenerateSummary` rejects with `Error` whose message equals the `status` value when status is not `configured`.
+- [x] AC-M2.12: Daemon `getModelsResponse` returns a JSON object containing `status`, `providerId`, `modelId`, and `authRef` fields when configured, matching the pre-existing shape used by W2/W5.
 
 ### Architectural Constraints
 - `model-config.ts` must read/write through `packages/core/src/settings.ts`; it must not contain any `summary-model-config.json` path string.
