@@ -9,10 +9,10 @@ plan: docs/plans/2026-05-19-cli-daemon-api-easyharness.md
 ## Task B1: TypeScript backend skeleton and shared domain types
 
 ### Acceptance Criteria
-- [ ] AC-B1.1: `packages/core/src/domain.ts` exports typed schemas or interfaces for `Source`, `RawEvent`, `RawPayloadPointer`, `Conversation`, `Message`, `ProvenanceLink`, `SummaryContextItem`, `SessionDigest`, `JournalEntry`, `JournalCitation`, `ModelProvider`, and `SummaryModelConfig`.
-- [ ] AC-B1.2: Validation rejects a `Message` actor role that is not one of `human`, `agent`, `system`, or `tool`.
-- [ ] AC-B1.3: Source-specific unknown metadata is preserved under a `metadata` field during validation.
-- [ ] AC-B1.4: Phase 1 shared domain types do not define `Tag`, `Keyword`, `TagMention`, or tag-stat/search entities.
+- [x] AC-B1.1: `packages/core/src/domain.ts` exports typed schemas or interfaces for `Source`, `RawEvent`, `RawPayloadPointer`, `Conversation`, `Message`, `ProvenanceLink`, `SummaryContextItem`, `SessionDigest`, `JournalEntry`, `JournalCitation`, `ModelProvider`, and `SummaryModelConfig`.
+- [x] AC-B1.2: Validation rejects a `Message` actor role that is not one of `human`, `agent`, `system`, or `tool`.
+- [x] AC-B1.3: Source-specific unknown metadata is preserved under a `metadata` field during validation.
+- [x] AC-B1.4: Phase 1 shared domain types do not define `Tag`, `Keyword`, `TagMention`, or tag-stat/search entities.
 
 ### Architectural Constraints
 - Core domain package must not import from `packages/cli`, `packages/daemon`, `packages/storage`, `packages/adapters`, `packages/summarizer`, or `apps/web`.

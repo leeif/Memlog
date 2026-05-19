@@ -45,7 +45,7 @@ docs/setup/backend.md
 
 ## Tasks
 
-### Task B1: TypeScript backend skeleton and shared domain types
+### Task B1: ✅ DONE TypeScript backend skeleton and shared domain types
 
 Files: Create `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `packages/core/src/domain.ts`, `packages/core/src/validation.ts`, `packages/core/test/domain.test.ts`
 
