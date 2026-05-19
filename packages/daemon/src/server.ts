@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 
 import type { LocalStorage } from "../../storage/src/index.js";
 import { getModelsResponse } from "./routes/models.js";
+import { getOpenActionFromStorage } from "./routes/open.js";
 import { getDaemonStatus } from "./routes/status.js";
 import { ingestPayload, isJsonRecord, parseSource } from "./routes/ingest.js";
 
@@ -36,6 +37,11 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
 
     const result = await ingestPayload(options.storage, source, payload);
     return reply.send({ ok: true, rawEventId: result.rawEventId });
+  });
+
+  server.get("/api/provenance/:provenanceId/open", async (request) => {
+    const params = request.params as { provenanceId: string };
+    return getOpenActionFromStorage({ storage: options.storage, provenanceId: params.provenanceId });
   });
 
   return server;

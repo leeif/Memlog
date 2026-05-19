@@ -1,0 +1,9 @@
+{
+  "source": "hermes",
+  "event_id": "evt-hermes",
+  "session_id": "s-hermes",
+  "conversation_id": "c-hermes",
+  "actor": "agent",
+  "content": "Hermes summarized the route design.",
+  "transcript_path": "/tmp/hermes.log"
+}

@@ -125,6 +125,16 @@ export interface MessageTrace {
   provenanceId: string;
 }
 
+export interface ProvenanceRow {
+  id: string;
+  source: string;
+  sessionId: string;
+  rawEventId: string;
+  messageId?: string;
+  transcriptPath?: string;
+  metadata: Record<string, unknown>;
+}
+
 interface RawEventDbRow {
   id: string;
   source: string;
@@ -150,6 +160,16 @@ interface MessageTraceDbRow {
   message_id: string;
   raw_event_id: string;
   provenance_id: string;
+}
+
+interface ProvenanceLinkDbRow {
+  id: string;
+  source: string;
+  session_id: string;
+  raw_event_id: string;
+  message_id: string | null;
+  transcript_path: string | null;
+  metadata_json: string;
 }
 
 export class LocalStorage {
@@ -295,6 +315,26 @@ export class LocalStorage {
       status: row.status,
       metadata: JSON.parse(row.metadata_json),
     });
+  }
+
+  getProvenanceLink(id: string): ProvenanceRow | undefined {
+    const row = this.database
+      .prepare("SELECT id, source, session_id, raw_event_id, message_id, transcript_path, metadata_json FROM provenance_links WHERE id = ?")
+      .get(id) as ProvenanceLinkDbRow | undefined;
+
+    if (!row) {
+      return undefined;
+    }
+
+    return {
+      id: row.id,
+      source: row.source,
+      sessionId: row.session_id,
+      rawEventId: row.raw_event_id,
+      messageId: row.message_id ?? undefined,
+      transcriptPath: row.transcript_path ?? undefined,
+      metadata: JSON.parse(row.metadata_json) as Record<string, unknown>,
+    };
   }
 
   private getRawEventDbRow(id: string): RawEventDbRow {

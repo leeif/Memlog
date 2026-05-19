@@ -1,0 +1,10 @@
+{
+  "source": "claude-code",
+  "event_id": "evt-claude",
+  "session_id": "s-claude",
+  "conversation_id": "c-claude",
+  "actor": "agent",
+  "content": "Implemented the daemon ingest route.",
+  "transcript_path": "/tmp/claude.jsonl",
+  "extra_field": "keep-me"
+}

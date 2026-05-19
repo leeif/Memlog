@@ -1,0 +1,8 @@
+{
+  "source": "cursor",
+  "event_id": "evt-cursor",
+  "session_id": "s-cursor",
+  "conversation_id": "c-1",
+  "actor": "human",
+  "content": "Please wire the Cursor hook."
+}
