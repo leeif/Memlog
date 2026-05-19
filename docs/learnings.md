@@ -39,3 +39,9 @@
 - **Gotcha**: Provider/model metadata on records is not enough; the runtime route must go through a summarizer-layer configured provider boundary, not a route-local prompt echo fallback.
 - **Codebase note**: Session digest citation tests need exact persisted rows with `sessionDigestId`, `provenanceId`, `messageId`, and `rawEventId` to prove provenance backrefs.
 - **Evaluator insight**: B7 passed only after tests covered failure preservation, regeneration safety, oversized tool cut prompts, storage-backed route input, and non-injected provider-boundary runtime path.
+
+### Final contract evaluation — FAIL attempt 1
+- **Pattern**: Individual task PASS is not enough; final evaluation checks cross-task wiring. Daemon/CLI ingest must feed the normalized-message tables that journal generation reads.
+- **Gotcha**: `storeRawEvent` already supports a `normalize` callback, but `ingestPayload` did not pass one, so production ingest wrote raw rows without messages/provenance.
+- **Codebase note**: B6 cut decisions are `SummaryContextItem`s: system/boilerplate and duplicate exclusions must be represented with `cutReason`, not silently dropped.
+- **Evaluator insight**: Plan consistency is part of the final contract; planned files like summarizer `journal.ts`/`prompts.ts` and daemon `security.ts` should exist as canonical or compatibility entry points if the plan names them.
