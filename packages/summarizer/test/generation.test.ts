@@ -242,7 +242,28 @@ describe("summary generation", () => {
     expect(result.digest?.citations).toHaveLength(2);
     expect(storage.countRows("session_digests")).toBe(1);
     expect(storage.countRows("journal_citations")).toBeGreaterThanOrEqual(2);
-    expect(storage.listJournalCitationsForDigest("digest-claude-code-s1").map((citation) => citation.provenanceId)).toEqual(["p-s1-agent", "p-s1-human"]);
+    expect(storage.listJournalCitationsForDigest("digest-claude-code-s1")).toEqual([
+      {
+        id: "cite-m-s1-agent",
+        sessionDigestId: "digest-claude-code-s1",
+        provenanceId: "p-s1-agent",
+        source: "claude-code",
+        sessionId: "s1",
+        messageId: "m-s1-agent",
+        rawEventId: "raw-s1-agent",
+        metadata: {},
+      },
+      {
+        id: "cite-m-s1-human",
+        sessionDigestId: "digest-claude-code-s1",
+        provenanceId: "p-s1-human",
+        source: "claude-code",
+        sessionId: "s1",
+        messageId: "m-s1-human",
+        rawEventId: "raw-s1-human",
+        metadata: {},
+      },
+    ]);
   });
 
   it("uses filtered summary context rather than unfiltered raw hook payloads", async () => {
