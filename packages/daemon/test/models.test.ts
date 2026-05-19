@@ -69,6 +69,10 @@ describe("daemon model status", () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.body).not.toContain("secret-abc");
-    expect(response.json()).toMatchObject({ authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    expect(response.json()).toMatchObject({
+      provider: { id: "openai", displayName: "OpenAI" },
+      model: { id: "gpt-4o-mini", providerId: "openai", displayName: "GPT-4o mini" },
+      authRef: { type: "env", name: "OPENAI_API_KEY" },
+    });
   });
 });

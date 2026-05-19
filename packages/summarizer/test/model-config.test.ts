@@ -34,6 +34,16 @@ describe("summary model config", () => {
     await expect(readFile(join(appDir, "summary-model-config.json"), "utf8")).resolves.not.toContain("test-key-123");
   });
 
+  it("represents provider metadata, model metadata, and credential references separately", () => {
+    const status = detectProviderStatus({ providerId: "openai", env: { OPENAI_API_KEY: "test-key-123" } });
+
+    expect(status.provider).toMatchObject({ id: "openai", displayName: "OpenAI" });
+    expect(status.models).toContainEqual(
+      expect.objectContaining({ id: "gpt-4o-mini", providerId: "openai", displayName: "GPT-4o mini" }),
+    );
+    expect(status.authRef).toEqual({ type: "env", name: "OPENAI_API_KEY" });
+  });
+
   it("records validation success for the selected provider and model", async () => {
     const appDir = await createTempAppDir();
     await configureSummaryModel({

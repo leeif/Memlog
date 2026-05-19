@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-import { hasCredential, type ProviderAuthRef } from "./providers.js";
+import { getModelMetadata, getProviderMetadata, hasCredential, type ModelMetadata, type ProviderAuthRef, type ProviderMetadata } from "./providers.js";
 
 export interface SummaryModelConfigRecord {
   providerId: string;
@@ -14,7 +14,9 @@ export interface SummaryModelConfigRecord {
 export interface ModelStatus {
   status: "summary_model_not_configured" | "configured" | "invalid_credentials";
   providerId?: string;
+  provider?: ProviderMetadata;
   modelId?: string;
+  model?: ModelMetadata;
   authRef?: ProviderAuthRef;
   validationStatus?: "success" | "failed";
 }
@@ -60,7 +62,9 @@ export async function getModelStatus(options: ModelConfigOptions): Promise<Model
     return {
       status: "invalid_credentials",
       providerId: config.providerId,
+      provider: getProviderMetadata(config.providerId),
       modelId: config.modelId,
+      model: getModelMetadata(config.providerId, config.modelId),
       authRef: config.authRef,
       validationStatus: config.validationStatus,
     };
@@ -69,7 +73,9 @@ export async function getModelStatus(options: ModelConfigOptions): Promise<Model
   return {
     status: config.status,
     providerId: config.providerId,
+    provider: getProviderMetadata(config.providerId),
     modelId: config.modelId,
+    model: getModelMetadata(config.providerId, config.modelId),
     authRef: config.authRef,
     validationStatus: config.validationStatus,
   };
