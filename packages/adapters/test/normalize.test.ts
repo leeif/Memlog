@@ -24,6 +24,33 @@ describe("source normalization", () => {
     }
   });
 
+  it("keeps normalized output stable for existing source fixtures", async () => {
+    const normalized = normalizeSourcePayload("claude-code", await readFixture("claude-code"));
+
+    expect(normalized).toMatchObject({
+      conversation: {
+        id: "c-claude",
+        source: "claude-code",
+        sessionId: "s-claude",
+        messageIds: ["msg-claude-code-evt-claude"],
+      },
+      messages: [
+        {
+          id: "msg-claude-code-evt-claude",
+          content: "Implemented the daemon ingest route.",
+          metadata: { extra_field: "keep-me" },
+        },
+      ],
+      provenanceLinks: [
+        {
+          id: "prov-claude-code-evt-claude",
+          transcriptPath: "/tmp/claude.jsonl",
+          metadata: { conversationId: "c-claude", extra_field: "keep-me" },
+        },
+      ],
+    });
+  });
+
   it("keeps source and session provenance when transcript_path is missing", async () => {
     const normalized = normalizeSourcePayload("cursor", await readFixture("cursor"));
 
@@ -100,13 +127,16 @@ describe("source normalization", () => {
       toolPreviewLimit: 16,
     });
 
-    expect(context.map((item) => item.messageId)).toEqual(["m-system", "m-human", "m-tool"]);
-    expect(context.find((item) => item.messageId === "m-system")).toMatchObject({ cutReason: "system_or_boilerplate" });
+    expect(context.map((item) => item.messageId)).toEqual(["m-human", "m-tool"]);
     expect(context.find((item) => item.messageId === "m-human")).toMatchObject({ kind: "message", contentPreview: "Keep this for the summary." });
     expect(context.find((item) => item.messageId === "m-tool")).toMatchObject({
       kind: "tool_result_preview",
       cutReason: "oversized_tool_response",
       contentPreview: "xxxxxxxxxxxxxxxx…",
+      rawPayloadPointer: {
+        rawEventId: "raw-tool",
+        status: "stored",
+      },
     });
   });
 });

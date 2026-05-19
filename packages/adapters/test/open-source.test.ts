@@ -33,4 +33,21 @@ describe("source-open actions", () => {
       }),
     ).toMatchObject({ status: "open_available", command: "open", args: ["/tmp/claude.jsonl"] });
   });
+
+  it("does not return open action when adapter opener is disabled", () => {
+    expect(
+      resolveSourceOpenAction({
+        provenanceId: "p-safe",
+        adapterCanOpen: false,
+        provenance: {
+          id: "p-safe",
+          source: "claude-code",
+          sessionId: "s1",
+          rawEventId: "raw1",
+          transcriptPath: "/tmp/claude.jsonl",
+          metadata: {},
+        },
+      }),
+    ).toMatchObject({ status: "open_unavailable" });
+  });
 });

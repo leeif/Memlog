@@ -79,23 +79,39 @@ export function normalizeSourcePayload(source: Source, payload: Record<string, u
 export function buildSummaryContext(options: BuildSummaryContextOptions): SummaryContextItem[] {
   const toolPreviewLimit = options.toolPreviewLimit ?? 1024;
 
-  return options.messages.map((message) => {
+  return options.messages.flatMap((message) => {
     const oversizedTool = message.actor === "tool" && message.content.length > toolPreviewLimit;
     const systemMessage = message.actor === "system";
+
+    if (systemMessage) {
+      return [];
+    }
+
     const contentPreview = oversizedTool ? `${message.content.slice(0, toolPreviewLimit)}…` : message.content;
 
-    return SummaryContextItemSchema.parse({
+    return [SummaryContextItemSchema.parse({
       id: `ctx-${message.id}`,
       source: message.source,
       sessionId: options.sessionId,
       messageId: message.id,
       kind: oversizedTool ? "tool_result_preview" : "message",
       contentPreview,
-      cutReason: oversizedTool ? "oversized_tool_response" : systemMessage ? "system_or_boilerplate" : undefined,
+      rawPayloadPointer: oversizedTool
+        ? {
+            id: `payload-${message.rawEventId}`,
+            rawEventId: message.rawEventId,
+            path: `raw-payloads/${message.rawEventId}.json`,
+            byteSize: Buffer.byteLength(message.content, "utf8"),
+            sha256: createHash("sha256").update(message.content).digest("hex"),
+            status: "stored",
+            metadata: {},
+          }
+        : undefined,
+      cutReason: oversizedTool ? "oversized_tool_response" : undefined,
       provenanceIds: [message.provenance.id],
       occurredAt: message.occurredAt,
       metadata: {},
-    });
+    })];
   });
 }
 

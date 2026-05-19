@@ -3,6 +3,7 @@ import type { ProvenanceLink } from "../../core/src/domain.js";
 export interface ResolveSourceOpenActionOptions {
   provenanceId: string;
   provenance?: ProvenanceLink;
+  adapterCanOpen?: boolean;
 }
 
 export type SourceOpenAction =
@@ -20,7 +21,7 @@ export function resolveSourceOpenAction(options: ResolveSourceOpenActionOptions)
     return { status: "not_found" };
   }
 
-  if (options.provenance.source === "claude-code" && options.provenance.transcriptPath) {
+  if (options.adapterCanOpen !== false && options.provenance.source === "claude-code" && options.provenance.transcriptPath) {
     return { status: "open_available", command: "open", args: [options.provenance.transcriptPath], provenance: options.provenance };
   }
 
