@@ -1,0 +1,23 @@
+{
+  "name": "memoryforhuman",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:core": "vitest run packages/core/test/domain.test.ts",
+    "typecheck": "tsc -p tsconfig.base.json --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.10",
+    "typescript": "^5.7.2",
+    "vitest": "^4.0.0"
+  }
+}

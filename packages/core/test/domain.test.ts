@@ -1,0 +1,140 @@
+import { describe, expect, it } from "vitest";
+
+import * as domain from "../src/domain.js";
+import { validateMessage, validateRawEvent, validateSummaryContextItem } from "../src/validation.js";
+
+describe("core domain schemas", () => {
+  it("exports Phase 1 raw, message, provenance, summary, journal, provider, and model config schemas", () => {
+    expect(domain.SourceSchema).toBeDefined();
+    expect(domain.RawEventSchema).toBeDefined();
+    expect(domain.RawPayloadPointerSchema).toBeDefined();
+    expect(domain.ConversationSchema).toBeDefined();
+    expect(domain.MessageSchema).toBeDefined();
+    expect(domain.ProvenanceLinkSchema).toBeDefined();
+    expect(domain.SummaryContextItemSchema).toBeDefined();
+    expect(domain.SessionDigestSchema).toBeDefined();
+    expect(domain.JournalEntrySchema).toBeDefined();
+    expect(domain.JournalCitationSchema).toBeDefined();
+    expect(domain.ModelProviderSchema).toBeDefined();
+    expect(domain.SummaryModelConfigSchema).toBeDefined();
+  });
+
+  it("does not export Phase 1 tag, keyword, tag mention, or tag-stat schemas", () => {
+    expect("TagSchema" in domain).toBe(false);
+    expect("KeywordSchema" in domain).toBe(false);
+    expect("TagMentionSchema" in domain).toBe(false);
+    expect("TagDailyStatsSchema" in domain).toBe(false);
+    expect("TagSearchSchema" in domain).toBe(false);
+  });
+
+  it("validates a Claude Code hook payload into shared source/message/provenance-compatible data", () => {
+    const event = validateRawEvent({
+      id: "raw-claude-1",
+      source: "claude-code",
+      eventId: "evt-claude-1",
+      sessionId: "claude-session-1",
+      occurredAt: "2026-05-19T10:00:00.000Z",
+      payload: {
+        actor: "agent",
+        content: "Transformers use self-attention to mix token information.",
+      },
+      metadata: {
+        transcriptPath: "/tmp/claude.jsonl",
+      },
+      status: "captured",
+    });
+
+    const message = validateMessage({
+      id: "msg-claude-1",
+      conversationId: "conv-claude-1",
+      source: event.source,
+      sessionId: event.sessionId,
+      actor: event.payload.actor,
+      content: event.payload.content,
+      occurredAt: event.occurredAt,
+      rawEventId: event.id,
+      provenance: {
+        id: "prov-claude-1",
+        source: event.source,
+        sessionId: event.sessionId,
+        rawEventId: event.id,
+        transcriptPath: event.metadata.transcriptPath,
+        metadata: event.metadata,
+      },
+      metadata: event.metadata,
+    });
+
+    expect(event.source).toBe("claude-code");
+    expect(message.actor).toBe("agent");
+    expect(message.provenance.sessionId).toBe("claude-session-1");
+    expect(message.provenance.transcriptPath).toBe("/tmp/claude.jsonl");
+  });
+
+  it("rejects a message actor role outside the supported role set", () => {
+    expect(() =>
+      validateMessage({
+        id: "msg-invalid-actor",
+        conversationId: "conv-invalid-actor",
+        source: "cursor",
+        sessionId: "cursor-session-1",
+        actor: "bot-human",
+        content: "This actor should not validate.",
+        occurredAt: "2026-05-19T10:05:00.000Z",
+        rawEventId: "raw-invalid-actor",
+        provenance: {
+          id: "prov-invalid-actor",
+          source: "cursor",
+          sessionId: "cursor-session-1",
+          rawEventId: "raw-invalid-actor",
+        },
+      }),
+    ).toThrow(/actor/i);
+  });
+
+  it("preserves unknown source metadata during raw event validation", () => {
+    const event = validateRawEvent({
+      id: "raw-cursor-1",
+      source: "cursor",
+      eventId: "evt-cursor-1",
+      sessionId: "cursor-session-1",
+      occurredAt: "2026-05-19T10:10:00.000Z",
+      payload: {
+        content: "Cursor suggested a refactor.",
+      },
+      metadata: {
+        cursorInternalFlag: "alpha",
+        transcriptPath: "/tmp/cursor.json",
+      },
+      status: "captured",
+    });
+
+    expect(event.metadata.cursorInternalFlag).toBe("alpha");
+    expect(event.metadata.transcriptPath).toBe("/tmp/cursor.json");
+  });
+
+  it("validates summary context items with cut pointer metadata", () => {
+    const contextItem = validateSummaryContextItem({
+      id: "ctx-tool-1",
+      source: "opencode",
+      sessionId: "session-tool-1",
+      messageId: "msg-tool-1",
+      kind: "tool_result_preview",
+      contentPreview: "Read a large log file and found one failing test.",
+      rawPayloadPointer: {
+        id: "payload-large-1",
+        rawEventId: "raw-large-1",
+        path: "raw-events/opencode/2026-05-19/raw-large-1.json",
+        byteSize: 180_000,
+        sha256: "a".repeat(64),
+        status: "stored",
+      },
+      cutReason: "oversized_tool_response",
+      provenanceIds: ["prov-tool-1"],
+      occurredAt: "2026-05-19T10:15:00.000Z",
+    });
+
+    expect(contextItem.kind).toBe("tool_result_preview");
+    expect(contextItem.rawPayloadPointer?.byteSize).toBe(180_000);
+    expect(contextItem.cutReason).toBe("oversized_tool_response");
+  });
+});
