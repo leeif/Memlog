@@ -10,11 +10,16 @@ import {
   ProvenanceLinkSchema,
   RawEventSchema,
   RawPayloadPointerSchema,
+  SessionDigestSchema,
+  JournalEntrySchema,
   type Conversation,
+  type JournalCitation,
+  type JournalEntry,
   type Message,
   type ProvenanceLink,
   type RawEvent,
   type RawPayloadPointer,
+  type SessionDigest,
 } from "../../core/src/index.js";
 
 const migrationSql = `
@@ -77,6 +82,46 @@ CREATE TABLE IF NOT EXISTS provenance_links (
   transcript_path TEXT,
   metadata_json TEXT NOT NULL DEFAULT '{}',
   FOREIGN KEY(raw_event_id) REFERENCES raw_events(id)
+);
+
+CREATE TABLE IF NOT EXISTS session_digests (
+  id TEXT PRIMARY KEY,
+  source TEXT NOT NULL,
+  session_id TEXT NOT NULL,
+  template_version TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  model TEXT NOT NULL,
+  input_message_ids_json TEXT NOT NULL DEFAULT '[]',
+  input_summary_context_item_ids_json TEXT NOT NULL DEFAULT '[]',
+  summary TEXT NOT NULL,
+  citations_json TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL,
+  metadata_json TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE IF NOT EXISTS journal_entries (
+  id TEXT PRIMARY KEY,
+  date TEXT NOT NULL,
+  status TEXT NOT NULL,
+  provider TEXT,
+  model TEXT,
+  template_version TEXT,
+  topics_json TEXT NOT NULL DEFAULT '[]',
+  citations_json TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL,
+  metadata_json TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE IF NOT EXISTS journal_citations (
+  id TEXT PRIMARY KEY,
+  journal_entry_id TEXT,
+  session_digest_id TEXT,
+  provenance_id TEXT NOT NULL,
+  source TEXT NOT NULL,
+  session_id TEXT NOT NULL,
+  message_id TEXT,
+  raw_event_id TEXT,
+  metadata_json TEXT NOT NULL DEFAULT '{}'
 );
 
 CREATE INDEX IF NOT EXISTS idx_raw_events_source_hash ON raw_events(source, hash);
@@ -276,7 +321,7 @@ export class LocalStorage {
     };
   }
 
-  countRows(tableName: "conversations" | "messages" | "provenance_links" | "raw_events"): number {
+  countRows(tableName: "conversations" | "messages" | "provenance_links" | "raw_events" | "journal_entries" | "journal_citations" | "session_digests"): number {
     const row = this.database.prepare(`SELECT COUNT(*) AS count FROM ${tableName}`).get() as { count: number };
     return row.count;
   }
@@ -335,6 +380,77 @@ export class LocalStorage {
       transcriptPath: row.transcript_path ?? undefined,
       metadata: JSON.parse(row.metadata_json) as Record<string, unknown>,
     };
+  }
+
+  storeSessionDigest(digest: SessionDigest): void {
+    const parsed = SessionDigestSchema.parse(digest);
+    this.database
+      .prepare(
+        `INSERT OR REPLACE INTO session_digests (id, source, session_id, template_version, provider, model, input_message_ids_json, input_summary_context_item_ids_json, summary, citations_json, created_at, metadata_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        parsed.id,
+        parsed.source,
+        parsed.sessionId,
+        parsed.templateVersion,
+        parsed.provider,
+        parsed.model,
+        JSON.stringify(parsed.inputMessageIds),
+        JSON.stringify(parsed.inputSummaryContextItemIds),
+        parsed.summary,
+        JSON.stringify(parsed.citations),
+        parsed.createdAt,
+        JSON.stringify(parsed.metadata),
+      );
+
+    for (const citation of parsed.citations) {
+      this.storeJournalCitation(citation, { sessionDigestId: parsed.id });
+    }
+  }
+
+  storeJournalEntry(entry: JournalEntry): void {
+    const parsed = JournalEntrySchema.parse(entry);
+    this.database
+      .prepare(
+        `INSERT OR REPLACE INTO journal_entries (id, date, status, provider, model, template_version, topics_json, citations_json, created_at, metadata_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        parsed.id,
+        parsed.date,
+        parsed.status,
+        parsed.provider ?? null,
+        parsed.model ?? null,
+        parsed.templateVersion ?? null,
+        JSON.stringify(parsed.topics),
+        JSON.stringify(parsed.citations),
+        parsed.createdAt,
+        JSON.stringify(parsed.metadata),
+      );
+
+    for (const citation of parsed.citations) {
+      this.storeJournalCitation(citation, { journalEntryId: parsed.id });
+    }
+  }
+
+  private storeJournalCitation(citation: JournalCitation, options: { journalEntryId?: string; sessionDigestId?: string }): void {
+    this.database
+      .prepare(
+        `INSERT OR REPLACE INTO journal_citations (id, journal_entry_id, session_digest_id, provenance_id, source, session_id, message_id, raw_event_id, metadata_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        citation.id,
+        options.journalEntryId ?? null,
+        options.sessionDigestId ?? null,
+        citation.provenanceId,
+        citation.source,
+        citation.sessionId,
+        citation.messageId ?? null,
+        citation.rawEventId ?? null,
+        JSON.stringify(citation.metadata),
+      );
   }
 
   private getRawEventDbRow(id: string): RawEventDbRow {

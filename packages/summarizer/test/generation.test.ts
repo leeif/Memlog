@@ -1,0 +1,186 @@
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { buildSummaryContext } from "../../adapters/src/normalize.js";
+import type { Message } from "../../core/src/domain.js";
+import { createStorage } from "../../storage/src/index.js";
+import { configureSummaryModel } from "../src/model-config.js";
+import { generateDailyJournal, generateSessionDigest } from "../src/generation.js";
+
+async function createTempAppDir(): Promise<string> {
+  return mkdtemp(join(tmpdir(), "memoryforhuman-generation-"));
+}
+
+function message(options: { id: string; sessionId: string; actor: "human" | "agent"; content: string; rawEventId: string; provenanceId: string; occurredAt: string }): Message {
+  return {
+    id: options.id,
+    conversationId: `c-${options.sessionId}`,
+    source: "claude-code",
+    sessionId: options.sessionId,
+    actor: options.actor,
+    content: options.content,
+    occurredAt: options.occurredAt,
+    rawEventId: options.rawEventId,
+    provenance: {
+      id: options.provenanceId,
+      source: "claude-code",
+      sessionId: options.sessionId,
+      rawEventId: options.rawEventId,
+      messageId: options.id,
+      metadata: {},
+    },
+    metadata: {},
+  };
+}
+
+function sessionMessages(sessionId: string): Message[] {
+  return [
+    message({
+      id: `m-${sessionId}-human`,
+      sessionId,
+      actor: "human",
+      content: `Human planned ${sessionId}`,
+      rawEventId: `raw-${sessionId}-human`,
+      provenanceId: `p-${sessionId}-human`,
+      occurredAt: "2026-05-19T01:00:00.000Z",
+    }),
+    message({
+      id: `m-${sessionId}-agent`,
+      sessionId,
+      actor: "agent",
+      content: `Agent implemented ${sessionId}`,
+      rawEventId: `raw-${sessionId}-agent`,
+      provenanceId: `p-${sessionId}-agent`,
+      occurredAt: "2026-05-19T01:01:00.000Z",
+    }),
+  ];
+}
+
+describe("summary generation", () => {
+  it("generates a daily journal with topics, sections, provider/model metadata, and citations", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    const messages = [...sessionMessages("s1"), ...sessionMessages("s2")];
+
+    const result = await generateDailyJournal({
+      appDir,
+      storage,
+      date: "2026-05-19",
+      env: { OPENAI_API_KEY: "test-key" },
+      messages,
+      summarize: async () => "Daily summary",
+    });
+
+    expect(result.status).toBe("generated");
+    expect(result.journal).toMatchObject({ provider: "openai", model: "gpt-4o-mini", status: "generated" });
+    expect(result.journal?.topics[0].agentDid[0].citationIds).toHaveLength(1);
+    expect(result.journal?.topics[0].humanDid[0].citationIds).toHaveLength(1);
+    expect(storage.countRows("raw_events")).toBe(0);
+    expect(storage.countRows("journal_entries")).toBe(1);
+    expect(storage.countRows("journal_citations")).toBeGreaterThanOrEqual(2);
+  });
+
+  it("blocks journal generation when model config is missing", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+
+    await expect(
+      generateDailyJournal({
+        appDir,
+        storage,
+        date: "2026-05-19",
+        env: {},
+        messages: sessionMessages("s1"),
+        summarize: async () => "should not run",
+      }),
+    ).resolves.toMatchObject({ status: "summary_model_not_configured" });
+
+    expect(storage.countRows("journal_entries")).toBe(0);
+  });
+
+  it("marks generation failed without deleting normalized data when summarizer fails", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+
+    const result = await generateDailyJournal({
+      appDir,
+      storage,
+      date: "2026-05-19",
+      env: { OPENAI_API_KEY: "test-key" },
+      messages: sessionMessages("s1"),
+      summarize: async () => {
+        throw new Error("rate_limit");
+      },
+    });
+
+    expect(result).toMatchObject({ status: "generation_failed" });
+    expect(storage.countRows("journal_entries")).toBe(1);
+    expect(storage.countRows("messages")).toBe(0);
+    expect(storage.countRows("provenance_links")).toBe(0);
+  });
+
+  it("generates a session digest with template version, inputs, provider/model, and citations", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    const messages = sessionMessages("s1");
+    const context = buildSummaryContext({ sessionId: "s1", messages });
+
+    const result = await generateSessionDigest({
+      appDir,
+      storage,
+      env: { OPENAI_API_KEY: "test-key" },
+      source: "claude-code",
+      sessionId: "s1",
+      messages,
+      summaryContext: context,
+      summarize: async () => "Session digest",
+    });
+
+    expect(result.digest).toMatchObject({
+      templateVersion: "session-digest-v1",
+      provider: "openai",
+      model: "gpt-4o-mini",
+      inputMessageIds: ["m-s1-human", "m-s1-agent"],
+      inputSummaryContextItemIds: context.map((item) => item.id),
+    });
+    expect(result.digest?.citations).toHaveLength(2);
+    expect(storage.countRows("session_digests")).toBe(1);
+    expect(storage.countRows("journal_citations")).toBeGreaterThanOrEqual(2);
+  });
+
+  it("uses filtered summary context rather than unfiltered raw hook payloads", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    const messages = [
+      ...sessionMessages("s1"),
+      message({
+        id: "m-boilerplate",
+        sessionId: "s1",
+        actor: "agent",
+        content: "[MemoryForHuman boilerplate] raw hook heartbeat should not appear",
+        rawEventId: "raw-boilerplate",
+        provenanceId: "p-boilerplate",
+        occurredAt: "2026-05-19T01:02:00.000Z",
+      }),
+    ];
+
+    const result = await generateDailyJournal({
+      appDir,
+      storage,
+      date: "2026-05-19",
+      env: { OPENAI_API_KEY: "test-key" },
+      messages,
+      summarize: async (input) => input,
+    });
+
+    expect(result.prompt).toContain("Human planned s1");
+    expect(result.prompt).not.toContain("raw hook heartbeat");
+  });
+});
