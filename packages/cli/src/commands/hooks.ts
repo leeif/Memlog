@@ -5,6 +5,7 @@ export interface RunHooksInstallOptions {
   argv: string[];
   configDir: string;
   isTTY: boolean;
+  writeOutput?: (line: string) => void;
   selection?: {
     sources: Source[];
     confirm: boolean;
@@ -23,6 +24,7 @@ export interface HooksInstallResult {
 
 export async function runHooksInstallCommand(options: RunHooksInstallOptions): Promise<HooksInstallResult> {
   const sources = await Promise.all(getSupportedAdapters().map((adapter) => adapter.detect({ configDir: options.configDir })));
+  renderHookStatuses(sources, options.writeOutput);
   const requestedSources = selectRequestedSources(options);
 
   if (!requestedSources) {
@@ -64,4 +66,14 @@ function selectRequestedSources(options: RunHooksInstallOptions): Source[] | und
 
 function isSource(value: string | undefined): value is Source {
   return getSupportedAdapters().some((adapter) => adapter.source === value);
+}
+
+function renderHookStatuses(sources: HookDetection[], writeOutput: ((line: string) => void) | undefined): void {
+  if (!writeOutput) {
+    return;
+  }
+
+  for (const source of sources) {
+    writeOutput(`${source.displayName} — detected: ${source.detected ? "yes" : "no"} — installed: ${source.installed ? "yes" : "no"}`);
+  }
 }

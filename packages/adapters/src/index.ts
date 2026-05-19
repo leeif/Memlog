@@ -23,7 +23,10 @@ export interface HookAdapter {
 
 export interface AdapterOptions {
   configDir: string;
+  writeText?: WriteText;
 }
+
+export type WriteText = (path: string, contents: string) => Promise<void>;
 
 export interface HookDetection {
   source: Source;
@@ -65,6 +68,7 @@ export interface HookPreviewChange {
 export interface InstallHooksOptions {
   configDir: string;
   sources: Source[];
+  writeText?: WriteText;
 }
 
 const adapters = [
@@ -95,7 +99,7 @@ export async function installHooks(options: InstallHooksOptions): Promise<HookIn
   const results: HookInstallResult[] = [];
 
   for (const source of options.sources) {
-    results.push(await requireAdapter(source).install({ configDir: options.configDir }));
+    results.push(await requireAdapter(source).install({ configDir: options.configDir, writeText: options.writeText }));
   }
 
   return results;
@@ -116,7 +120,7 @@ export function createManagedHookAdapter(source: Source, displayName: string): H
       const before = await readTextIfExists(configPath);
       const after = replaceManagedBlock(before, managedBlock(source));
       await mkdir(dirname(configPath), { recursive: true });
-      await writeFile(configPath, after, "utf8");
+      await writeSafely({ path: configPath, before, after, writeText: options.writeText });
       return { source, configPath, changed: before !== after };
     },
     uninstall: async (options) => {
@@ -124,7 +128,7 @@ export function createManagedHookAdapter(source: Source, displayName: string): H
       const before = await readTextIfExists(configPath);
       const after = removeManagedBlock(before);
       await mkdir(dirname(configPath), { recursive: true });
-      await writeFile(configPath, after, "utf8");
+      await writeSafely({ path: configPath, before, after, writeText: options.writeText });
       return { source, configPath, changed: before !== after };
     },
     healthCheck: async (options) => {
@@ -174,4 +178,23 @@ async function readTextIfExists(path: string): Promise<string> {
 
     throw error;
   }
+}
+
+async function writeSafely(options: { path: string; before: string; after: string; writeText?: WriteText }): Promise<void> {
+  if (options.before === options.after) {
+    return;
+  }
+
+  const writeText = options.writeText ?? defaultWriteText;
+
+  try {
+    await writeText(options.path, options.after);
+  } catch (error) {
+    await defaultWriteText(options.path, options.before);
+    throw error;
+  }
+}
+
+async function defaultWriteText(path: string, contents: string): Promise<void> {
+  await writeFile(path, contents, "utf8");
 }

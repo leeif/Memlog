@@ -12,11 +12,13 @@ async function createTempConfigDir(): Promise<string> {
 
 describe("CLI hooks install", () => {
   it("shows all supported sources in TTY mode before writing", async () => {
+    const output: string[] = [];
     const result = await runHooksInstallCommand({
       argv: [],
       configDir: await createTempConfigDir(),
       isTTY: true,
       selection: { sources: ["cursor", "claude-code"], confirm: false },
+      writeOutput: (line) => output.push(line),
     });
 
     expect(result.ok).toBe(false);
@@ -29,6 +31,9 @@ describe("CLI hooks install", () => {
       "openclaw",
       "codex-cli",
     ]);
+    expect(output).toContain("Claude Code — detected: yes — installed: no");
+    expect(output).toContain("Cursor — detected: yes — installed: no");
+    expect(output).toContain("Codex CLI — detected: yes — installed: no");
     expect(result.preview.map((change) => change.source)).toEqual(["cursor", "claude-code"]);
   });
 

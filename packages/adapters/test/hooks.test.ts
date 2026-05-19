@@ -53,4 +53,23 @@ describe("source hook adapters", () => {
     expect(installResult.changed).toBe(true);
     await expect(readFile(configPath, "utf8")).resolves.toBe('{"userHook":"keep-me"}\n');
   });
+
+  it("preserves existing user configuration when a managed install write fails", async () => {
+    const configDir = await createTempConfigDir();
+    const configPath = join(configDir, "cursor", "hooks.json");
+    await mkdir(join(configDir, "cursor"), { recursive: true });
+    await writeFile(configPath, '{"userHook":"keep-me"}\n', "utf8");
+
+    await expect(
+      installHooks({
+        configDir,
+        sources: ["cursor"],
+        writeText: async () => {
+          throw new Error("disk_full");
+        },
+      }),
+    ).rejects.toThrow(/disk_full/);
+
+    await expect(readFile(configPath, "utf8")).resolves.toBe('{"userHook":"keep-me"}\n');
+  });
 });
