@@ -75,7 +75,7 @@ Dependencies: B2
 
 Description: Implement daemon lifecycle commands, a localhost ingest endpoint, and CLI stdin ingest fallback. The daemon owns storage connections and normalization dispatch; CLI ingest must work when the daemon is unavailable.
 
-### Task B4: Summary model provider registry and auth setup
+### Task B4: ✅ DONE Summary model provider registry and auth setup
 
 Files: Create `packages/summarizer/src/providers.ts`, `packages/summarizer/src/auth.ts`, `packages/summarizer/src/model-config.ts`, `packages/cli/src/commands/models.ts`, `packages/daemon/src/routes/models.ts`, `packages/summarizer/test/model-config.test.ts`, `packages/daemon/test/models.test.ts`
 

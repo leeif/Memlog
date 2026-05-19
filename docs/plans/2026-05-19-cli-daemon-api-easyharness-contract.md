@@ -75,11 +75,11 @@ complex
 ## Task B4: Summary model provider registry and auth setup
 
 ### Acceptance Criteria
-- [ ] AC-B4.1: Starting daemon without valid summary model config exposes a status of `summary_model_not_configured` while keeping ingest endpoints available.
-- [ ] AC-B4.2: A provider can be enabled from an environment variable without storing the plaintext key in config files.
-- [ ] AC-B4.3: `memoryforhuman models test` validates the selected provider/model and records validation status.
-- [ ] AC-B4.4: Config validation rejects a model auth object containing both `apiKey` and custom `auth` fields.
-- [ ] AC-B4.5: Invalid model credentials block journal generation but do not block raw event ingestion.
+- [x] AC-B4.1: Starting daemon without valid summary model config exposes a status of `summary_model_not_configured` while keeping ingest endpoints available.
+- [x] AC-B4.2: A provider can be enabled from an environment variable without storing the plaintext key in config files.
+- [x] AC-B4.3: `memoryforhuman models test` validates the selected provider/model and records validation status.
+- [x] AC-B4.4: Config validation rejects a model auth object containing both `apiKey` and custom `auth` fields.
+- [x] AC-B4.5: Invalid model credentials block journal generation but do not block raw event ingestion.
 
 ### Architectural Constraints
 - Provider metadata, model metadata, and credential references must be represented separately.

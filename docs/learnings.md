@@ -15,3 +15,9 @@
 - **Gotcha**: Fastify request bodies narrow to `object`, not `Record<string, unknown>`; use an explicit `isJsonRecord` guard before passing data into typed ingest code.
 - **Codebase note**: Daemon listening defaults to `127.0.0.1`; API tests should use Fastify `inject` to avoid real ports.
 - **Evaluator insight**: Existing B3 malformed JSON coverage is sufficient, but future hardening can assert response body shape in addition to HTTP 400.
+
+### Task B4: Summary model provider registry and auth setup — PASS
+- **Pattern**: Keep provider metadata, model metadata, and credential references separate: `ProviderMetadata`/`ModelMetadata` describe capabilities while `ProviderAuthRef` stores only env/stored/none references.
+- **Gotcha**: `models test` must validate the selected provider/model pair before checking credentials; otherwise unsupported providers or model IDs can be falsely marked `success` when an env key exists.
+- **Codebase note**: B4 summary gating is intentionally independent from ingest. `assertCanGenerateSummary` fails closed for missing/invalid model state, while daemon ingest continues writing raw events.
+- **Evaluator insight**: Tests need same-state checks for cross-cutting requirements: invalid credentials must block summary generation and allow raw ingest in the same configured-invalid-credentials app state.
