@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { createStorage } from "../../storage/src/index.js";
-import { configureSummaryModel } from "../../summarizer/src/model-config.js";
+import { assertCanGenerateSummary, configureSummaryModel } from "../../summarizer/src/model-config.js";
 import { createDaemonServer } from "../src/server.js";
 
 async function createTempAppDir(): Promise<string> {
@@ -31,10 +31,18 @@ describe("daemon model status", () => {
     expect(storage.countRows("raw_events")).toBe(1);
   });
 
-  it("keeps ingest available when model credentials are invalid", async () => {
+  it("blocks summary generation but keeps ingest available when selected model credentials are invalid", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
+    await configureSummaryModel({
+      appDir,
+      providerId: "openai",
+      modelId: "gpt-4o-mini",
+      authRef: { type: "env", name: "OPENAI_API_KEY" },
+    });
     const server = createDaemonServer({ storage, appDir, env: {} });
+
+    await expect(assertCanGenerateSummary({ appDir, env: {} })).rejects.toThrow(/invalid_credentials/);
 
     const ingest = await server.inject({
       method: "POST",
