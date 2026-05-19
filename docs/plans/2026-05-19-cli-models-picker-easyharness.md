@@ -46,7 +46,7 @@ packages/daemon/test/models.test.ts              # modified: write settings.json
 
 ## Tasks
 
-### Task M1: Unified settings.json schema and helpers
+### Task M1: Unified settings.json schema and helpers ✅ DONE
 
 Files: Create `packages/core/src/settings.ts`, `packages/core/test/settings.test.ts`. Re-export from `packages/core/src/index.ts`.
 

@@ -9,15 +9,15 @@ plan: docs/plans/2026-05-19-cli-models-picker-easyharness.md
 ## Task M1: Unified settings.json schema and helpers
 
 ### Acceptance Criteria
-- [ ] AC-M1.1: `loadSettings(appDir)` returns `{}` when `appDir/settings.json` does not exist.
-- [ ] AC-M1.2: `loadSettings(appDir)` returns parsed JSON when the file exists and validates against the schema.
-- [ ] AC-M1.3: `loadSettings(appDir)` preserves unknown forward-compatible top-level fields and does not throw on them.
-- [ ] AC-M1.4: `saveSettings(appDir, { model: "github-copilot/gpt-5" })` writes JSON to `appDir/settings.json` and the file round-trips through `loadSettings`.
-- [ ] AC-M1.5: `updateSettings(appDir, { model: "openai/gpt-4o-mini" })` merges into existing settings without losing previously-stored unknown fields.
-- [ ] AC-M1.6: `parseModelString("github-copilot/claude-sonnet-4")` returns `{ providerId: "github-copilot", modelId: "claude-sonnet-4" }`.
-- [ ] AC-M1.7: `parseModelString("openai/gpt-4o-mini-2024-07-18")` returns `{ providerId: "openai", modelId: "gpt-4o-mini-2024-07-18" }` (split on the first `/` only).
-- [ ] AC-M1.8: `parseModelString("invalid")` throws an `Error` whose message contains `model` (no `/`).
-- [ ] AC-M1.9: `parseModelString("/foo")` and `parseModelString("foo/")` throw an `Error` (empty side).
+- [x] AC-M1.1: `loadSettings(appDir)` returns `{}` when `appDir/settings.json` does not exist.
+- [x] AC-M1.2: `loadSettings(appDir)` returns parsed JSON when the file exists and validates against the schema.
+- [x] AC-M1.3: `loadSettings(appDir)` preserves unknown forward-compatible top-level fields and does not throw on them.
+- [x] AC-M1.4: `saveSettings(appDir, { model: "github-copilot/gpt-5" })` writes JSON to `appDir/settings.json` and the file round-trips through `loadSettings`.
+- [x] AC-M1.5: `updateSettings(appDir, { model: "openai/gpt-4o-mini" })` merges into existing settings without losing previously-stored unknown fields.
+- [x] AC-M1.6: `parseModelString("github-copilot/claude-sonnet-4")` returns `{ providerId: "github-copilot", modelId: "claude-sonnet-4" }`.
+- [x] AC-M1.7: `parseModelString("openai/gpt-4o-mini-2024-07-18")` returns `{ providerId: "openai", modelId: "gpt-4o-mini-2024-07-18" }` (split on the first `/` only).
+- [x] AC-M1.8: `parseModelString("invalid")` throws an `Error` whose message contains `model` (no `/`).
+- [x] AC-M1.9: `parseModelString("/foo")` and `parseModelString("foo/")` throw an `Error` (empty side).
 
 ### Architectural Constraints
 - New helpers must live in `packages/core/src/settings.ts` and be re-exported from `packages/core/src/index.ts`.
