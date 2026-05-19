@@ -66,7 +66,7 @@ Dependencies: M1
 
 Description: Replace `summary-model-config.json` reads/writes with `settings.json` access via M1 helpers. Add a `github-copilot` entry to `providerRegistry` whose `authRef` is `{ type: "stored", name: "github-copilot" }` and whose model list is empty (resolved dynamically at call sites). Change `configureSummaryModel` to accept `{ appDir, model: "<provider>/<modelId>" }` and persist to `settings.json`. Extend `hasCredential` so `stored` auth checks `appDir/auth.json` for a matching provider with a non-empty `accessToken`. `getModelStatus`, `testSummaryModel`, and `assertCanGenerateSummary` continue to expose the same external JSON contract used by the daemon route and journals route, including stable `status` values and presence of `providerId`/`modelId`/`authRef`. `isSupportedModel("github-copilot", anyNonEmptyId)` must return true (dynamic provider).
 
-### Task M3: Copilot models API client
+### Task M3: Copilot models API client ✅ DONE
 
 Files: Create `packages/cli/src/commands/copilot.ts`, `packages/cli/test/copilot.test.ts`.
 

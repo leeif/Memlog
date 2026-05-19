@@ -63,3 +63,9 @@
 - **Gotcha**: Extending `hasCredential` to support `stored` auth required making it async (reads `appDir/auth.json`); all call sites in `model-config.ts` already awaited it via getModelStatus chain, so the change was contained.
 - **Codebase note**: Tests across packages share fixture seeding through `configureSummaryModel`; changing its signature ripples through `packages/summarizer/test/generation.test.ts` and `packages/daemon/test/journals.test.ts` — both updatable via mechanical sed.
 - **Evaluator insight**: Non-blocking suggestion to add explicit assertions for `status`/`providerId`/`modelId` on daemon `/api/models` configured response (current daemon tests cover `provider`/`model`/`authRef` shape but the top-level scalars are only checked indirectly via summarizer tests).
+
+### Task M3: Copilot models API client — PASS attempt 1
+- **Pattern**: For "no fs imports" constraint with version requirement, use ESM JSON import attributes (`import pkg from "../../package.json" with { type: "json" }`) — Node 20+ + `resolveJsonModule: true` makes this work without `node:fs`.
+- **Pattern**: Zod v4 + `safeParse` cleanly translates schema failures into a single discriminated error reason (`malformed`), keeping the API client's error surface narrow.
+- **Gotcha**: `mockResolvedValueOnce` only stubs one call; if a test invokes the SUT twice (e.g. once for `rejects.toMatchObject` + once for `toBeInstanceOf`), use `mockResolvedValue` or capture the error once and assert both shape and class on the same value.
+- **Codebase note**: Repo uses `vitest` + `pnpm test` from root; full suite (88 tests across 22 files) ~5s — cheap enough to run after every task as the regression gate.

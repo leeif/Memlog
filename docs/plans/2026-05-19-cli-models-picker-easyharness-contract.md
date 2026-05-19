@@ -66,19 +66,19 @@ simple
 ### Complexity
 complex
 
-## Task M3: Copilot models API client
+## Task M3: Copilot models API client ✅ DONE
 
 ### Acceptance Criteria
-- [ ] AC-M3.1: `fetchCopilotModels("tok")` issues `GET https://api.githubcopilot.com/models` with header `Authorization: Bearer tok`.
-- [ ] AC-M3.2: Request headers include `Accept: application/json` and a `User-Agent` starting with `memoryforhuman/`.
-- [ ] AC-M3.3: Request uses `AbortSignal.timeout(5000)`.
-- [ ] AC-M3.4: Successful response (`{ data: [...] }`) returns only entries where `model_picker_enabled === true` and `policy?.state !== "disabled"`, mapped to `{ id, name }`.
-- [ ] AC-M3.5: Returned models are sorted ascending by `name` (case-insensitive).
-- [ ] AC-M3.6: HTTP 401 response rejects with `CopilotModelsError` whose `reason === "unauthorized"`.
-- [ ] AC-M3.7: HTTP 500 (or any non-2xx other than 401) rejects with `reason === "network"`.
-- [ ] AC-M3.8: An aborted/timed-out fetch rejects with `reason === "timeout"`.
-- [ ] AC-M3.9: Response body that does not match the schema rejects with `reason === "malformed"`.
-- [ ] AC-M3.10: A successful response with `data: []` resolves with `[]` (not an error).
+- [x] AC-M3.1: `fetchCopilotModels("tok")` issues `GET https://api.githubcopilot.com/models` with header `Authorization: Bearer tok`.
+- [x] AC-M3.2: Request headers include `Accept: application/json` and a `User-Agent` starting with `memoryforhuman/`.
+- [x] AC-M3.3: Request uses `AbortSignal.timeout(5000)`.
+- [x] AC-M3.4: Successful response (`{ data: [...] }`) returns only entries where `model_picker_enabled === true` and `policy?.state !== "disabled"`, mapped to `{ id, name }`.
+- [x] AC-M3.5: Returned models are sorted ascending by `name` (case-insensitive).
+- [x] AC-M3.6: HTTP 401 response rejects with `CopilotModelsError` whose `reason === "unauthorized"`.
+- [x] AC-M3.7: HTTP 500 (or any non-2xx other than 401) rejects with `reason === "network"`.
+- [x] AC-M3.8: An aborted/timed-out fetch rejects with `reason === "timeout"`.
+- [x] AC-M3.9: Response body that does not match the schema rejects with `reason === "malformed"`.
+- [x] AC-M3.10: A successful response with `data: []` resolves with `[]` (not an error).
 
 ### Architectural Constraints
 - Implementation must live in `packages/cli/src/commands/copilot.ts`.
