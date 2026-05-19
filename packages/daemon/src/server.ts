@@ -1,17 +1,24 @@
 import Fastify, { type FastifyInstance } from "fastify";
 
 import type { LocalStorage } from "../../storage/src/index.js";
+import { getModelsResponse } from "./routes/models.js";
 import { getDaemonStatus } from "./routes/status.js";
 import { ingestPayload, isJsonRecord, parseSource } from "./routes/ingest.js";
 
 export interface CreateDaemonServerOptions {
   storage: LocalStorage;
+  appDir?: string;
+  env?: Record<string, string | undefined>;
 }
 
 export function createDaemonServer(options: CreateDaemonServerOptions): FastifyInstance {
   const server = Fastify({ logger: false });
 
   server.get("/api/status", async () => getDaemonStatus());
+
+  server.get("/api/models", async () => {
+    return getModelsResponse({ appDir: options.appDir ?? process.cwd(), env: options.env ?? process.env });
+  });
 
   server.post("/api/ingest/:source", async (request, reply) => {
     const params = request.params as { source: string };
