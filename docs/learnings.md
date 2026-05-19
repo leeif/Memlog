@@ -3,3 +3,9 @@
 - **Gotcha**: With `moduleResolution: "NodeNext"`, relative imports in TypeScript source and tests must use `.js` specifiers so emitted ESM paths are valid.
 - **Codebase note**: B1 intentionally has no tag/keyword/link entities; future knowledge features must derive from raw events, messages, session digests, and journals.
 - **Evaluator insight**: Evaluator accepted skipped lint/build because no lint/build scripts exist yet; `pnpm test` and `pnpm typecheck` are the current hard checks.
+
+### Task B2: Local storage and migrations — PASS
+- **Pattern**: Write raw event JSON before any SQLite or normalization work, then use SQLite as an index for raw events, normalized records, provenance, and raw payload pointers.
+- **Gotcha**: Duplicate source/hash writes must skip normalized writes entirely, even if the caller supplies different normalized IDs on the second call.
+- **Codebase note**: Oversized raw payload pointers must reference distinct `raw-payloads/sha256/...` blob files, not the raw event JSON path.
+- **Evaluator insight**: Tests must exercise real behavior paths: normalization callback failure should update `raw_events.status` to `normalization_failed`, not rely on pre-supplied failing status.
