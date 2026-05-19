@@ -558,6 +558,23 @@ export class LocalStorage {
     }));
   }
 
+  getSourceHealth(source: string): SourceHealthRecord | undefined {
+    const row = this.database
+      .prepare("SELECT source, last_success, last_failure, metadata_json FROM source_health WHERE source = ?")
+      .get(source) as SourceHealthDbRow | undefined;
+
+    if (!row) {
+      return undefined;
+    }
+
+    return {
+      source: row.source,
+      lastSuccess: row.last_success ?? undefined,
+      lastFailure: row.last_failure ?? undefined,
+      metadata: JSON.parse(row.metadata_json) as Record<string, unknown>,
+    };
+  }
+
   private storeJournalCitation(citation: JournalCitation, options: { journalEntryId?: string; sessionDigestId?: string }): void {
     this.database
       .prepare(

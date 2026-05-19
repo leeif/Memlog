@@ -5,7 +5,7 @@ import { createConfiguredSummarize, type Summarize } from "../../summarizer/src/
 import { getModelsResponse } from "./routes/models.js";
 import { getOpenActionFromStorage } from "./routes/open.js";
 import { generateJournalResponse } from "./routes/journals.js";
-import { getSourcesResponse } from "./routes/sources.js";
+import { getSourcesResponse, recordHookSuccess } from "./routes/sources.js";
 import { getDaemonStatus } from "./routes/status.js";
 import { ingestPayload, isJsonRecord, parseSource } from "./routes/ingest.js";
 
@@ -42,6 +42,7 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
     }
 
     const result = await ingestPayload(options.storage, source, payload);
+    recordHookSuccess({ storage: options.storage, source });
     return reply.send({ ok: true, rawEventId: result.rawEventId });
   });
 
