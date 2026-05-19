@@ -76,7 +76,7 @@ Dependencies: none
 
 Description: Export `fetchCopilotModels(accessToken: string): Promise<CopilotModel[]>` that calls `GET https://api.githubcopilot.com/models` with headers `Authorization: Bearer <token>`, `Accept: application/json`, and `User-Agent: memoryforhuman/<version>`, using a 5-second `AbortSignal.timeout`. Decode the response with a Zod schema covering `data[].id`, `data[].name`, `data[].model_picker_enabled`, optional `data[].policy.state`. Return only models where `model_picker_enabled === true` and `policy?.state !== "disabled"`, sorted by `name`. Map network errors, non-2xx responses, timeouts, and decode failures to a single typed `CopilotModelsError` with discriminated reasons (`unauthorized`, `network`, `timeout`, `malformed`). Browser/filesystem access is forbidden.
 
-### Task M4: Inline model picker in models command
+### Task M4: Inline model picker in models command ✅ DONE
 
 Files: Modify `packages/cli/src/commands/models.ts`. Create `packages/cli/test/models.test.ts`.
 

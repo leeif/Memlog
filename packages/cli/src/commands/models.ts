@@ -1,6 +1,11 @@
 import * as clack from "@clack/prompts";
 
+import { configureSummaryModel } from "../../../summarizer/src/model-config.js";
 import { saveAuth } from "./auth.js";
+import {
+  CopilotModelsError,
+  fetchCopilotModels,
+} from "./copilot.js";
 
 const COPILOT_CLIENT_ID = "Ov23li8tweQw6odWQebz";
 
@@ -62,7 +67,37 @@ export async function runModelsCommand(options: {
     accessToken: result.accessToken,
   });
 
-  clack.outro("GitHub Copilot configured!");
+  let models;
+  try {
+    models = await fetchCopilotModels(result.accessToken);
+  } catch (err) {
+    if (err instanceof CopilotModelsError) {
+      const errorKey = `copilot_models_${err.reason}`;
+      clack.log.error(errorKey);
+      return { ok: false, error: errorKey };
+    }
+    throw err;
+  }
+
+  if (models.length === 0) {
+    clack.log.error("no_models_available");
+    return { ok: false, error: "no_models_available" };
+  }
+
+  const selected = await clack.select({
+    message: "Choose a model",
+    options: models.map((m) => ({ value: m.id, label: m.name })),
+  });
+
+  if (clack.isCancel(selected)) {
+    clack.cancel("Cancelled.");
+    return { ok: false, error: "cancelled" };
+  }
+
+  const modelString = `github-copilot/${selected as string}`;
+  await configureSummaryModel({ appDir, model: modelString });
+
+  clack.outro(`Configured ${modelString}`);
   return { ok: true };
 }
 

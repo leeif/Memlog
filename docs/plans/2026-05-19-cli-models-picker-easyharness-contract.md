@@ -94,17 +94,17 @@ complex
 ### Complexity
 medium
 
-## Task M4: Inline model picker in models command
+## Task M4: Inline model picker in models command ✅ DONE
 
 ### Acceptance Criteria
-- [ ] AC-M4.1: When `isTTY` is false, `runModelsCommand` returns `{ ok: false, error: "requires_tty" }` and does not call `fetch` or write to `settings.json`.
-- [ ] AC-M4.2: On successful OAuth + model selection of model id `gpt-5`, `runModelsCommand` writes `auth.json` with `provider: "github-copilot"` AND `settings.json` with `model: "github-copilot/gpt-5"`, and returns `{ ok: true }`.
-- [ ] AC-M4.3: If `fetchCopilotModels` rejects with `unauthorized`, `runModelsCommand` returns `{ ok: false, error: "copilot_models_unauthorized" }` and does not write `settings.json`.
-- [ ] AC-M4.4: If `fetchCopilotModels` rejects with `network`/`timeout`/`malformed`, `runModelsCommand` returns `{ ok: false, error: "copilot_models_<reason>" }` and does not write `settings.json`.
-- [ ] AC-M4.5: If `fetchCopilotModels` resolves with `[]`, `runModelsCommand` returns `{ ok: false, error: "no_models_available" }` and does not write `settings.json`.
-- [ ] AC-M4.6: If the user cancels the model `clack.select`, `runModelsCommand` returns `{ ok: false, error: "cancelled" }`, does not write `settings.json`, and does not throw.
-- [ ] AC-M4.7: When cancelling at the model picker, any pre-existing `settings.json.model` value remains unchanged.
-- [ ] AC-M4.8: The `clack.select` options list contains one entry per fetched model with `label === model.name` and `value === model.id`.
+- [x] AC-M4.1: When `isTTY` is false, `runModelsCommand` returns `{ ok: false, error: "requires_tty" }` and does not call `fetch` or write to `settings.json`.
+- [x] AC-M4.2: On successful OAuth + model selection of model id `gpt-5`, `runModelsCommand` writes `auth.json` with `provider: "github-copilot"` AND `settings.json` with `model: "github-copilot/gpt-5"`, and returns `{ ok: true }`.
+- [x] AC-M4.3: If `fetchCopilotModels` rejects with `unauthorized`, `runModelsCommand` returns `{ ok: false, error: "copilot_models_unauthorized" }` and does not write `settings.json`.
+- [x] AC-M4.4: If `fetchCopilotModels` rejects with `network`/`timeout`/`malformed`, `runModelsCommand` returns `{ ok: false, error: "copilot_models_<reason>" }` and does not write `settings.json`.
+- [x] AC-M4.5: If `fetchCopilotModels` resolves with `[]`, `runModelsCommand` returns `{ ok: false, error: "no_models_available" }` and does not write `settings.json`.
+- [x] AC-M4.6: If the user cancels the model `clack.select`, `runModelsCommand` returns `{ ok: false, error: "cancelled" }`, does not write `settings.json`, and does not throw.
+- [x] AC-M4.7: When cancelling at the model picker, any pre-existing `settings.json.model` value remains unchanged.
+- [x] AC-M4.8: The `clack.select` options list contains one entry per fetched model with `label === model.name` and `value === model.id`.
 
 ### Architectural Constraints
 - `models.ts` must obtain the model list only via `fetchCopilotModels` from `./copilot.js`; it must not call `fetch` directly for the models endpoint.
