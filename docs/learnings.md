@@ -9,3 +9,9 @@
 - **Gotcha**: Duplicate source/hash writes must skip normalized writes entirely, even if the caller supplies different normalized IDs on the second call.
 - **Codebase note**: Oversized raw payload pointers must reference distinct `raw-payloads/sha256/...` blob files, not the raw event JSON path.
 - **Evaluator insight**: Tests must exercise real behavior paths: normalization callback failure should update `raw_events.status` to `normalization_failed`, not rely on pre-supplied failing status.
+
+### Task B3: Daemon API and CLI ingest — PASS
+- **Pattern**: Put source parsing and raw-event construction in `packages/daemon/src/routes/ingest.ts` so daemon HTTP ingest and CLI fallback share the same storage format.
+- **Gotcha**: Fastify request bodies narrow to `object`, not `Record<string, unknown>`; use an explicit `isJsonRecord` guard before passing data into typed ingest code.
+- **Codebase note**: Daemon listening defaults to `127.0.0.1`; API tests should use Fastify `inject` to avoid real ports.
+- **Evaluator insight**: Existing B3 malformed JSON coverage is sufficient, but future hardening can assert response body shape in addition to HTTP 400.
