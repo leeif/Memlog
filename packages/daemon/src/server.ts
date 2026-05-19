@@ -1,0 +1,41 @@
+import Fastify, { type FastifyInstance } from "fastify";
+
+import type { LocalStorage } from "../../storage/src/index.js";
+import { getDaemonStatus } from "./routes/status.js";
+import { ingestPayload, isJsonRecord, parseSource } from "./routes/ingest.js";
+
+export interface CreateDaemonServerOptions {
+  storage: LocalStorage;
+}
+
+export function createDaemonServer(options: CreateDaemonServerOptions): FastifyInstance {
+  const server = Fastify({ logger: false });
+
+  server.get("/api/status", async () => getDaemonStatus());
+
+  server.post("/api/ingest/:source", async (request, reply) => {
+    const params = request.params as { source: string };
+    const source = parseSource(params.source);
+
+    if (!source) {
+      return reply.code(400).send({ ok: false, error: "unsupported_source" });
+    }
+
+    const payload = request.body;
+
+    if (!isJsonRecord(payload)) {
+      return reply.code(400).send({ ok: false, error: "invalid_json" });
+    }
+
+    const result = await ingestPayload(options.storage, source, payload);
+    return reply.send({ ok: true, rawEventId: result.rawEventId });
+  });
+
+  return server;
+}
+
+export async function startDaemonServer(options: CreateDaemonServerOptions & { port?: number; host?: string }): Promise<FastifyInstance> {
+  const server = createDaemonServer(options);
+  await server.listen({ host: options.host ?? "127.0.0.1", port: options.port ?? 39397 });
+  return server;
+}

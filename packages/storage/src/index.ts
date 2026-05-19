@@ -217,7 +217,28 @@ export class LocalStorage {
   }
 
   getRawEvent(id: string): RawEventRow | undefined {
-    const row = this.getRawEventDbRow(id);
+    const row = this.findRawEventDbRow(id);
+
+    if (!row) {
+      return undefined;
+    }
+
+    return {
+      id: row.id,
+      source: row.source,
+      eventId: row.event_id,
+      sessionId: row.session_id,
+      occurredAt: row.occurred_at,
+      hash: row.hash,
+      payloadPath: row.payload_path,
+      status: row.status,
+    };
+  }
+
+  findRawEventByEventId(source: string, eventId: string): RawEventRow | undefined {
+    const row = this.database
+      .prepare("SELECT id, source, event_id, session_id, occurred_at, hash, payload_path, status FROM raw_events WHERE source = ? AND event_id = ?")
+      .get(source, eventId) as RawEventDbRow | undefined;
 
     if (!row) {
       return undefined;
@@ -277,15 +298,19 @@ export class LocalStorage {
   }
 
   private getRawEventDbRow(id: string): RawEventDbRow {
-    const row = this.database
-      .prepare("SELECT id, source, event_id, session_id, occurred_at, hash, payload_path, status FROM raw_events WHERE id = ?")
-      .get(id) as RawEventDbRow | undefined;
+    const row = this.findRawEventDbRow(id);
 
     if (!row) {
       throw new Error(`raw event not found: ${id}`);
     }
 
     return row;
+  }
+
+  private findRawEventDbRow(id: string): RawEventDbRow | undefined {
+    return this.database
+      .prepare("SELECT id, source, event_id, session_id, occurred_at, hash, payload_path, status FROM raw_events WHERE id = ?")
+      .get(id) as RawEventDbRow | undefined;
   }
 
   private async storeRawPayloadPointerIfNeeded(rawEvent: RawEvent, serialized: string, hash: string): Promise<void> {
