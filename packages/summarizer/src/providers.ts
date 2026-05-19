@@ -84,6 +84,14 @@ export function getProviderMetadata(providerId: string): ProviderMetadata {
   return detectProviderStatus({ providerId, env: {} }).provider;
 }
 
+export function isSupportedProvider(providerId: string): boolean {
+  return providerId in providerRegistry;
+}
+
+export function isSupportedModel(providerId: string, modelId: string): boolean {
+  return Boolean(providerRegistry[providerId]?.models.some((model) => model.id === modelId));
+}
+
 export function getModelMetadata(providerId: string, modelId: string): ModelMetadata {
   return detectProviderStatus({ providerId, env: {} }).models.find((model) => model.id === modelId) ?? {
     id: modelId,

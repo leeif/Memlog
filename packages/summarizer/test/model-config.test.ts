@@ -61,6 +61,30 @@ describe("summary model config", () => {
     });
   });
 
+  it("rejects model tests for unsupported providers", async () => {
+    const appDir = await createTempAppDir();
+    await configureSummaryModel({
+      appDir,
+      providerId: "unknown-provider",
+      modelId: "gpt-4o-mini",
+      authRef: { type: "env", name: "OPENAI_API_KEY" },
+    });
+
+    await expect(testSummaryModel({ appDir, env: { OPENAI_API_KEY: "test-key-123" } })).rejects.toThrow(/unsupported_provider/);
+  });
+
+  it("rejects model tests for unsupported models", async () => {
+    const appDir = await createTempAppDir();
+    await configureSummaryModel({
+      appDir,
+      providerId: "openai",
+      modelId: "not-an-openai-model",
+      authRef: { type: "env", name: "OPENAI_API_KEY" },
+    });
+
+    await expect(testSummaryModel({ appDir, env: { OPENAI_API_KEY: "test-key-123" } })).rejects.toThrow(/unsupported_model/);
+  });
+
   it("rejects configs that contain both apiKey and custom auth fields", () => {
     expect(() => validateProviderAuthConfig({ apiKey: "x", auth: { type: "bearer" } })).toThrow(/incompatible-auth-methods/);
   });

@@ -1,7 +1,16 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-import { getModelMetadata, getProviderMetadata, hasCredential, type ModelMetadata, type ProviderAuthRef, type ProviderMetadata } from "./providers.js";
+import {
+  getModelMetadata,
+  getProviderMetadata,
+  hasCredential,
+  isSupportedModel,
+  isSupportedProvider,
+  type ModelMetadata,
+  type ProviderAuthRef,
+  type ProviderMetadata,
+} from "./providers.js";
 
 export interface SummaryModelConfigRecord {
   providerId: string;
@@ -88,6 +97,8 @@ export async function testSummaryModel(options: ModelConfigOptions): Promise<Tes
     throw new Error("summary_model_not_configured");
   }
 
+  validateSelectedProviderModel(config);
+
   const status: "success" | "invalid_credentials" = hasCredential(config.authRef, options.env) ? "success" : "invalid_credentials";
   const updated: SummaryModelConfigRecord = {
     ...config,
@@ -109,6 +120,16 @@ export async function assertCanGenerateSummary(options: ModelConfigOptions): Pro
 
   if (status.status !== "configured") {
     throw new Error(status.status);
+  }
+}
+
+function validateSelectedProviderModel(config: SummaryModelConfigRecord): void {
+  if (!isSupportedProvider(config.providerId)) {
+    throw new Error("unsupported_provider");
+  }
+
+  if (!isSupportedModel(config.providerId, config.modelId)) {
+    throw new Error("unsupported_model");
   }
 }
 
