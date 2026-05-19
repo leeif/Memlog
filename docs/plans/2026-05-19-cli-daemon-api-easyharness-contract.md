@@ -53,10 +53,10 @@ medium
 ## Task B3: Daemon API and CLI ingest
 
 ### Acceptance Criteria
-- [ ] AC-B3.1: `POST /api/ingest/claude-code` with valid JSON returns a success response containing a raw event ID.
-- [ ] AC-B3.2: CLI stdin ingest with `--source claude-code --event-json -` stores a raw event when the daemon is unavailable.
-- [ ] AC-B3.3: `POST /api/ingest/unknown-agent` returns an error response and writes no raw event.
-- [ ] AC-B3.4: Malformed JSON sent to ingest returns an error response and the daemon remains available for a subsequent valid ingest request.
+- [x] AC-B3.1: `POST /api/ingest/claude-code` with valid JSON returns a success response containing a raw event ID.
+- [x] AC-B3.2: CLI stdin ingest with `--source claude-code --event-json -` stores a raw event when the daemon is unavailable.
+- [x] AC-B3.3: `POST /api/ingest/unknown-agent` returns an error response and writes no raw event.
+- [x] AC-B3.4: Malformed JSON sent to ingest returns an error response and the daemon remains available for a subsequent valid ingest request.
 
 ### Architectural Constraints
 - Daemon API must bind to localhost by default.

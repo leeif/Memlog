@@ -65,7 +65,7 @@ Dependencies: B1
 
 Description: Implement local application directory conventions, append-only raw event JSON writes, blob/payload pointer storage for oversized content, SQLite schema/migrations, and storage repositories. Raw payload storage must succeed before normalization, filter/cut state, or summary state is written.
 
-### Task B3: Daemon API and CLI ingest
+### Task B3: ✅ DONE Daemon API and CLI ingest
 
 Files: Create `packages/daemon/src/server.ts`, `packages/daemon/src/routes/ingest.ts`, `packages/daemon/src/routes/status.ts`, `packages/cli/src/index.ts`, `packages/cli/src/commands/daemon.ts`, `packages/cli/src/commands/ingest.ts`, `packages/daemon/test/ingest.test.ts`, `packages/cli/test/ingest.test.ts`
 
