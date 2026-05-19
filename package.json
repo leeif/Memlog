@@ -13,9 +13,11 @@
     "typecheck": "tsc -p tsconfig.base.json --noEmit"
   },
   "dependencies": {
+    "better-sqlite3": "^11.10.0",
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^20.17.10",
     "typescript": "^5.7.2",
     "vitest": "^4.0.0"
