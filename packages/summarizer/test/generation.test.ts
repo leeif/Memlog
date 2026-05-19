@@ -242,6 +242,7 @@ describe("summary generation", () => {
     expect(result.digest?.citations).toHaveLength(2);
     expect(storage.countRows("session_digests")).toBe(1);
     expect(storage.countRows("journal_citations")).toBeGreaterThanOrEqual(2);
+    expect(storage.listJournalCitationsForDigest("digest-claude-code-s1").map((citation) => citation.provenanceId)).toEqual(["p-s1-agent", "p-s1-human"]);
   });
 
   it("uses filtered summary context rather than unfiltered raw hook payloads", async () => {
@@ -272,5 +273,47 @@ describe("summary generation", () => {
 
     expect(result.prompt).toContain("Human planned s1");
     expect(result.prompt).not.toContain("raw hook heartbeat");
+  });
+
+  it("uses oversized tool previews instead of full raw tool payloads", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    const oversizedToolBody = "tool-output-".repeat(200);
+    const toolMessage: Message = {
+      id: "m-tool-large",
+      conversationId: "c-s1",
+      source: "claude-code",
+      sessionId: "s1",
+      actor: "tool",
+      content: oversizedToolBody,
+      occurredAt: "2026-05-19T01:03:00.000Z",
+      rawEventId: "raw-tool-large",
+      provenance: {
+        id: "p-tool-large",
+        source: "claude-code",
+        sessionId: "s1",
+        rawEventId: "raw-tool-large",
+        messageId: "m-tool-large",
+        metadata: {},
+      },
+      metadata: {},
+    };
+    const messages = [
+      ...sessionMessages("s1"),
+      toolMessage,
+    ];
+
+    const result = await generateDailyJournal({
+      appDir,
+      storage,
+      date: "2026-05-19",
+      env: { OPENAI_API_KEY: "test-key" },
+      messages,
+      summarize: async (input) => input,
+    });
+
+    expect(result.prompt).toContain(`${oversizedToolBody.slice(0, 1024)}…`);
+    expect(result.prompt).not.toContain(oversizedToolBody);
   });
 });

@@ -180,6 +180,18 @@ export interface ProvenanceRow {
   metadata: Record<string, unknown>;
 }
 
+export interface JournalCitationRow {
+  id: string;
+  journalEntryId?: string;
+  sessionDigestId?: string;
+  provenanceId: string;
+  source: string;
+  sessionId: string;
+  messageId?: string;
+  rawEventId?: string;
+  metadata: Record<string, unknown>;
+}
+
 interface RawEventDbRow {
   id: string;
   source: string;
@@ -214,6 +226,18 @@ interface ProvenanceLinkDbRow {
   raw_event_id: string;
   message_id: string | null;
   transcript_path: string | null;
+  metadata_json: string;
+}
+
+interface JournalCitationDbRow {
+  id: string;
+  journal_entry_id: string | null;
+  session_digest_id: string | null;
+  provenance_id: string;
+  source: string;
+  session_id: string;
+  message_id: string | null;
+  raw_event_id: string | null;
   metadata_json: string;
 }
 
@@ -434,6 +458,14 @@ export class LocalStorage {
     }
   }
 
+  listJournalCitationsForDigest(sessionDigestId: string): JournalCitationRow[] {
+    const rows = this.database
+      .prepare("SELECT id, journal_entry_id, session_digest_id, provenance_id, source, session_id, message_id, raw_event_id, metadata_json FROM journal_citations WHERE session_digest_id = ? ORDER BY id")
+      .all(sessionDigestId) as JournalCitationDbRow[];
+
+    return rows.map(toJournalCitationRow);
+  }
+
   private storeJournalCitation(citation: JournalCitation, options: { journalEntryId?: string; sessionDigestId?: string }): void {
     this.database
       .prepare(
@@ -600,6 +632,20 @@ function sha256(value: string): string {
 
 function stableStringify(value: unknown): string {
   return JSON.stringify(sortJsonValue(value));
+}
+
+function toJournalCitationRow(row: JournalCitationDbRow): JournalCitationRow {
+  return {
+    id: row.id,
+    journalEntryId: row.journal_entry_id ?? undefined,
+    sessionDigestId: row.session_digest_id ?? undefined,
+    provenanceId: row.provenance_id,
+    source: row.source,
+    sessionId: row.session_id,
+    messageId: row.message_id ?? undefined,
+    rawEventId: row.raw_event_id ?? undefined,
+    metadata: JSON.parse(row.metadata_json) as Record<string, unknown>,
+  };
 }
 
 function sortJsonValue(value: unknown): unknown {
