@@ -39,15 +39,19 @@ describe("CLI hooks install", () => {
 
   it("installs multiple selected sources after TTY preview confirmation", async () => {
     const configDir = await createTempConfigDir();
+    const output: string[] = [];
 
     const result = await runHooksInstallCommand({
       argv: [],
       configDir,
       isTTY: true,
       selection: { sources: ["cursor", "claude-code"], confirm: true },
+      writeOutput: (line) => output.push(line),
     });
 
     expect(result).toMatchObject({ ok: true, installed: ["cursor", "claude-code"] });
+    expect(output).toContain(`Preview install cursor -> ${join(configDir, "cursor", "hooks.json")}`);
+    expect(output).toContain(`Preview install claude-code -> ${join(configDir, "claude-code", "hooks.json")}`);
     await expect(readFile(join(configDir, "cursor", "hooks.json"), "utf8")).resolves.toContain("--source cursor");
     await expect(readFile(join(configDir, "claude-code", "hooks.json"), "utf8")).resolves.toContain("--source claude-code");
   });

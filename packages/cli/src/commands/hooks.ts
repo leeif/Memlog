@@ -39,6 +39,7 @@ export async function runHooksInstallCommand(options: RunHooksInstallOptions): P
   }
 
   const preview = previewHookInstall({ configDir: options.configDir, sources: requestedSources });
+  renderHookPreview(preview, options.writeOutput);
 
   if (options.isTTY && options.argv.length === 0 && options.selection?.confirm !== true) {
     return { ok: false, sources, preview, installed: [], cancelled: true };
@@ -75,5 +76,15 @@ function renderHookStatuses(sources: HookDetection[], writeOutput: ((line: strin
 
   for (const source of sources) {
     writeOutput(`${source.displayName} — detected: ${source.detected ? "yes" : "no"} — installed: ${source.installed ? "yes" : "no"}`);
+  }
+}
+
+function renderHookPreview(preview: HookPreviewChange[], writeOutput: ((line: string) => void) | undefined): void {
+  if (!writeOutput) {
+    return;
+  }
+
+  for (const change of preview) {
+    writeOutput(`Preview ${change.action} ${change.source} -> ${change.configPath}`);
   }
 }
