@@ -1,5 +1,6 @@
 import type { Readable } from "node:stream";
 
+import { runManagedHookCommand } from "../../../adapters/src/hook-runner.js";
 import { ingestPayload, isJsonRecord, parseSource } from "../../../daemon/src/routes/ingest.js";
 import { createStorage } from "../../../storage/src/index.js";
 
@@ -11,6 +12,8 @@ export interface RunIngestCommandOptions {
 
 export interface RunIngestCommandResult {
   ok: boolean;
+  delivered?: boolean;
+  sourceAgentShouldContinue?: boolean;
   rawEventId?: string;
   error?: string;
 }
@@ -36,6 +39,19 @@ export async function runIngestCommand(options: RunIngestCommandOptions): Promis
     return { ok: false, error: "invalid_json" };
   }
 
+  const daemonTimeoutMs = readPositiveIntegerOption(options.argv, "--daemon-timeout-ms");
+  const failOpen = options.argv.includes("--fail-open");
+
+  if (daemonTimeoutMs !== undefined) {
+    return runManagedHookCommand({
+      source,
+      eventJson: rawInput,
+      daemonUrl: `http://127.0.0.1:39397/api/ingest/${source}`,
+      daemonTimeoutMs,
+      failOpen,
+    });
+  }
+
   const storage = createStorage({ appDir: options.appDir });
   const result = await ingestPayload(storage, source, parsed);
 
@@ -45,6 +61,16 @@ export async function runIngestCommand(options: RunIngestCommandOptions): Promis
 function readOptionValue(argv: string[], name: string): string | undefined {
   const index = argv.indexOf(name);
   return index >= 0 ? argv[index + 1] : undefined;
+}
+
+function readPositiveIntegerOption(argv: string[], name: string): number | undefined {
+  const value = readOptionValue(argv, name);
+  if (!value) {
+    return undefined;
+  }
+
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 async function readAll(stream: Readable): Promise<string> {
