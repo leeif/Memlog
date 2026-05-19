@@ -98,13 +98,13 @@ complex
 ## Task B5: Interactive hook installer and six source adapters
 
 ### Acceptance Criteria
-- [ ] AC-B5.1: Bare `memoryforhuman hooks install` in a TTY displays Claude Code, Cursor, Hermes, OpenCode, OpenClaw, and Codex CLI with detected/install status.
-- [ ] AC-B5.2: Interactive install supports selecting at least two sources in one run and shows a preview before writing files.
-- [ ] AC-B5.3: Cancelling after preview writes no hook configuration files.
-- [ ] AC-B5.4: `memoryforhuman hooks install cursor` installs only the Cursor hook.
-- [ ] AC-B5.5: `memoryforhuman hooks install all` runs without interactive prompts in non-TTY mode.
-- [ ] AC-B5.6: Bare `memoryforhuman hooks install` in non-TTY mode exits with guidance and does not wait for input.
-- [ ] AC-B5.7: Installing the same source twice does not duplicate managed hook blocks.
+- [x] AC-B5.1: Bare `memoryforhuman hooks install` in a TTY displays Claude Code, Cursor, Hermes, OpenCode, OpenClaw, and Codex CLI with detected/install status.
+- [x] AC-B5.2: Interactive install supports selecting at least two sources in one run and shows a preview before writing files.
+- [x] AC-B5.3: Cancelling after preview writes no hook configuration files.
+- [x] AC-B5.4: `memoryforhuman hooks install cursor` installs only the Cursor hook.
+- [x] AC-B5.5: `memoryforhuman hooks install all` runs without interactive prompts in non-TTY mode.
+- [x] AC-B5.6: Bare `memoryforhuman hooks install` in non-TTY mode exits with guidance and does not wait for input.
+- [x] AC-B5.7: Installing the same source twice does not duplicate managed hook blocks.
 
 ### Architectural Constraints
 - Hook installers must only modify Memory for Human managed blocks or files.

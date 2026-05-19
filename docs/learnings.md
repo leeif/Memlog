@@ -21,3 +21,9 @@
 - **Gotcha**: `models test` must validate the selected provider/model pair before checking credentials; otherwise unsupported providers or model IDs can be falsely marked `success` when an env key exists.
 - **Codebase note**: B4 summary gating is intentionally independent from ingest. `assertCanGenerateSummary` fails closed for missing/invalid model state, while daemon ingest continues writing raw events.
 - **Evaluator insight**: Tests need same-state checks for cross-cutting requirements: invalid credentials must block summary generation and allow raw ingest in the same configured-invalid-credentials app state.
+
+### Task B5: Interactive hook installer and six source adapters — PASS
+- **Pattern**: Model CLI interactivity as a testable presenter: return structured results, but also expose `writeOutput` callbacks for observable status and preview lines.
+- **Gotcha**: Returning preview data is not enough for an interactive CLI contract; tests must prove preview text is emitted before cancellation or install writes.
+- **Codebase note**: Hook installers use Memory for Human managed blocks inside source-specific `hooks.json` files under a caller-provided config root, preserving non-managed user content.
+- **Evaluator insight**: Regression guards need failure-path tests, not just happy-path preservation. Injecting a failing writer proved existing user config survives install write errors.

@@ -85,7 +85,7 @@ Dependencies: B2, B3
 
 Description: Implement mandatory summary model configuration using provider/model/auth separation inspired by opencode. Ingestion can run without model config, but summary generation must fail closed with a clear model-not-configured status.
 
-### Task B5: Interactive hook installer and six source adapters
+### Task B5: ✅ DONE Interactive hook installer and six source adapters
 
 Files: Create `packages/adapters/src/index.ts`, `packages/adapters/src/sources/claude-code.ts`, `packages/adapters/src/sources/cursor.ts`, `packages/adapters/src/sources/hermes.ts`, `packages/adapters/src/sources/opencode.ts`, `packages/adapters/src/sources/openclaw.ts`, `packages/adapters/src/sources/codex-cli.ts`, `packages/cli/src/commands/hooks.ts`, `packages/adapters/test/hooks.test.ts`, `packages/cli/test/hooks.test.ts`
 
