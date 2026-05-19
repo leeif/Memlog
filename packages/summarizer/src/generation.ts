@@ -41,8 +41,6 @@ export interface GenerateSessionDigestResult {
 
 const journalTemplateVersion = "daily-journal-v1";
 const digestTemplateVersion = "session-digest-v1";
-const generatedAt = "2026-05-19T00:00:00.000Z";
-
 export async function generateDailyJournal(options: GenerateDailyJournalOptions): Promise<GenerateDailyJournalResult> {
   const status = await getModelStatus({ appDir: options.appDir, env: options.env });
 
@@ -54,39 +52,39 @@ export async function generateDailyJournal(options: GenerateDailyJournalOptions)
   const prompt = context.map((item) => item.contentPreview).join("\n");
 
   try {
-    await options.summarize(prompt);
+    const summary = await options.summarize(prompt);
+    const createdAt = new Date().toISOString();
+    const citations = journalCitationsFromMessages(options.messages);
+    const agentMessage = options.messages.find((message) => message.actor === "agent");
+    const humanMessage = options.messages.find((message) => message.actor === "human");
+    const entry: JournalEntry = {
+      id: `journal-${options.date}`,
+      date: options.date,
+      status: "generated",
+      provider: status.providerId,
+      model: status.modelId,
+      templateVersion: journalTemplateVersion,
+      topics: [
+        {
+          id: `topic-${options.date}-1`,
+          title: summary,
+          agentDid: agentMessage ? [{ id: `bullet-agent-${options.date}`, text: agentMessage.content, citationIds: [citationIdForMessage(agentMessage)], metadata: {} }] : [],
+          humanDid: humanMessage ? [{ id: `bullet-human-${options.date}`, text: humanMessage.content, citationIds: [citationIdForMessage(humanMessage)], metadata: {} }] : [],
+          metadata: {},
+        },
+      ],
+      citations,
+      createdAt,
+      metadata: {},
+    };
+
+    options.storage.storeJournalEntry(entry);
+    return { status: "generated", journal: entry, prompt };
   } catch (error) {
     const entry = failureJournal(options.date, error instanceof Error ? error.message : String(error));
     options.storage.storeJournalEntry(entry);
     return { status: "generation_failed", journal: entry, prompt, error: entry.metadata.error as string };
   }
-
-  const citations = journalCitationsFromMessages(options.messages);
-  const agentMessage = options.messages.find((message) => message.actor === "agent");
-  const humanMessage = options.messages.find((message) => message.actor === "human");
-  const entry: JournalEntry = {
-    id: `journal-${options.date}`,
-    date: options.date,
-    status: "generated",
-    provider: status.providerId,
-    model: status.modelId,
-    templateVersion: journalTemplateVersion,
-    topics: [
-      {
-        id: `topic-${options.date}-1`,
-        title: "Daily work",
-        agentDid: agentMessage ? [{ id: `bullet-agent-${options.date}`, text: agentMessage.content, citationIds: [citationIdForMessage(agentMessage)], metadata: {} }] : [],
-        humanDid: humanMessage ? [{ id: `bullet-human-${options.date}`, text: humanMessage.content, citationIds: [citationIdForMessage(humanMessage)], metadata: {} }] : [],
-        metadata: {},
-      },
-    ],
-    citations,
-    createdAt: generatedAt,
-    metadata: {},
-  };
-
-  options.storage.storeJournalEntry(entry);
-  return { status: "generated", journal: entry, prompt };
 }
 
 export async function generateSessionDigest(options: GenerateSessionDigestOptions): Promise<GenerateSessionDigestResult> {
@@ -111,7 +109,7 @@ export async function generateSessionDigest(options: GenerateSessionDigestOption
       inputSummaryContextItemIds: options.summaryContext.map((item) => item.id),
       summary,
       citations: journalCitationsFromMessages(options.messages),
-      createdAt: generatedAt,
+      createdAt: new Date().toISOString(),
       metadata: {},
     };
     options.storage.storeSessionDigest(digest);
@@ -150,7 +148,7 @@ function failureJournal(date: string, error: string): JournalEntry {
     status: "generation_failed",
     topics: [],
     citations: [],
-    createdAt: generatedAt,
+    createdAt: new Date().toISOString(),
     metadata: { error },
   };
 }

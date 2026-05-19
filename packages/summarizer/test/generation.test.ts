@@ -77,6 +77,8 @@ describe("summary generation", () => {
 
     expect(result.status).toBe("generated");
     expect(result.journal).toMatchObject({ provider: "openai", model: "gpt-4o-mini", status: "generated" });
+    expect(result.journal?.topics[0].title).toBe("Daily summary");
+    expect(result.journal?.createdAt).not.toBe("2026-05-19T00:00:00.000Z");
     expect(result.journal?.topics[0].agentDid[0].citationIds).toHaveLength(1);
     expect(result.journal?.topics[0].humanDid[0].citationIds).toHaveLength(1);
     expect(storage.countRows("raw_events")).toBe(0);
@@ -107,6 +109,64 @@ describe("summary generation", () => {
     const storage = createStorage({ appDir });
     await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
 
+    await storage.storeRawEvent({
+      id: "raw-existing",
+      source: "claude-code",
+      eventId: "evt-existing",
+      sessionId: "s1",
+      occurredAt: "2026-05-19T01:00:00.000Z",
+      payload: { content: "existing" },
+      status: "captured",
+      metadata: {},
+    }, {
+      normalized: {
+        conversation: {
+          id: "c-s1-existing",
+          source: "claude-code",
+          sessionId: "s1",
+          startedAt: "2026-05-19T01:00:00.000Z",
+          messageIds: ["m-existing"],
+          metadata: {},
+        },
+        messages: [
+          {
+            id: "m-existing",
+            conversationId: "c-s1-existing",
+            source: "claude-code",
+            sessionId: "s1",
+            actor: "agent",
+            content: "existing normalized message",
+            occurredAt: "2026-05-19T01:00:00.000Z",
+            rawEventId: "raw-existing",
+            provenance: {
+              id: "p-existing",
+              source: "claude-code",
+              sessionId: "s1",
+              rawEventId: "raw-existing",
+              messageId: "m-existing",
+              metadata: {},
+            },
+            metadata: {},
+          },
+        ],
+        provenanceLinks: [
+          {
+            id: "p-existing",
+            source: "claude-code",
+            sessionId: "s1",
+            rawEventId: "raw-existing",
+            messageId: "m-existing",
+            metadata: {},
+          },
+        ],
+      },
+    });
+    const before = {
+      rawEvents: storage.countRows("raw_events"),
+      messages: storage.countRows("messages"),
+      provenance: storage.countRows("provenance_links"),
+    };
+
     const result = await generateDailyJournal({
       appDir,
       storage,
@@ -120,8 +180,38 @@ describe("summary generation", () => {
 
     expect(result).toMatchObject({ status: "generation_failed" });
     expect(storage.countRows("journal_entries")).toBe(1);
-    expect(storage.countRows("messages")).toBe(0);
-    expect(storage.countRows("provenance_links")).toBe(0);
+    expect(storage.countRows("raw_events")).toBe(before.rawEvents);
+    expect(storage.countRows("messages")).toBe(before.messages);
+    expect(storage.countRows("provenance_links")).toBe(before.provenance);
+  });
+
+  it("regenerates a journal without deleting source raw events or normalized messages", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    await storage.storeRawEvent({
+      id: "raw-regenerate",
+      source: "claude-code",
+      eventId: "evt-regenerate",
+      sessionId: "s1",
+      occurredAt: "2026-05-19T01:00:00.000Z",
+      payload: { content: "regenerate" },
+      status: "captured",
+      metadata: {},
+    }, {
+      normalized: {
+        conversation: { id: "c-regenerate", source: "claude-code", sessionId: "s1", startedAt: "2026-05-19T01:00:00.000Z", messageIds: ["m-regenerate"], metadata: {} },
+        messages: [message({ id: "m-regenerate", sessionId: "s1", actor: "agent", content: "regenerate message", rawEventId: "raw-regenerate", provenanceId: "p-regenerate", occurredAt: "2026-05-19T01:00:00.000Z" })],
+        provenanceLinks: [{ id: "p-regenerate", source: "claude-code", sessionId: "s1", rawEventId: "raw-regenerate", messageId: "m-regenerate", metadata: {} }],
+      },
+    });
+
+    await generateDailyJournal({ appDir, storage, date: "2026-05-19", env: { OPENAI_API_KEY: "test-key" }, messages: sessionMessages("s1"), summarize: async () => "first" });
+    await generateDailyJournal({ appDir, storage, date: "2026-05-19", env: { OPENAI_API_KEY: "test-key" }, messages: sessionMessages("s1"), summarize: async () => "second" });
+
+    expect(storage.countRows("raw_events")).toBe(1);
+    expect(storage.countRows("messages")).toBe(1);
+    expect(storage.countRows("provenance_links")).toBe(1);
   });
 
   it("generates a session digest with template version, inputs, provider/model, and citations", async () => {
