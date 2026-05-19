@@ -46,7 +46,7 @@ Dependencies: none
 
 Description: Add `@clack/prompts` to `packages/cli` dependencies and run `pnpm install` to lock the version. Create `auth.ts` exporting `loadAuth(appDir)`, `saveAuth(appDir, config)`, and the `AuthConfig` type `{ provider: string; accessToken: string; refreshToken?: string; expiresAt?: string }`. The utility reads/writes `appDir/auth.json` using the same `mkdir` + `writeFile` pattern as `packages/storage/src/index.ts`. No encryption, no token refresh, no validation of token validity.
 
-### Task C2: Daemon start/stop/status with PID management
+### Task C2: ✅ DONE Daemon start/stop/status with PID management
 
 Files: Rewrite `packages/cli/src/commands/daemon.ts`; Create `packages/cli/src/commands/daemon-child.ts`.
 

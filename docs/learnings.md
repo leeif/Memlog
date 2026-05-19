@@ -46,6 +46,12 @@
 - **Codebase note**: B6 cut decisions are `SummaryContextItem`s: system/boilerplate and duplicate exclusions must be represented with `cutReason`, not silently dropped.
 - **Evaluator insight**: Plan consistency is part of the final contract; planned files like summarizer `journal.ts`/`prompts.ts` and daemon `security.ts` should exist as canonical or compatibility entry points if the plan names them.
 
+### Task C2: Daemon start/stop/status with PID management — PASS
+- **Pattern**: Keep the real daemon lifecycle in reusable command helpers, then use a thin launcher shim when the main CLI dispatch is intentionally deferred to a later task.
+- **Gotcha**: Ad-hoc QA build outputs under `.sisyphus/` can pollute Vitest discovery; delete temporary compile trees before running the full test suite.
+- **Codebase note**: `import.meta.url` + `fileURLToPath` works for locating sibling dist artifacts from bundled CLI modules, and a dedicated `daemon-child` entry keeps detached process startup simple.
+- **Evaluator insight**: Even when a later task owns full `entry.ts` wiring, Task C2 still needs shipped lifecycle verification at the launcher level to satisfy daemon start/status/stop SDD scenarios.
+
 ### Task C4: Models command with GitHub Copilot OAuth device flow — PASS
 - **Pattern**: Keep the interactive command boundary thin: TTY gate first in `runModelsCommand`, then a private device-flow helper that owns every fetch and polling branch.
 - **Gotcha**: The workspace currently contains pre-C5 entry wiring, so a compatibility shim in `packages/cli/src/index.ts` can keep typecheck/build green without changing `entry.ts` yet.

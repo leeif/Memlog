@@ -32,12 +32,12 @@ simple
 ## Task C2: Daemon start/stop/status with PID management
 
 ### Acceptance Criteria
-- [ ] AC-C2.1: `daemon-child.ts` compiles and ships in the tsdown output (either as a sibling entry or bundled).
-- [ ] AC-C2.2: `startDaemon(appDir)` forks a detached child, writes `appDir/daemon.pid`, and returns `{ ok: true, pid }` within 3 seconds.
-- [ ] AC-C2.3: Calling `startDaemon` while a live daemon is recorded returns `{ ok: false, error: "already_running" }` without spawning a second process.
-- [ ] AC-C2.4: A stale PID file (PID not alive) is removed automatically and `startDaemon` proceeds to fork a new child.
-- [ ] AC-C2.5: `stopDaemon(appDir)` sends `SIGTERM` to the recorded PID and removes `appDir/daemon.pid`, returning `{ ok: true }`; when no PID file exists it returns `{ ok: false, error: "not_running" }`.
-- [ ] AC-C2.6: `daemonStatus(appDir)` returns `{ running: false }` when no PID file exists or the PID is dead, and `{ running: true, pid, port: 39397 }` when both the PID is alive and the HTTP probe to `/api/status` succeeds within 1s.
+- [x] AC-C2.1: `daemon-child.ts` compiles and ships in the tsdown output (either as a sibling entry or bundled).
+- [x] AC-C2.2: `startDaemon(appDir)` forks a detached child, writes `appDir/daemon.pid`, and returns `{ ok: true, pid }` within 3 seconds.
+- [x] AC-C2.3: Calling `startDaemon` while a live daemon is recorded returns `{ ok: false, error: "already_running" }` without spawning a second process.
+- [x] AC-C2.4: A stale PID file (PID not alive) is removed automatically and `startDaemon` proceeds to fork a new child.
+- [x] AC-C2.5: `stopDaemon(appDir)` sends `SIGTERM` to the recorded PID and removes `appDir/daemon.pid`, returning `{ ok: true }`; when no PID file exists it returns `{ ok: false, error: "not_running" }`.
+- [x] AC-C2.6: `daemonStatus(appDir)` returns `{ running: false }` when no PID file exists or the PID is dead, and `{ running: true, pid, port: 39397 }` when both the PID is alive and the HTTP probe to `/api/status` succeeds within 1s.
 
 ### Architectural Constraints
 - Child process must be spawned via `child_process.spawn(process.execPath, [daemonChildPath, appDir], { detached: true, stdio: ['ignore', logFd, logFd] })` followed by `child.unref()`.
