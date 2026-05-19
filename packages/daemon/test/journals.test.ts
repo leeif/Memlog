@@ -69,6 +69,20 @@ describe("daemon journal generation route", () => {
     expect(prompts[0]).toContain("Stored message wins");
     expect(prompts[0]).not.toContain("Body message must be ignored");
   });
+
+  it("uses configured provider-backed summarizer when no test summarizer is injected", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    await configureSummaryModel({ appDir, providerId: "openai", modelId: "gpt-4o-mini", authRef: { type: "env", name: "OPENAI_API_KEY" } });
+    await seedJournalMessage(storage, { id: "stored-default", actor: "human", content: "Stored default path" });
+    const server = createDaemonServer({ storage, appDir, env: { OPENAI_API_KEY: "test-key" } });
+
+    const response = await server.inject({ method: "POST", url: "/api/journals/2026-05-19/generate" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json().journal.topics[0].title).toContain("[openai/gpt-4o-mini]");
+    expect(response.json().journal.topics[0].title).toContain("Stored default path");
+  });
 });
 
 async function seedJournalMessage(storage: ReturnType<typeof createStorage>, options: { id: string; actor: "human" | "agent"; content: string }): Promise<void> {

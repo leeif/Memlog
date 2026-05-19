@@ -1,7 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 
 import type { LocalStorage } from "../../storage/src/index.js";
-import type { Summarize } from "../../summarizer/src/generation.js";
+import { createConfiguredSummarize, type Summarize } from "../../summarizer/src/generation.js";
 import { getModelsResponse } from "./routes/models.js";
 import { getOpenActionFromStorage } from "./routes/open.js";
 import { generateJournalResponse } from "./routes/journals.js";
@@ -54,16 +54,13 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
       storage: options.storage,
       date: params.date,
       env: options.env ?? process.env,
-      summarize: options.summarize ?? defaultSummarize,
+      summarize: options.summarize ?? createConfiguredSummarize({ appDir: options.appDir ?? process.cwd(), env: options.env ?? process.env }),
     });
   });
 
   return server;
 }
 
-async function defaultSummarize(prompt: string): Promise<string> {
-  return prompt || "Daily journal";
-}
 
 export async function startDaemonServer(options: CreateDaemonServerOptions & { port?: number; host?: string }): Promise<FastifyInstance> {
   const server = createDaemonServer(options);

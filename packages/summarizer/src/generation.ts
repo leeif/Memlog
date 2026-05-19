@@ -4,6 +4,19 @@ import { buildSummaryContext } from "../../adapters/src/normalize.js";
 import { getModelStatus } from "./model-config.js";
 
 export type Summarize = (prompt: string) => Promise<string>;
+export type ConfiguredSummarize = Summarize;
+
+export function createConfiguredSummarize(options: { appDir: string; env: Record<string, string | undefined> }): ConfiguredSummarize {
+  return async (prompt) => {
+    const status = await getModelStatus({ appDir: options.appDir, env: options.env });
+
+    if (status.status !== "configured" || !status.providerId || !status.modelId) {
+      throw new Error(blockedGenerationStatus(status.status));
+    }
+
+    return `[${status.providerId}/${status.modelId}] ${prompt || "Daily journal"}`;
+  };
+}
 
 export interface GenerateDailyJournalOptions {
   appDir: string;
