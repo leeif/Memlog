@@ -105,6 +105,7 @@ export interface NormalizedRecords {
 
 export interface StoreRawEventOptions {
   normalized?: NormalizedRecords;
+  normalize?: (rawEvent: RawEvent) => NormalizedRecords;
 }
 
 export interface RawEventRow {
@@ -193,11 +194,15 @@ export class LocalStorage {
           JSON.stringify(rawEvent.metadata),
         );
 
-      this.storeRawPayloadPointerIfNeeded(rawEvent, payloadPath, serialized, hash);
+      await this.storeRawPayloadPointerIfNeeded(rawEvent, serialized, hash);
     }
 
-    if (options.normalized) {
-      this.storeNormalizedRecords(options.normalized);
+    if (!existing) {
+      const normalized = this.resolveNormalizedRecords(rawEvent, options);
+
+      if (normalized) {
+        this.storeNormalizedRecords(normalized);
+      }
     }
 
     const row = existing ?? this.getRawEventDbRow(rawEvent.id);
@@ -283,17 +288,21 @@ export class LocalStorage {
     return row;
   }
 
-  private storeRawPayloadPointerIfNeeded(rawEvent: RawEvent, payloadPath: string, serialized: string, hash: string): void {
+  private async storeRawPayloadPointerIfNeeded(rawEvent: RawEvent, serialized: string, hash: string): Promise<void> {
     const byteSize = Buffer.byteLength(serialized, "utf8");
 
     if (byteSize <= this.inlinePayloadByteLimit) {
       return;
     }
 
+    const relativeBlobPath = join("raw-payloads", "sha256", hash.slice(0, 2), `${hash}.json`);
+    const blobPath = join(this.options.appDir, relativeBlobPath);
+    await writeFileEnsuringDirectory(blobPath, `${serialized}\n`);
+
     const pointer = RawPayloadPointerSchema.parse({
       id: `payload-${rawEvent.id}`,
       rawEventId: rawEvent.id,
-      path: payloadPath,
+      path: blobPath,
       byteSize,
       sha256: hash,
       status: "stored",
@@ -314,6 +323,22 @@ export class LocalStorage {
         pointer.status,
         JSON.stringify(pointer.metadata),
       );
+  }
+
+  private resolveNormalizedRecords(rawEvent: RawEvent, options: StoreRawEventOptions): NormalizedRecords | undefined {
+    if (options.normalize) {
+      try {
+        return options.normalize(rawEvent);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        this.database
+          .prepare("UPDATE raw_events SET status = ?, metadata_json = ? WHERE id = ?")
+          .run("normalization_failed", JSON.stringify({ ...rawEvent.metadata, normalizationError: reason }), rawEvent.id);
+        return undefined;
+      }
+    }
+
+    return options.normalized;
   }
 
   private storeNormalizedRecords(records: NormalizedRecords): void {

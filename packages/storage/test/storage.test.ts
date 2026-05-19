@@ -95,14 +95,37 @@ describe("local storage", () => {
     };
 
     await storage.storeRawEvent(event, { normalized });
-    await storage.storeRawEvent(event, { normalized });
+    await storage.storeRawEvent(event, {
+      normalized: {
+        conversation: { ...normalized.conversation, id: "conv-cursor-duplicate" },
+        messages: [
+          {
+            ...normalized.messages[0],
+            id: "msg-cursor-duplicate",
+            conversationId: "conv-cursor-duplicate",
+            provenance: {
+              ...normalized.messages[0].provenance,
+              id: "prov-cursor-duplicate",
+              messageId: "msg-cursor-duplicate",
+            },
+          },
+        ],
+        provenanceLinks: [
+          {
+            ...normalized.provenanceLinks[0],
+            id: "prov-cursor-duplicate",
+            messageId: "msg-cursor-duplicate",
+          },
+        ],
+      },
+    });
 
     expect(storage.countRows("conversations")).toBe(1);
     expect(storage.countRows("messages")).toBe(1);
     expect(storage.countRows("provenance_links")).toBe(1);
   });
 
-  it("keeps malformed payload files and marks normalization_failed", async () => {
+  it("keeps malformed payload files when normalization fails and marks normalization_failed", async () => {
     const storage = createStorage({ appDir: await createTempAppDir() });
 
     const result = await storage.storeRawEvent(
@@ -110,8 +133,12 @@ describe("local storage", () => {
         id: "raw-malformed-1",
         eventId: "evt-malformed-1",
         payload: { unexpectedShape: true },
-        status: "normalization_failed",
       }),
+      {
+        normalize: () => {
+          throw new Error("source payload missing message content");
+        },
+      },
     );
 
     await expect(stat(result.payloadPath)).resolves.toBeDefined();
@@ -185,14 +212,17 @@ describe("local storage", () => {
     );
 
     const pointer = storage.getRawPayloadPointer("raw-large-1");
+    const blobContents = await readFile(pointer?.path ?? "", "utf8");
 
     expect(pointer).toMatchObject({
       rawEventId: "raw-large-1",
-      path: result.payloadPath,
       byteSize: expect.any(Number),
       sha256: result.hash,
       status: "stored",
     });
+    expect(pointer?.path).not.toBe(result.payloadPath);
+    expect(pointer?.path).toContain("raw-payloads/sha256/");
+    expect(blobContents).toContain(largeContent);
     expect(pointer?.byteSize).toBeGreaterThan(64);
   });
 });
