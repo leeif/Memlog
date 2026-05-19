@@ -74,26 +74,46 @@ describe("source normalization", () => {
       const normalized = normalizeSourcePayload(source, await readFixture(source));
       const fixture = expected[source];
 
-      expect(normalized).toMatchObject({
+      const rawEventId = `raw-${source}-${fixture.eventId}`;
+      const messageId = `msg-${source}-${fixture.eventId}`;
+      const provenanceId = `prov-${source}-${fixture.eventId}`;
+      const metadata = fixture.metadata ?? {};
+      const provenance = {
+        id: provenanceId,
+        source,
+        sessionId: fixture.sessionId,
+        rawEventId,
+        messageId,
+        transcriptPath: fixture.transcriptPath,
+        metadata: { ...metadata, conversationId: fixture.conversationId },
+      };
+
+      expect(normalized).toEqual({
         conversation: {
           id: fixture.conversationId,
           source,
           sessionId: fixture.sessionId,
-          messageIds: [`msg-${source}-${fixture.eventId}`],
+          startedAt: "2026-05-19T00:00:00.000Z",
+          endedAt: undefined,
+          messageIds: [messageId],
+          metadata,
         },
         messages: [
           {
-            id: `msg-${source}-${fixture.eventId}`,
+            id: messageId,
+            conversationId: fixture.conversationId,
+            source,
+            sessionId: fixture.sessionId,
+            actor: source === "cursor" ? "human" : "agent",
             content: fixture.content,
-            metadata: fixture.metadata ?? {},
+            occurredAt: "2026-05-19T00:00:00.000Z",
+            rawEventId,
+            provenance,
+            metadata,
           },
         ],
         provenanceLinks: [
-          {
-            id: `prov-${source}-${fixture.eventId}`,
-            transcriptPath: fixture.transcriptPath,
-            metadata: { conversationId: fixture.conversationId, ...(fixture.metadata ?? {}) },
-          },
+          provenance,
         ],
       });
     }
