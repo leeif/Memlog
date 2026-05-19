@@ -155,7 +155,7 @@ function requireAdapter(source: Source): HookAdapter {
 function managedBlock(source: Source): string {
   return [
     "// BEGIN MEMORY FOR HUMAN",
-    JSON.stringify({ command: `memoryforhuman ingest --source ${source} --event-json -` }, null, 2),
+    JSON.stringify({ command: `memoryforhuman ingest --source ${source} --event-json - --daemon-timeout-ms 750 --fail-open` }, null, 2),
     "// END MEMORY FOR HUMAN",
     "",
   ].join("\n");

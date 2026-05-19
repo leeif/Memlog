@@ -5,6 +5,7 @@ import { createConfiguredSummarize, type Summarize } from "../../summarizer/src/
 import { getModelsResponse } from "./routes/models.js";
 import { getOpenActionFromStorage } from "./routes/open.js";
 import { generateJournalResponse } from "./routes/journals.js";
+import { getSourcesResponse } from "./routes/sources.js";
 import { getDaemonStatus } from "./routes/status.js";
 import { ingestPayload, isJsonRecord, parseSource } from "./routes/ingest.js";
 
@@ -23,6 +24,8 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
   server.get("/api/models", async () => {
     return getModelsResponse({ appDir: options.appDir ?? process.cwd(), env: options.env ?? process.env });
   });
+
+  server.get("/api/sources", async () => getSourcesResponse({ storage: options.storage }));
 
   server.post("/api/ingest/:source", async (request, reply) => {
     const params = request.params as { source: string };

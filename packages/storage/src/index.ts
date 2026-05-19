@@ -124,6 +124,13 @@ CREATE TABLE IF NOT EXISTS journal_citations (
   metadata_json TEXT NOT NULL DEFAULT '{}'
 );
 
+CREATE TABLE IF NOT EXISTS source_health (
+  source TEXT PRIMARY KEY,
+  last_success TEXT,
+  last_failure TEXT,
+  metadata_json TEXT NOT NULL DEFAULT '{}'
+);
+
 CREATE INDEX IF NOT EXISTS idx_raw_events_source_hash ON raw_events(source, hash);
 CREATE INDEX IF NOT EXISTS idx_messages_raw_event_id ON messages(raw_event_id);
 CREATE INDEX IF NOT EXISTS idx_provenance_raw_event_id ON provenance_links(raw_event_id);
@@ -192,6 +199,13 @@ export interface JournalCitationRow {
   metadata: Record<string, unknown>;
 }
 
+export interface SourceHealthRecord {
+  source: string;
+  lastSuccess?: string;
+  lastFailure?: string;
+  metadata?: Record<string, unknown>;
+}
+
 interface RawEventDbRow {
   id: string;
   source: string;
@@ -253,6 +267,13 @@ interface JournalCitationDbRow {
   session_id: string;
   message_id: string | null;
   raw_event_id: string | null;
+  metadata_json: string;
+}
+
+interface SourceHealthDbRow {
+  source: string;
+  last_success: string | null;
+  last_failure: string | null;
   metadata_json: string;
 }
 
@@ -513,6 +534,28 @@ export class LocalStorage {
       .all(sessionDigestId) as JournalCitationDbRow[];
 
     return rows.map(toJournalCitationRow);
+  }
+
+  recordSourceHealth(record: SourceHealthRecord): void {
+    this.database
+      .prepare(
+        `INSERT OR REPLACE INTO source_health (source, last_success, last_failure, metadata_json)
+         VALUES (?, ?, ?, ?)`,
+      )
+      .run(record.source, record.lastSuccess ?? null, record.lastFailure ?? null, JSON.stringify(record.metadata ?? {}));
+  }
+
+  listSourceHealth(): SourceHealthRecord[] {
+    const rows = this.database
+      .prepare("SELECT source, last_success, last_failure, metadata_json FROM source_health ORDER BY source")
+      .all() as SourceHealthDbRow[];
+
+    return rows.map((row) => ({
+      source: row.source,
+      lastSuccess: row.last_success ?? undefined,
+      lastFailure: row.last_failure ?? undefined,
+      metadata: JSON.parse(row.metadata_json) as Record<string, unknown>,
+    }));
   }
 
   private storeJournalCitation(citation: JournalCitation, options: { journalEntryId?: string; sessionDigestId?: string }): void {
