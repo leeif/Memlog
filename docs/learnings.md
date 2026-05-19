@@ -45,3 +45,9 @@
 - **Gotcha**: `storeRawEvent` already supports a `normalize` callback, but `ingestPayload` did not pass one, so production ingest wrote raw rows without messages/provenance.
 - **Codebase note**: B6 cut decisions are `SummaryContextItem`s: system/boilerplate and duplicate exclusions must be represented with `cutReason`, not silently dropped.
 - **Evaluator insight**: Plan consistency is part of the final contract; planned files like summarizer `journal.ts`/`prompts.ts` and daemon `security.ts` should exist as canonical or compatibility entry points if the plan names them.
+
+### Task C4: Models command with GitHub Copilot OAuth device flow — PASS
+- **Pattern**: Keep the interactive command boundary thin: TTY gate first in `runModelsCommand`, then a private device-flow helper that owns every fetch and polling branch.
+- **Gotcha**: The workspace currently contains pre-C5 entry wiring, so a compatibility shim in `packages/cli/src/index.ts` can keep typecheck/build green without changing `entry.ts` yet.
+- **Codebase note**: For NodeNext CLI code, `URLSearchParams` bodies plus `Accept: application/json` / `Content-Type: application/x-www-form-urlencoded` match GitHub's device-flow endpoints cleanly.
+- **Evaluator insight**: Non-TTY safety is easiest to prove by stubbing `globalThis.fetch` and showing the early return happens before `runCopilotDeviceFlow()` is ever reached.

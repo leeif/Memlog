@@ -1,0 +1,5 @@
+Command: pnpm typecheck
+Exit code: 0
+
+> memoryforhuman-workspace@0.0.0 typecheck /Users/liyifan/Documents/Github/memoryforhuman
+> tsc -p tsconfig.base.json --noEmit

@@ -66,7 +66,7 @@ Dependencies: C1
 
 Description: Replace the existing hooks command with a single export `runHooksInstallCommand({ configDir, isTTY }): Promise<HooksInstallResult>`. In non-TTY mode, print guidance and return `{ ok: false, error: "requires_tty" }`. In TTY mode: call `getSupportedAdapters()`, run each adapter's `detect({ configDir })`, filter to detected adapters, then present a `@clack/prompts.multiselect()` with hint `"detected" | "already installed"` and detected-but-not-installed items pre-checked. Use `clack.isCancel()` to handle Ctrl+C / ESC and return `{ ok: false, cancelled: true }`. Confirm via `clack.confirm("Install hooks for [selected]?")` before calling `installHooks({ configDir, sources })`, then print `clack.outro()` and return `{ ok: true, installed }`. Remove all positional argument handling (no `all`, no `<source>`), `selection`, `argv`, and `writeOutput` options. No `hooks uninstall` or `hooks status` subcommands.
 
-### Task C4: Models command with GitHub Copilot OAuth device flow
+### Task C4: ✅ DONE Models command with GitHub Copilot OAuth device flow
 
 Files: Rewrite `packages/cli/src/commands/models.ts`.
 

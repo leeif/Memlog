@@ -84,13 +84,13 @@ medium
 ## Task C4: Models command with GitHub Copilot OAuth device flow
 
 ### Acceptance Criteria
-- [ ] AC-C4.1: Non-TTY invocation returns `{ ok: false, error: "requires_tty" }` with guidance and does not initiate any HTTP requests.
-- [ ] AC-C4.2: TTY invocation shows a `clack.select()` containing a `GitHub Copilot` option with hint `OAuth device flow`.
-- [ ] AC-C4.3: Device flow POSTs to `https://github.com/login/device/code` with `client_id=Ov23li8tweQw6odWQebz` and `scope=read:user`, then polls `https://github.com/login/oauth/access_token` with `grant_type=urn:ietf:params:oauth:grant-type:device_code`.
-- [ ] AC-C4.4: A `slow_down` response increases the poll interval by 5 seconds before the next request.
-- [ ] AC-C4.5: An `expired_token` response stops the spinner, surfaces an error, and returns `{ ok: false, error: "expired" }` without writing `auth.json`.
-- [ ] AC-C4.6: A successful token response writes `appDir/auth.json` via `saveAuth` with `provider: "github-copilot"` and the received `accessToken`.
-- [ ] AC-C4.7: `pnpm typecheck` passes after the rewrite.
+- [x] AC-C4.1: Non-TTY invocation returns `{ ok: false, error: "requires_tty" }` with guidance and does not initiate any HTTP requests.
+- [x] AC-C4.2: TTY invocation shows a `clack.select()` containing a `GitHub Copilot` option with hint `OAuth device flow`.
+- [x] AC-C4.3: Device flow POSTs to `https://github.com/login/device/code` with `client_id=Ov23li8tweQw6odWQebz` and `scope=read:user`, then polls `https://github.com/login/oauth/access_token` with `grant_type=urn:ietf:params:oauth:grant-type:device_code`.
+- [x] AC-C4.4: A `slow_down` response increases the poll interval by 5 seconds before the next request.
+- [x] AC-C4.5: An `expired_token` response stops the spinner, surfaces an error, and returns `{ ok: false, error: "expired" }` without writing `auth.json`.
+- [x] AC-C4.6: A successful token response writes `appDir/auth.json` via `saveAuth` with `provider: "github-copilot"` and the received `accessToken`.
+- [x] AC-C4.7: `pnpm typecheck` passes after the rewrite.
 
 ### Architectural Constraints
 - `models.ts` must export a single `runModelsCommand` entry point — no `models test` subcommand may remain.

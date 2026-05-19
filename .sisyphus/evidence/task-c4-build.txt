@@ -1,0 +1,10 @@
+Command: pnpm build
+Exit code: 0
+
+> memoryforhuman-workspace@0.0.0 build /Users/liyifan/Documents/Github/memoryforhuman
+> pnpm --filter memoryforhuman build
+
+> memoryforhuman@0.0.0 build /Users/liyifan/Documents/Github/memoryforhuman/packages/cli
+> tsdown
+
+[tsdown] Build complete
