@@ -33,3 +33,9 @@
 - **Gotcha**: Shape/count fixture tests are too weak for adapter regression guards. Use exact `toEqual` locks for normalized outputs across every existing source fixture.
 - **Codebase note**: Summary context is a derived view: system/boilerplate messages are excluded, oversized tool responses become pointer-backed previews, and raw/provenance records remain untouched.
 - **Evaluator insight**: Functional ACs can pass while regression guard still fails; evaluator required exact full-structure assertions before accepting B6.
+
+### Task B7: Session digest and daily journal generation — PASS
+- **Pattern**: Daemon journal generation must be storage-driven: load normalized messages from SQLite, build filtered summary context in summarizer code, and ignore request-body messages.
+- **Gotcha**: Provider/model metadata on records is not enough; the runtime route must go through a summarizer-layer configured provider boundary, not a route-local prompt echo fallback.
+- **Codebase note**: Session digest citation tests need exact persisted rows with `sessionDigestId`, `provenanceId`, `messageId`, and `rawEventId` to prove provenance backrefs.
+- **Evaluator insight**: B7 passed only after tests covered failure preservation, regeneration safety, oversized tool cut prompts, storage-backed route input, and non-injected provider-boundary runtime path.

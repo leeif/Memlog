@@ -148,13 +148,13 @@ complex
 ## Task B7: Session digest and daily journal generation
 
 ### Acceptance Criteria
-- [ ] AC-B7.1: A day with two sessions generates a journal containing at least one topic with `Agent did` and `Human did` sections.
-- [ ] AC-B7.2: Every generated journal bullet has at least one `journal_citations` record.
-- [ ] AC-B7.3: Generated journal entries store provider and model identifiers used for generation.
-- [ ] AC-B7.4: Missing model config prevents journal generation and returns `summary_model_not_configured`.
-- [ ] AC-B7.5: Summarizer failure marks the journal generation as failed without deleting messages, raw events, or provenance.
-- [ ] AC-B7.6: Session digest generation stores template version, provider/model identifiers, input message IDs or summary-context item IDs, and citation records.
-- [ ] AC-B7.7: Daily journal generation reads from session digests or filtered summary context, not directly from unfiltered raw hook payloads.
+- [x] AC-B7.1: A day with two sessions generates a journal containing at least one topic with `Agent did` and `Human did` sections.
+- [x] AC-B7.2: Every generated journal bullet has at least one `journal_citations` record.
+- [x] AC-B7.3: Generated journal entries store provider and model identifiers used for generation.
+- [x] AC-B7.4: Missing model config prevents journal generation and returns `summary_model_not_configured`.
+- [x] AC-B7.5: Summarizer failure marks the journal generation as failed without deleting messages, raw events, or provenance.
+- [x] AC-B7.6: Session digest generation stores template version, provider/model identifiers, input message IDs or summary-context item IDs, and citation records.
+- [x] AC-B7.7: Daily journal generation reads from session digests or filtered summary context, not directly from unfiltered raw hook payloads.
 
 ### Architectural Constraints
 - Journal text and citation mappings must be stored separately.

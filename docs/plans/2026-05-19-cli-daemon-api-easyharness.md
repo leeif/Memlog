@@ -105,7 +105,7 @@ Dependencies: B5
 
 Description: Convert source-specific hook payloads into common conversations/messages/provenance records. Preserve raw data separately from summary context decisions. Implement safe source-open actions generated only from stored trusted provenance and adapter-defined openers.
 
-### Task B7: Session digest and daily journal generation
+### Task B7: ✅ DONE Session digest and daily journal generation
 
 Files: Create `packages/summarizer/src/journal.ts`, `packages/summarizer/src/prompts.ts`, `packages/daemon/src/routes/journals.ts`, `packages/summarizer/test/journal.test.ts`, `packages/daemon/test/journals.test.ts`
 
