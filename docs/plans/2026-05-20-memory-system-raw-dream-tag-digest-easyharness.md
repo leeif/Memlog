@@ -67,7 +67,7 @@ docs/setup/backend.md
 
 ## Tasks
 
-### Task R1: Core domain and JSON config foundation
+### Task R1: ✅ DONE Core domain and JSON config foundation
 
 **Files:**
 - Modify: `packages/core/src/domain.ts`
