@@ -32,12 +32,14 @@ export interface RunDreamingOptions {
   model: DreamingModel;
   config?: MemoryConfig;
   now?: string;
+  digestTagLimit?: number;
   writeTagEntry?: typeof writeTagEntry;
 }
 
 export interface RunDreamingResult {
   consumedRawMemoryIds: string[];
   updatedTags: string[];
+  digestPath?: string;
 }
 
 export interface WeightIncrementOptions {
@@ -84,11 +86,14 @@ export async function runDreaming(options: RunDreamingOptions): Promise<RunDream
     await writer({ appDir: options.appDir, entry, now, storage: options.storage });
   }
 
+  await writeDigest({ appDir: options.appDir, storage: options.storage, now, updates: resolvedEntries.flatMap((entry) => entry.updates), tagLimit: options.digestTagLimit ?? 10 });
+
   await options.storage.writeWatermark(closedRecords.at(-1)?.id ?? memories.at(-1)?.id ?? "");
 
   return {
     consumedRawMemoryIds: memories.map((memory) => memory.id),
     updatedTags: [...new Set(resolvedEntries.map((entry) => entry.canonicalTag))],
+    digestPath: join(options.appDir, "digests", "now.md"),
   };
 }
 
@@ -102,6 +107,36 @@ export function calculateDecayedWeight(weight: number, lastUpdated: string, now:
   const halfLifeMs = 30 * 24 * 60 * 60 * 1000;
   const ageMs = Math.max(0, Date.parse(now) - Date.parse(lastUpdated));
   return weight * Math.pow(0.5, ageMs / halfLifeMs);
+}
+
+export interface CalculateNextDreamRunOptions {
+  schedule: string;
+  scheduleTime: string;
+  now: string;
+}
+
+export function calculateNextDreamRun(options: CalculateNextDreamRunOptions): Date | undefined {
+  if (options.schedule === "off") return undefined;
+  if (options.schedule !== "daily" && options.schedule !== "weekly") {
+    throw new Error(`Unsupported dreaming schedule: ${options.schedule}`);
+  }
+
+  const [hourText, minuteText] = options.scheduleTime.split(":");
+  const hour = Number(hourText);
+  const minute = Number(minuteText);
+  const now = new Date(options.now);
+  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hour, minute, 0, 0));
+
+  if (options.schedule === "daily") {
+    if (next.getTime() <= now.getTime()) next.setUTCDate(next.getUTCDate() + 1);
+    return next;
+  }
+
+  const monday = 1;
+  const day = next.getUTCDay() === 0 ? 7 : next.getUTCDay();
+  next.setUTCDate(next.getUTCDate() + (monday - day));
+  if (next.getTime() <= now.getTime()) next.setUTCDate(next.getUTCDate() + 7);
+  return next;
 }
 
 export async function loadAliases(appDir: string): Promise<TagAliasFile> {
@@ -126,8 +161,9 @@ export async function writeTagEntry(options: { appDir: string; entry: ResolvedDr
     const path = tagFilePath(options.appDir, options.entry.canonicalTag);
     const existing = await readOptionalFile(path);
     const currentFrontmatter = existing ? parseFrontmatter(existing) : undefined;
-    const weight = (currentFrontmatter?.weight ?? 0) + options.entry.weight;
-    const mentionCount = (currentFrontmatter?.mention_count ?? 0) + options.entry.sources.length;
+    const currentStats = options.storage.getTagStats(options.entry.canonicalTag);
+    const weight = (currentFrontmatter?.weight ?? currentStats?.weight ?? 0) + options.entry.weight;
+    const mentionCount = (currentFrontmatter?.mention_count ?? currentStats?.mentionCount ?? 0) + options.entry.sources.length;
     const frontmatter = TagFrontmatterSchema.parse({
       tag: options.entry.canonicalTag,
       created: currentFrontmatter?.created ?? options.now,
@@ -143,6 +179,69 @@ export async function writeTagEntry(options: { appDir: string; entry: ResolvedDr
     await writeAtomic(path, markdown.endsWith("\n") ? markdown : `${markdown}\n`);
     options.storage.upsertTagStats({ tag: options.entry.canonicalTag, weight, mentionCount, lastUpdated: options.now, metadata: {} });
   });
+}
+
+async function writeDigest(options: { appDir: string; storage: LocalStorage; now: string; updates: DetectedUpdate[]; tagLimit: number }): Promise<void> {
+  const digestDir = join(options.appDir, "digests");
+  const nowPath = join(digestDir, "now.md");
+  const previous = await readOptionalFile(nowPath);
+  const currentWeek = isoWeek(options.now);
+  const previousWeek = previous ? /^week: (\d{4}-W\d{2})$/m.exec(previous)?.[1] : undefined;
+
+  if (previous && previousWeek && previousWeek !== currentWeek) {
+    await writeArchiveWithoutOverwrite(digestDir, previousWeek, previous);
+  }
+
+  const activeTags = options.storage
+    .listTagStats()
+    .map((tag) => ({ ...tag, decayedWeight: calculateDecayedWeight(tag.weight, tag.lastUpdated ?? options.now, options.now) }))
+    .sort((left, right) => right.decayedWeight - left.decayedWeight || left.tag.localeCompare(right.tag))
+    .slice(0, options.tagLimit);
+  const notableUpdates = options.updates.map((update) => `${update.previous} → ${update.next}`);
+  const markdown = [
+    "---",
+    "window: now",
+    `generated_at: ${options.now}`,
+    `week: ${currentWeek}`,
+    "---",
+    "# Current memory digest",
+    "",
+    "## Active tags by weight",
+    "",
+    ...activeTags.map((tag) => `- ${tag.tag}: ${tag.decayedWeight.toFixed(2)} (${tag.mentionCount} mentions)`),
+    "",
+    "## Emerging narrative",
+    "",
+    activeTags.length > 0 ? `Current focus: ${activeTags.map((tag) => tag.tag).join(", ")}` : "No active tags yet.",
+    "",
+    "## Shifts from previous window",
+    "",
+    previous ? "Updated from the previous digest window." : "No previous digest window.",
+    "",
+    "## Notable updates",
+    "",
+    ...(notableUpdates.length > 0 ? notableUpdates.map((update) => `- ${update}`) : ["- None"]),
+    "",
+  ].join("\n");
+
+  await writeAtomic(nowPath, markdown);
+}
+
+async function writeArchiveWithoutOverwrite(digestDir: string, week: string, content: string): Promise<void> {
+  let suffix = 0;
+
+  while (true) {
+    const archivePath = join(digestDir, suffix === 0 ? `${week}.md` : `${week}-${suffix}.md`);
+    try {
+      const handle = await open(archivePath, "wx");
+      await handle.writeFile(content, "utf8");
+      await handle.close();
+      return;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      suffix += 1;
+    }
+  }
 }
 
 async function closedRawMemoryRecords(storage: LocalStorage, config: MemoryConfig, lastConsumedId?: string) {
@@ -281,6 +380,15 @@ async function acquireLock(lockPath: string): Promise<Awaited<ReturnType<typeof 
 
 function tagFilePath(appDir: string, tag: string): string {
   return join(appDir, "tags", `${slugifyTag(tag)}.md`);
+}
+
+function isoWeek(isoDate: string): string {
+  const date = new Date(isoDate);
+  const day = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const week = Math.ceil((((date.getTime() - yearStart.getTime()) / 86_400_000) + 1) / 7);
+  return `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
 
 function slugifyTag(tag: string): string {

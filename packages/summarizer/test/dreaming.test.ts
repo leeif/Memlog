@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_MEMORY_CONFIG } from "../../core/src/index.js";
 import type { RawMemory } from "../../core/src/index.js";
 import { createStorage } from "../../storage/src/index.js";
-import { calculateWeightIncrement, runDreaming } from "../src/dreaming.js";
+import { calculateDecayedWeight, calculateNextDreamRun, calculateWeightIncrement, runDreaming } from "../src/dreaming.js";
 
 async function createTempAppDir(): Promise<string> {
   return mkdtemp(join(tmpdir(), "memoryforhuman-dreaming-"));
@@ -161,4 +161,81 @@ describe("dreaming tag pipeline", () => {
 
     expect(await storage.readWatermark()).toBe("raw-000");
   });
+
+  it("writes now.md digest with decayed active tags and notable updates", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    storage.upsertTagStats({ tag: "old-heavy", weight: 100, mentionCount: 10, lastUpdated: "2026-04-20T00:00:00.000Z", metadata: {} });
+    storage.upsertTagStats({ tag: "recent-focus", weight: 60, mentionCount: 4, lastUpdated: "2026-05-20T00:00:00.000Z", metadata: {} });
+    await storage.appendRawMemory(rawMemory("raw-100", { actor: "human", content: "recent focus changed" }), {
+      ...DEFAULT_MEMORY_CONFIG,
+      raw: { ...DEFAULT_MEMORY_CONFIG.raw, shard_max_lines: 1 },
+    });
+
+    await runDreaming({
+      appDir,
+      storage,
+      config: { ...DEFAULT_MEMORY_CONFIG, raw: { ...DEFAULT_MEMORY_CONFIG.raw, shard_max_lines: 1 } },
+      model: {
+        extract: async () => [{ tag: "recent-focus", summary: "Recent focus summary" }],
+        normalizeTags: async (tags) => tags.map((tag) => ({ original: tag, canonical: tag })),
+        detectUpdates: async () => [{ previous: "old focus", next: "new focus" }],
+      },
+      now: "2026-05-20T12:00:00.000Z",
+      digestTagLimit: 1,
+    });
+
+    const digest = await readFile(join(appDir, "digests", "now.md"), "utf8");
+    expect(calculateDecayedWeight(100, "2026-04-20T00:00:00.000Z", "2026-05-20T00:00:00.000Z")).toBeCloseTo(50);
+    expect(digest).toContain("window: now");
+    expect(digest).toContain("# Current memory digest");
+    expect(digest).toContain("## Active tags by weight");
+    expect(digest).toContain("recent-focus");
+    expect(digest).not.toContain("old-heavy");
+    expect(digest).toContain("## Emerging narrative");
+    expect(digest).toContain("## Shifts from previous window");
+    expect(digest).toContain("## Notable updates");
+    expect(digest).toContain("old focus → new focus");
+  });
+
+  it("archives previous now.md on weekly boundary without overwriting existing archives", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    await mkdir(join(appDir, "digests"), { recursive: true });
+    await writeFile(join(appDir, "digests", "now.md"), "---\nwindow: now\ngenerated_at: 2026-05-17T10:00:00.000Z\nweek: 2026-W20\n---\nold now\n", "utf8");
+    await writeFile(join(appDir, "digests", "2026-W20.md"), "existing archive\n", "utf8");
+    await storage.appendRawMemory(rawMemory("raw-110"), {
+      ...DEFAULT_MEMORY_CONFIG,
+      raw: { ...DEFAULT_MEMORY_CONFIG.raw, shard_max_lines: 1 },
+    });
+
+    await runDreaming({
+      appDir,
+      storage,
+      config: { ...DEFAULT_MEMORY_CONFIG, raw: { ...DEFAULT_MEMORY_CONFIG.raw, shard_max_lines: 1 } },
+      model: {
+        extract: async () => [{ tag: "week-21", summary: "new week" }],
+        normalizeTags: async (tags) => tags.map((tag) => ({ original: tag, canonical: tag })),
+        detectUpdates: async () => [],
+      },
+      now: "2026-05-18T10:00:00.000Z",
+    });
+
+    expect(await readFile(join(appDir, "digests", "2026-W20.md"), "utf8")).toBe("existing archive\n");
+    await expect(readFile(join(appDir, "digests", "2026-W20-1.md"), "utf8")).resolves.toContain("old now");
+    await expect(readFile(join(appDir, "digests", "now.md"), "utf8")).resolves.toContain("week: 2026-W21");
+  });
+
+  it("calculates daily and weekly scheduler next-run times without cron parsing", () => {
+    expect(requiredDate(calculateNextDreamRun({ schedule: "daily", scheduleTime: "03:00", now: "2026-05-20T02:00:00.000Z" })).toISOString()).toBe("2026-05-20T03:00:00.000Z");
+    expect(requiredDate(calculateNextDreamRun({ schedule: "daily", scheduleTime: "03:00", now: "2026-05-20T04:00:00.000Z" })).toISOString()).toBe("2026-05-21T03:00:00.000Z");
+    expect(requiredDate(calculateNextDreamRun({ schedule: "weekly", scheduleTime: "03:00", now: "2026-05-20T04:00:00.000Z" })).toISOString()).toBe("2026-05-25T03:00:00.000Z");
+    expect(calculateNextDreamRun({ schedule: "off", scheduleTime: "03:00", now: "2026-05-20T04:00:00.000Z" })).toBeUndefined();
+    expect(() => calculateNextDreamRun({ schedule: "0 3 * * *", scheduleTime: "03:00", now: "2026-05-20T04:00:00.000Z" })).toThrow(/schedule/);
+  });
 });
+
+function requiredDate(value: Date | undefined): Date {
+  if (!value) throw new Error("expected next run date");
+  return value;
+}
