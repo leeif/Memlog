@@ -93,16 +93,16 @@ complex
 ## Task R4: Dreaming engine, tag Markdown, aliases, and weights
 
 ### Acceptance Criteria
-- [ ] AC-R4.1: Dreaming consumes only closed raw shards and skips the currently hot writable shard.
-- [ ] AC-R4.2: Dreaming reads raw memories after the current watermark and never consumes rows with IDs at or before `last_consumed_id`.
-- [ ] AC-R4.3: Extract, tag normalization, and update detection are injectable model functions so tests can run without real LLM calls.
-- [ ] AC-R4.4: Existing `_aliases.json` mappings are applied before asking the model to normalize new tags.
-- [ ] AC-R4.5: New canonical tags create `tags/<canonical>.md` with YAML frontmatter and a Markdown heading.
-- [ ] AC-R4.6: New tag entries are inserted newest-first with `weight`, `sources`, and `summary` sections.
-- [ ] AC-R4.7: Explicit update detection writes an `### Updates` block with previous and new text.
-- [ ] AC-R4.8: Weight increments include base mention weight plus human-authored and revision bonuses.
-- [ ] AC-R4.9: Successful dreaming advances watermark to the highest consumed raw memory ID.
-- [ ] AC-R4.10: Any failed tag write leaves watermark unchanged.
+- [x] AC-R4.1: Dreaming consumes only closed raw shards and skips the currently hot writable shard.
+- [x] AC-R4.2: Dreaming reads raw memories after the current watermark and never consumes rows with IDs at or before `last_consumed_id`.
+- [x] AC-R4.3: Extract, tag normalization, and update detection are injectable model functions so tests can run without real LLM calls.
+- [x] AC-R4.4: Existing `_aliases.json` mappings are applied before asking the model to normalize new tags.
+- [x] AC-R4.5: New canonical tags create `tags/<canonical>.md` with YAML frontmatter and a Markdown heading.
+- [x] AC-R4.6: New tag entries are inserted newest-first with `weight`, `sources`, and `summary` sections.
+- [x] AC-R4.7: Explicit update detection writes an `### Updates` block with previous and new text.
+- [x] AC-R4.8: Weight increments include base mention weight plus human-authored and revision bonuses.
+- [x] AC-R4.9: Successful dreaming advances watermark to the highest consumed raw memory ID.
+- [x] AC-R4.10: Any failed tag write leaves watermark unchanged.
 
 ### Architectural Constraints
 - Tag/digest writes must use temp-file + atomic rename.

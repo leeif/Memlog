@@ -274,7 +274,7 @@ git add packages/adapters/src packages/adapters/test packages/daemon/src/routes/
 git commit -m "task-R3: opencode raw memory ingest — PASS"
 ```
 
-### Task R4: Dreaming engine, tag Markdown, aliases, and weights
+### Task R4: ✅ DONE Dreaming engine, tag Markdown, aliases, and weights
 
 **Files:**
 - Create: `packages/summarizer/src/dreaming.ts`
