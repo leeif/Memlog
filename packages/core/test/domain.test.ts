@@ -4,6 +4,101 @@ import * as domain from "../src/domain.js";
 import { validateMessage, validateRawEvent, validateSummaryContextItem } from "../src/validation.js";
 
 describe("core domain schemas", () => {
+  it("validates raw memory rows for the raw+dream pipeline", () => {
+    const memory = domain.RawMemorySchema.parse({
+      id: "01HY8ZJ6W4P5T8Q9R0S1V2W3X4",
+      ts: "2026-05-20T01:00:00.000Z",
+      ingested_at: "2026-05-20T01:00:01.000Z",
+      source: "opencode",
+      source_session_id: "ses-1",
+      actor: "human",
+      kind: "message",
+      content: "hello",
+      meta: { opencode_hook: "session.updated" },
+    });
+
+    expect(memory.actor).toBe("human");
+    expect(memory.kind).toBe("message");
+    expect(memory.meta.opencode_hook).toBe("session.updated");
+  });
+
+  it("rejects invalid raw memory actors and kinds", () => {
+    const base = {
+      id: "01HY8ZJ6W4P5T8Q9R0S1V2W3X4",
+      ts: "2026-05-20T01:00:00.000Z",
+      ingested_at: "2026-05-20T01:00:01.000Z",
+      source: "opencode",
+      source_session_id: "ses-1",
+      actor: "human",
+      kind: "message",
+      content: "hello",
+      meta: {},
+    };
+
+    expect(() => domain.RawMemorySchema.parse({ ...base, actor: "bot" })).toThrow(/actor/i);
+    expect(() => domain.RawMemorySchema.parse({ ...base, kind: "chat" })).toThrow(/kind/i);
+  });
+
+  it("requires exactly one raw memory content representation", () => {
+    const base = {
+      id: "01HY8ZJ6W4P5T8Q9R0S1V2W3X4",
+      ts: "2026-05-20T01:00:00.000Z",
+      ingested_at: "2026-05-20T01:00:01.000Z",
+      source: "opencode",
+      source_session_id: "ses-1",
+      actor: "human",
+      kind: "message",
+      meta: {},
+    };
+
+    expect(() => domain.RawMemorySchema.parse(base)).toThrow(/content/i);
+    expect(() =>
+      domain.RawMemorySchema.parse({
+        ...base,
+        content: "hello",
+        content_ref: "blobs/sha256-abc.txt",
+      }),
+    ).toThrow(/content/i);
+    expect(
+      domain.RawMemorySchema.parse({
+        ...base,
+        content_ref: "blobs/sha256-abc.txt",
+      }).content_ref,
+    ).toBe("blobs/sha256-abc.txt");
+  });
+
+  it("exports raw memory tag digest and config schemas for the redesign", () => {
+    expect(domain.RawMemoryActorSchema).toBeDefined();
+    expect(domain.RawMemoryKindSchema).toBeDefined();
+    expect(domain.RawMemoryContentRefSchema).toBeDefined();
+    expect(domain.TagAliasFileSchema).toBeDefined();
+    expect(domain.TagFrontmatterSchema).toBeDefined();
+    expect(domain.DigestWindowSchema).toBeDefined();
+    expect(domain.DigestSchema).toBeDefined();
+    expect(domain.DreamingScheduleSchema).toBeDefined();
+    expect(domain.MemoryConfigSchema).toBeDefined();
+    expect(domain.ConversationSchema).toBeDefined();
+    expect(domain.MessageSchema).toBeDefined();
+    expect(domain.SessionDigestSchema).toBeDefined();
+    expect(domain.JournalEntrySchema).toBeDefined();
+  });
+
+  it("accepts daily weekly and off schedules but rejects cron expressions", () => {
+    for (const schedule of ["daily", "weekly", "off"] as const) {
+      expect(
+        domain.MemoryConfigSchema.parse({
+          dreaming: { schedule },
+        }).dreaming.schedule,
+      ).toBe(schedule);
+    }
+
+    expect(() =>
+      domain.MemoryConfigSchema.parse({
+        dreaming: { schedule: "0 3 * * *" },
+      }),
+    ).toThrow(/schedule/i);
+  });
+
   it("exports Phase 1 raw, message, provenance, summary, journal, provider, and model config schemas", () => {
     expect(domain.SourceSchema).toBeDefined();
     expect(domain.RawEventSchema).toBeDefined();

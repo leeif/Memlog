@@ -5,8 +5,12 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  DEFAULT_MEMORY_CONFIG,
+  loadMemoryConfig,
   loadSettings,
+  saveMemoryConfig,
   saveSettings,
+  updateMemoryConfig,
   updateSettings,
   parseModelString,
 } from "../src/settings.js";
@@ -64,6 +68,45 @@ describe("settings module", () => {
         JSON.stringify({ logLevel: "loud" }),
       );
       await expect(loadSettings(appDir)).rejects.toThrow(/logLevel/);
+    });
+  });
+
+  describe("memory config", () => {
+    it("returns defaults when config.json does not exist", async () => {
+      const result = await loadMemoryConfig(appDir);
+
+      expect(result).toEqual(DEFAULT_MEMORY_CONFIG);
+      expect(existsSync(join(appDir, "config.json"))).toBe(false);
+    });
+
+    it("writes config.json without creating settings.json", async () => {
+      await saveMemoryConfig(appDir, {
+        ...DEFAULT_MEMORY_CONFIG,
+        dreaming: {
+          ...DEFAULT_MEMORY_CONFIG.dreaming,
+          schedule: "weekly",
+        },
+      });
+
+      const loaded = await loadMemoryConfig(appDir);
+      expect(loaded.dreaming.schedule).toBe("weekly");
+      expect(existsSync(join(appDir, "config.json"))).toBe(true);
+      expect(existsSync(join(appDir, "settings.json"))).toBe(false);
+    });
+
+    it("merges memory config patches and validates schedule values", async () => {
+      const updated = await updateMemoryConfig(appDir, {
+        dreaming: {
+          ...DEFAULT_MEMORY_CONFIG.dreaming,
+          schedule: "off",
+        },
+      });
+
+      expect(updated.raw.shard_max_lines).toBe(DEFAULT_MEMORY_CONFIG.raw.shard_max_lines);
+      expect(updated.dreaming.schedule).toBe("off");
+
+      writeFileSync(join(appDir, "config.json"), JSON.stringify({ dreaming: { schedule: "0 3 * * *" } }));
+      await expect(loadMemoryConfig(appDir)).rejects.toThrow(/schedule/);
     });
   });
 
