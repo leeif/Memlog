@@ -3,3 +3,40 @@ dist/
 coverage/
 .turbo/
 *.tsbuildinfo
+
+# Package managers
+.pnpm-store/
+.npm/
+
+# Build and test caches
+.vite/
+.vitest/
+.tsdown/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Memory for Human local runtime data
+.memoryforhuman/
+index.sqlite
+index.sqlite-*
+raw/
+spool/
+tags/
+digests/
+state/
+locks/
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/
