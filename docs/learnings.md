@@ -87,3 +87,9 @@
 - **Gotcha**: Full-suite regressions can hide in tests whose purpose is not adapter support; model availability tests needed OpenCode payloads, and source-health tests needed direct `recordHookSuccess` setup instead of forbidden non-OpenCode ingest.
 - **Codebase note**: Daemon ingest now returns `rawMemoryIds` and appends JSONL via `LocalStorage.appendRawMemory`; unsupported sources return `unsupported_source` before recording hook success.
 - **Evaluator insight**: R3 passed only after full `pnpm test` was clean, not just the scoped R3 tests; the OpenCode-only gate must remain intact even when updating stale tests.
+
+### Task R4: Dreaming engine, tag Markdown, aliases, and weights — PASS
+- **Pattern**: Keep dreaming deterministic and injectable: `runDreaming` receives fakeable `extract`, `normalizeTags`, and `detectUpdates` functions, while storage exposes raw-index/tag-stat helpers for rebuildable derived metadata.
+- **Gotcha**: Hot-shard detection cannot simply skip the newest shard; if the newest shard is already full by `raw.shard_max_lines`, it is closed and should be consumed.
+- **Codebase note**: Tag Markdown writes use `locks/tags/<tag>.lock` plus temp-file/rename, and watermark advancement happens only after all tag writes and tag-stat updates succeed.
+- **Evaluator insight**: R4 accepted keeping digest/scheduler work out of scope; prompt exports can be introduced now, but `digests/now.md` and daemon `/api/dream` remain R5 responsibilities.
