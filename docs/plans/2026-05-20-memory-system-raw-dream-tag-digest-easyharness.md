@@ -135,7 +135,7 @@ git add packages/core/src/domain.ts packages/core/src/settings.ts packages/core/
 git commit -m "task-R1: core raw memory domain — PASS"
 ```
 
-### Task R2: Raw JSONL storage, blobs, locks, spool, and derived index
+### Task R2: ✅ DONE Raw JSONL storage, blobs, locks, spool, and derived index
 
 **Files:**
 - Modify: `packages/storage/src/index.ts`
