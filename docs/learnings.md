@@ -99,3 +99,9 @@
 - **Gotcha**: Digest ordering must use decayed weight from persisted tag stats; when a tag file is first created for a pre-existing stat row, merge `tag_stats` values with frontmatter instead of resetting weight.
 - **Codebase note**: `/api/dream` uses `locks/dreaming.lock` with `{ pid, created_at }` metadata for skip/stale behavior, while daemon-child owns internal daily/weekly scheduling via `calculateNextDreamRun` and `setTimeout`.
 - **Evaluator insight**: R5 passed with full-suite verification; ingest without LLM config must still succeed, but dream should return `model_not_configured` unless a test/injected model path is provided.
+
+### Task R6: Remove old journal surface, simplify hooks, and update docs — PASS
+- **Pattern**: Prefer clear deprecation over silent removal for old HTTP surfaces: `/api/journals/:date/generate` returns 410 with `daily_journals_deprecated` and `replacement: "/api/dream"`.
+- **Gotcha**: Backend docs had existing safety regression tests for old headings; preserve those headings while replacing the stale content with raw/dream/tag/digest details.
+- **Codebase note**: V1 hook UX is OpenCode-only through `listInstallableHookSources()` and direct `hooks install opencode`, while future adapter source files remain in the repo but are not advertised.
+- **Evaluator insight**: R6 accepted leaving legacy generation internals in `generation.ts` because the active `journal.ts` barrel no longer exports them and daemon/CLI active routes no longer import them.
