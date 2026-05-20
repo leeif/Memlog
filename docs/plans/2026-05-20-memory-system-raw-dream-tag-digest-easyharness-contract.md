@@ -152,14 +152,14 @@ complex
 ## Task R6: Remove old journal surface, simplify hooks, and update docs
 
 ### Acceptance Criteria
-- [ ] AC-R6.1: `/api/journals/:date/generate` is removed or returns a clear deprecated response pointing to `/api/dream`.
-- [ ] AC-R6.2: `memoryforhuman hooks install opencode` still installs the OpenCode managed hook.
-- [ ] AC-R6.3: V1 hook install UX does not advertise Claude Code, Cursor, Hermes, OpenClaw, or Codex CLI as supported install targets.
-- [ ] AC-R6.4: `docs/setup/backend.md` documents `config.json`, raw JSONL shards, blobs, spool, tag Markdown, `digests/now.md`, weekly snapshots, locks, and `memoryforhuman dream`.
-- [ ] AC-R6.5: Docs list file-type memory insertion as a v2 non-goal.
-- [ ] AC-R6.6: Docs do not describe category digest files such as `profile.md` or `decisions.md`.
-- [ ] AC-R6.7: Legacy `Conversation` / `Message` / `SessionDigest` / `JournalEntry` exports and active journal-generation functions are removed from public active barrels or explicitly marked deprecated with no active imports from daemon, CLI, adapters, storage, or summarizer routes.
-- [ ] AC-R6.8: Full repo `pnpm test`, `pnpm typecheck`, and `pnpm build` pass.
+- [x] AC-R6.1: `/api/journals/:date/generate` is removed or returns a clear deprecated response pointing to `/api/dream`.
+- [x] AC-R6.2: `memoryforhuman hooks install opencode` still installs the OpenCode managed hook.
+- [x] AC-R6.3: V1 hook install UX does not advertise Claude Code, Cursor, Hermes, OpenClaw, or Codex CLI as supported install targets.
+- [x] AC-R6.4: `docs/setup/backend.md` documents `config.json`, raw JSONL shards, blobs, spool, tag Markdown, `digests/now.md`, weekly snapshots, locks, and `memoryforhuman dream`.
+- [x] AC-R6.5: Docs list file-type memory insertion as a v2 non-goal.
+- [x] AC-R6.6: Docs do not describe category digest files such as `profile.md` or `decisions.md`.
+- [x] AC-R6.7: Legacy `Conversation` / `Message` / `SessionDigest` / `JournalEntry` exports and active journal-generation functions are removed from public active barrels or explicitly marked deprecated with no active imports from daemon, CLI, adapters, storage, or summarizer routes.
+- [x] AC-R6.8: Full repo `pnpm test`, `pnpm typecheck`, and `pnpm build` pass.
 
 ### Architectural Constraints
 - The active public API must not expose the old session-digest/daily-journal generation path as the primary summary mechanism.

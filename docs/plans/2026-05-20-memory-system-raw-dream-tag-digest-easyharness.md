@@ -414,7 +414,7 @@ git add packages/summarizer/src/dreaming.ts packages/daemon/src packages/daemon/
 git commit -m "task-R5: digest and dreaming triggers — PASS"
 ```
 
-### Task R6: Remove old journal surface, simplify hooks, and update docs
+### Task R6: ✅ DONE Remove old journal surface, simplify hooks, and update docs
 
 **Files:**
 - Modify: `packages/daemon/src/server.ts`
