@@ -251,6 +251,27 @@ export interface SpoolRecord {
   payload: unknown;
 }
 
+export interface RawMemoryIndexRecord {
+  id: string;
+  shardPath: string;
+  lineNumber: number;
+  source: string;
+  sourceSessionId: string;
+  ts: string;
+  actor: string;
+  kind: string;
+  contentRef?: string;
+  metadata: Record<string, unknown>;
+}
+
+export interface TagStatsRecord {
+  tag: string;
+  weight: number;
+  mentionCount: number;
+  lastUpdated?: string;
+  metadata: Record<string, unknown>;
+}
+
 interface RawEventDbRow {
   id: string;
   source: string;
@@ -319,6 +340,27 @@ interface SourceHealthDbRow {
   source: string;
   last_success: string | null;
   last_failure: string | null;
+  metadata_json: string;
+}
+
+interface RawMemoryIndexDbRow {
+  id: string;
+  shard_path: string;
+  line_number: number;
+  source: string;
+  source_session_id: string;
+  ts: string;
+  actor: string;
+  kind: string;
+  content_ref: string | null;
+  metadata_json: string;
+}
+
+interface TagStatsDbRow {
+  tag: string;
+  weight: number;
+  mention_count: number;
+  last_updated: string | null;
   metadata_json: string;
 }
 
@@ -433,6 +475,74 @@ export class LocalStorage {
       await rm(path, { force: true });
     }
     return records;
+  }
+
+  listRawMemoryIndexAfter(lastConsumedId?: string): RawMemoryIndexRecord[] {
+    const rows = this.database
+      .prepare(
+        `SELECT id, shard_path, line_number, source, source_session_id, ts, actor, kind, content_ref, metadata_json
+         FROM raw_memory_index
+         WHERE (? IS NULL OR id > ?)
+         ORDER BY id`,
+      )
+      .all(lastConsumedId ?? null, lastConsumedId ?? null) as RawMemoryIndexDbRow[];
+
+    return rows.map(toRawMemoryIndexRecord);
+  }
+
+  async readRawMemoriesFromIndex(records: RawMemoryIndexRecord[]): Promise<RawMemory[]> {
+    const memories: RawMemory[] = [];
+    const byShard = new Map<string, RawMemoryIndexRecord[]>();
+
+    for (const record of records) {
+      byShard.set(record.shardPath, [...(byShard.get(record.shardPath) ?? []), record]);
+    }
+
+    for (const [shardPath, shardRecords] of byShard) {
+      const text = await readFile(shardPath, "utf8");
+      const lines = text.trimEnd().split("\n");
+      const recordsByLine = new Map(shardRecords.map((record) => [record.lineNumber, record]));
+
+      for (let lineNumber = 1; lineNumber <= lines.length; lineNumber += 1) {
+        const record = recordsByLine.get(lineNumber);
+        if (record) {
+          memories.push(await this.hydrateRawMemoryContent(RawMemorySchema.parse(JSON.parse(lines[lineNumber - 1]) as unknown)));
+        }
+      }
+    }
+
+    const wantedIds = new Map(records.map((record, index) => [record.id, index]));
+    return memories.sort((left, right) => (wantedIds.get(left.id) ?? 0) - (wantedIds.get(right.id) ?? 0));
+  }
+
+  upsertTagStats(record: TagStatsRecord): void {
+    this.database
+      .prepare(
+        `INSERT INTO tag_stats (tag, weight, mention_count, last_updated, metadata_json)
+         VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(tag) DO UPDATE SET
+           weight = excluded.weight,
+           mention_count = excluded.mention_count,
+           last_updated = excluded.last_updated,
+           metadata_json = excluded.metadata_json`,
+      )
+      .run(record.tag, record.weight, record.mentionCount, record.lastUpdated ?? null, JSON.stringify(record.metadata));
+  }
+
+  getTagStats(tag: string): TagStatsRecord | undefined {
+    const row = this.database
+      .prepare("SELECT tag, weight, mention_count, last_updated, metadata_json FROM tag_stats WHERE tag = ?")
+      .get(tag) as TagStatsDbRow | undefined;
+
+    return row ? toTagStatsRecord(row) : undefined;
+  }
+
+  listTagStats(): TagStatsRecord[] {
+    const rows = this.database
+      .prepare("SELECT tag, weight, mention_count, last_updated, metadata_json FROM tag_stats ORDER BY weight DESC, tag")
+      .all() as TagStatsDbRow[];
+
+    return rows.map(toTagStatsRecord);
   }
 
   async storeRawEvent(input: unknown, options: StoreRawEventOptions = {}): Promise<StoredRawEvent> {
@@ -776,6 +886,16 @@ export class LocalStorage {
     return RawMemorySchema.parse({ ...withoutContent, content_ref: contentRef });
   }
 
+  private async hydrateRawMemoryContent(memory: RawMemory): Promise<RawMemory> {
+    if (memory.content_ref === undefined) {
+      return memory;
+    }
+
+    const content = await readFile(join(this.options.appDir, "raw", memory.content_ref), "utf8");
+    const { content_ref: _contentRef, ...withoutContentRef } = memory;
+    return RawMemorySchema.parse({ ...withoutContentRef, content });
+  }
+
   private getRawEventDbRow(id: string): RawEventDbRow {
     const row = this.findRawEventDbRow(id);
 
@@ -978,6 +1098,31 @@ function toJournalCitationRow(row: JournalCitationDbRow): JournalCitationRow {
     sessionId: row.session_id,
     messageId: row.message_id ?? undefined,
     rawEventId: row.raw_event_id ?? undefined,
+    metadata: JSON.parse(row.metadata_json) as Record<string, unknown>,
+  };
+}
+
+function toRawMemoryIndexRecord(row: RawMemoryIndexDbRow): RawMemoryIndexRecord {
+  return {
+    id: row.id,
+    shardPath: row.shard_path,
+    lineNumber: row.line_number,
+    source: row.source,
+    sourceSessionId: row.source_session_id,
+    ts: row.ts,
+    actor: row.actor,
+    kind: row.kind,
+    contentRef: row.content_ref ?? undefined,
+    metadata: JSON.parse(row.metadata_json) as Record<string, unknown>,
+  };
+}
+
+function toTagStatsRecord(row: TagStatsDbRow): TagStatsRecord {
+  return {
+    tag: row.tag,
+    weight: row.weight,
+    mentionCount: row.mention_count,
+    lastUpdated: row.last_updated ?? undefined,
     metadata: JSON.parse(row.metadata_json) as Record<string, unknown>,
   };
 }
