@@ -69,3 +69,9 @@
 - **Pattern**: Zod v4 + `safeParse` cleanly translates schema failures into a single discriminated error reason (`malformed`), keeping the API client's error surface narrow.
 - **Gotcha**: `mockResolvedValueOnce` only stubs one call; if a test invokes the SUT twice (e.g. once for `rejects.toMatchObject` + once for `toBeInstanceOf`), use `mockResolvedValue` or capture the error once and assert both shape and class on the same value.
 - **Codebase note**: Repo uses `vitest` + `pnpm test` from root; full suite (88 tests across 22 files) ~5s — cheap enough to run after every task as the regression gate.
+
+### Task R1: Core domain and JSON config foundation — PASS
+- **Pattern**: Add migration schemas additively first, then remove legacy exports at the final cleanup task; this keeps `pnpm typecheck` green between EasyHarness slices.
+- **Gotcha**: Zod v4 `.default({})` on nested objects with defaulted children can fail TypeScript overload resolution; provide the full nested default object.
+- **Codebase note**: Memory-system config now uses `config.json` helpers beside existing `settings.json` compatibility helpers in `packages/core/src/settings.ts`.
+- **Evaluator insight**: R1 passed with scoped core tests plus full typecheck; legacy `Conversation`/`Message`/`SessionDigest`/`JournalEntry` exports are allowed only as compatibility at this stage.
