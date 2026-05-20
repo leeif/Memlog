@@ -187,6 +187,7 @@ async function main(rawArgv: string[]): Promise<number> {
       const result = await runHooksInstallCommand({
         configDir,
         isTTY: process.stdout.isTTY ?? false,
+        sources: rest[1] ? [rest[1] as never] : undefined,
       });
       return result.ok ? 0 : 1;
     }

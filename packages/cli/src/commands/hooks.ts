@@ -10,7 +10,22 @@ export interface HooksInstallResult {
   error?: string;
 }
 
-export async function runHooksInstallCommand(options: { configDir: string; isTTY: boolean }): Promise<HooksInstallResult> {
+const installableV1Sources: Source[] = ["opencode"];
+
+export function listInstallableHookSources(): Source[] {
+  return [...installableV1Sources];
+}
+
+export async function runHooksInstallCommand(options: { configDir: string; isTTY: boolean; sources?: Source[] }): Promise<HooksInstallResult> {
+  if (options.sources && options.sources.length > 0) {
+    const unsupported = options.sources.filter((source) => !installableV1Sources.includes(source));
+    if (unsupported.length > 0) {
+      return { ok: false, error: `unsupported_source:${unsupported.join(",")}` };
+    }
+    const installResults = await installHooks({ configDir: options.configDir, sources: options.sources });
+    return { ok: true, installed: installResults.map((result) => result.source) };
+  }
+
   if (!options.isTTY) {
     process.stderr.write("hooks install requires an interactive TTY. Run from a terminal directly.\n");
     return { ok: false, error: "requires_tty" };
@@ -18,7 +33,7 @@ export async function runHooksInstallCommand(options: { configDir: string; isTTY
 
   clack.intro("memoryforhuman hooks install");
 
-  const adapters = getSupportedAdapters();
+  const adapters = getSupportedAdapters().filter((adapter) => installableV1Sources.includes(adapter.source));
   const detections = await Promise.all(adapters.map((a) => a.detect({ configDir: options.configDir })));
   const detected = detections.filter((d) => d.detected);
 
