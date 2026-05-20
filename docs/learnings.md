@@ -93,3 +93,9 @@
 - **Gotcha**: Hot-shard detection cannot simply skip the newest shard; if the newest shard is already full by `raw.shard_max_lines`, it is closed and should be consumed.
 - **Codebase note**: Tag Markdown writes use `locks/tags/<tag>.lock` plus temp-file/rename, and watermark advancement happens only after all tag writes and tag-stat updates succeed.
 - **Evaluator insight**: R4 accepted keeping digest/scheduler work out of scope; prompt exports can be introduced now, but `digests/now.md` and daemon `/api/dream` remain R5 responsibilities.
+
+### Task R5: Time-window digests, daemon scheduler, and manual dream command — PASS
+- **Pattern**: Keep digest files time-window based: rewrite `digests/now.md` each successful dream and archive prior weeks as `YYYY-WNN.md` variants without adding category digest files.
+- **Gotcha**: Digest ordering must use decayed weight from persisted tag stats; when a tag file is first created for a pre-existing stat row, merge `tag_stats` values with frontmatter instead of resetting weight.
+- **Codebase note**: `/api/dream` uses `locks/dreaming.lock` with `{ pid, created_at }` metadata for skip/stale behavior, while daemon-child owns internal daily/weekly scheduling via `calculateNextDreamRun` and `setTimeout`.
+- **Evaluator insight**: R5 passed with full-suite verification; ingest without LLM config must still succeed, but dream should return `model_not_configured` unless a test/injected model path is provided.
