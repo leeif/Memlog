@@ -10,6 +10,7 @@ import { getSourcesResponse, recordHookSuccess } from "./routes/sources.js";
 import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
 import { getDaemonStatus } from "./routes/status.js";
 import { ingestPayload, isJsonRecord, parseSource, UnsupportedIngestSourceError } from "./routes/ingest.js";
+import { generateDreamResponse } from "./routes/dream.js";
 
 export interface CreateDaemonServerOptions {
   storage: LocalStorage;
@@ -85,6 +86,12 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
       summarize: options.summarize ?? createConfiguredSummarize({ appDir: options.appDir ?? process.cwd(), env: options.env ?? process.env }),
     });
   });
+
+  server.post("/api/dream", async () => generateDreamResponse({
+    appDir: options.appDir ?? process.cwd(),
+    storage: options.storage,
+    env: options.env ?? process.env,
+  }));
 
   return server;
 }
