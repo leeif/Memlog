@@ -75,3 +75,9 @@
 - **Gotcha**: Zod v4 `.default({})` on nested objects with defaulted children can fail TypeScript overload resolution; provide the full nested default object.
 - **Codebase note**: Memory-system config now uses `config.json` helpers beside existing `settings.json` compatibility helpers in `packages/core/src/settings.ts`.
 - **Evaluator insight**: R1 passed with scoped core tests plus full typecheck; legacy `Conversation`/`Message`/`SessionDigest`/`JournalEntry` exports are allowed only as compatibility at this stage.
+
+### Task R2: Raw JSONL storage, blobs, locks, spool, and derived index — PASS
+- **Pattern**: Keep the raw JSONL/blob files as the source of truth and use SQLite (`index.sqlite`) only for rebuildable metadata; this lets the new flow coexist with legacy storage during migration.
+- **Gotcha**: Contract required the derived DB to be named `index.sqlite`; the old storage constructor used `memory.db`, so update the DB path before evaluator.
+- **Codebase note**: Simple lock files using `fs.open(path, "wx")` are enough for the current Node single-host append tests and avoid introducing a new dependency.
+- **Evaluator insight**: R2 accepted temporary legacy tables/methods because AC-R2.9 explicitly allows them until final cleanup.
