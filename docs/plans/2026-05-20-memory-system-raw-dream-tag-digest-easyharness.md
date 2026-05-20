@@ -341,7 +341,7 @@ git add packages/summarizer/src packages/summarizer/test/dreaming.test.ts packag
 git commit -m "task-R4: dreaming tag pipeline — PASS"
 ```
 
-### Task R5: Time-window digests, daemon scheduler, and manual dream command
+### Task R5: ✅ DONE Time-window digests, daemon scheduler, and manual dream command
 
 **Files:**
 - Modify: `packages/summarizer/src/dreaming.ts`

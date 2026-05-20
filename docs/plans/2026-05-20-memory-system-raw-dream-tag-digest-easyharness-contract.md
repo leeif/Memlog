@@ -123,15 +123,15 @@ complex
 ## Task R5: Time-window digests, daemon scheduler, and manual dream command
 
 ### Acceptance Criteria
-- [ ] AC-R5.1: Successful dreaming writes `digests/now.md` with frontmatter and sections `Active tags by weight`, `Emerging narrative`, `Shifts from previous window`, and `Notable updates`.
-- [ ] AC-R5.2: Active tags are sorted by decayed weight and capped to the configured/default limit.
-- [ ] AC-R5.3: Decayed weight uses a 30-day half-life and is calculated at read/sort time.
-- [ ] AC-R5.4: Crossing a week boundary archives previous `now.md` as `digests/YYYY-WNN.md` without overwriting an existing archive.
-- [ ] AC-R5.5: `POST /api/dream` runs dreaming and returns `completed` on success.
-- [ ] AC-R5.6: `POST /api/dream` returns `skipped_locked` rather than failing when `dreaming.lock` is already held.
-- [ ] AC-R5.7: Daemon scheduler supports only `daily`, `weekly`, and `off`; it must not parse cron expressions.
-- [ ] AC-R5.8: `memoryforhuman dream` triggers daemon dreaming and reports completed/skipped status.
-- [ ] AC-R5.9: Ingest remains available when LLM configuration is missing; only dreaming reports model-not-configured.
+- [x] AC-R5.1: Successful dreaming writes `digests/now.md` with frontmatter and sections `Active tags by weight`, `Emerging narrative`, `Shifts from previous window`, and `Notable updates`.
+- [x] AC-R5.2: Active tags are sorted by decayed weight and capped to the configured/default limit.
+- [x] AC-R5.3: Decayed weight uses a 30-day half-life and is calculated at read/sort time.
+- [x] AC-R5.4: Crossing a week boundary archives previous `now.md` as `digests/YYYY-WNN.md` without overwriting an existing archive.
+- [x] AC-R5.5: `POST /api/dream` runs dreaming and returns `completed` on success.
+- [x] AC-R5.6: `POST /api/dream` returns `skipped_locked` rather than failing when `dreaming.lock` is already held.
+- [x] AC-R5.7: Daemon scheduler supports only `daily`, `weekly`, and `off`; it must not parse cron expressions.
+- [x] AC-R5.8: `memoryforhuman dream` triggers daemon dreaming and reports completed/skipped status.
+- [x] AC-R5.9: Ingest remains available when LLM configuration is missing; only dreaming reports model-not-configured.
 
 ### Architectural Constraints
 - Digest files are time-window files only; do not add category digests such as `profile.md`, `decisions.md`, or `current-focus.md`.
