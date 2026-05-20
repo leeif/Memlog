@@ -81,3 +81,9 @@
 - **Gotcha**: Contract required the derived DB to be named `index.sqlite`; the old storage constructor used `memory.db`, so update the DB path before evaluator.
 - **Codebase note**: Simple lock files using `fs.open(path, "wx")` are enough for the current Node single-host append tests and avoid introducing a new dependency.
 - **Evaluator insight**: R2 accepted temporary legacy tables/methods because AC-R2.9 explicitly allows them until final cleanup.
+
+### Task R3: OpenCode-only adapter and ingest path — PASS
+- **Pattern**: Keep `normalizeSourcePayload` OpenCode-only for the active raw ingest path while preserving legacy `buildSummaryContext` helpers until the final cleanup task removes old journal/session surfaces.
+- **Gotcha**: Full-suite regressions can hide in tests whose purpose is not adapter support; model availability tests needed OpenCode payloads, and source-health tests needed direct `recordHookSuccess` setup instead of forbidden non-OpenCode ingest.
+- **Codebase note**: Daemon ingest now returns `rawMemoryIds` and appends JSONL via `LocalStorage.appendRawMemory`; unsupported sources return `unsupported_source` before recording hook success.
+- **Evaluator insight**: R3 passed only after full `pnpm test` was clean, not just the scoped R3 tests; the OpenCode-only gate must remain intact even when updating stale tests.
