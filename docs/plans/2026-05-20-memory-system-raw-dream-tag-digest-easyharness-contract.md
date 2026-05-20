@@ -65,14 +65,14 @@ complex
 ## Task R3: OpenCode-only adapter and ingest path
 
 ### Acceptance Criteria
-- [ ] AC-R3.1: OpenCode user/assistant hook payloads normalize to `RawMemory[]` with `source: "opencode"`, `kind: "message"`, and actors `human`/`agent`.
-- [ ] AC-R3.2: OpenCode tool and system events are ignored in v1 ingest normalization.
-- [ ] AC-R3.3: Unsupported sources are rejected by daemon ingest and write no raw memory.
-- [ ] AC-R3.4: `POST /api/ingest/opencode` appends raw JSONL and returns `rawMemoryIds` for written rows.
-- [ ] AC-R3.5: Malformed JSON returns an error and the daemon accepts a later valid request.
-- [ ] AC-R3.6: CLI ingest with daemon unavailable and `--fail-open` writes to spool and exits success.
-- [ ] AC-R3.7: CLI ingest with daemon unavailable and no `--fail-open` returns non-zero with a clear message.
-- [ ] AC-R3.8: Adapter-specific unknown data is preserved under `meta`.
+- [x] AC-R3.1: OpenCode user/assistant hook payloads normalize to `RawMemory[]` with `source: "opencode"`, `kind: "message"`, and actors `human`/`agent`.
+- [x] AC-R3.2: OpenCode tool and system events are ignored in v1 ingest normalization.
+- [x] AC-R3.3: Unsupported sources are rejected by daemon ingest and write no raw memory.
+- [x] AC-R3.4: `POST /api/ingest/opencode` appends raw JSONL and returns `rawMemoryIds` for written rows.
+- [x] AC-R3.5: Malformed JSON returns an error and the daemon accepts a later valid request.
+- [x] AC-R3.6: CLI ingest with daemon unavailable and `--fail-open` writes to spool and exits success.
+- [x] AC-R3.7: CLI ingest with daemon unavailable and no `--fail-open` returns non-zero with a clear message.
+- [x] AC-R3.8: Adapter-specific unknown data is preserved under `meta`.
 
 ### Architectural Constraints
 - V1 active ingestion must be OpenCode-only, even if future adapter files remain in the repository.

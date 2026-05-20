@@ -200,7 +200,7 @@ git add packages/storage/src/index.ts packages/storage/test/raw-memory.test.ts p
 git commit -m "task-R2: raw JSONL storage and index — PASS"
 ```
 
-### Task R3: OpenCode-only adapter and ingest path
+### Task R3: ✅ DONE OpenCode-only adapter and ingest path
 
 **Files:**
 - Modify: `packages/adapters/src/normalize.ts`
