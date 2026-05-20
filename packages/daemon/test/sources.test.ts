@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { createStorage } from "../../storage/src/index.js";
 import { createDaemonServer } from "../src/server.js";
-import { recordSourceHookTestResult } from "../src/routes/sources.js";
+import { recordHookSuccess, recordSourceHookTestResult } from "../src/routes/sources.js";
 
 async function createTempAppDir(): Promise<string> {
   return mkdtemp(join(tmpdir(), "memoryforhuman-sources-"));
@@ -18,7 +18,7 @@ describe("source health API", () => {
     const storage = createStorage({ appDir });
     const server = createDaemonServer({ storage, appDir });
 
-    await server.inject({ method: "POST", url: "/api/ingest/cursor", payload: { eventId: "evt-source-health", sessionId: "s-health" } });
+    recordHookSuccess({ storage, source: "cursor", occurredAt: "2026-05-19T01:00:00.000Z" });
     recordSourceHookTestResult({
       storage,
       source: "cursor",
