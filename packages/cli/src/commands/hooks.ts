@@ -29,7 +29,7 @@ export async function runHooksInstallCommand(options: { configDir: string; isTTY
   }
 
   const selection = await clack.multiselect({
-    message: "Select hooks to install",
+    message: "Select hooks to install (space to toggle, enter to confirm)",
     options: detected.map((d) => ({
       value: d.source,
       label: d.displayName,
@@ -57,7 +57,12 @@ export async function runHooksInstallCommand(options: { configDir: string; isTTY
     return { ok: false, cancelled: true };
   }
 
-  await installHooks({ configDir: options.configDir, sources: selected });
+  const installResults = await installHooks({ configDir: options.configDir, sources: selected });
+
+  const summary = installResults
+    .map((result) => `${result.source} → ${result.configPath}${result.changed ? "" : " (no changes)"}`)
+    .join("\n");
+  clack.note(summary, "Updated files");
 
   clack.outro(`Installed hooks for: ${selected.join(", ")}`);
   return { ok: true, installed: selected };

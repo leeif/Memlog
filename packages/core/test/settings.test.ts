@@ -48,6 +48,23 @@ describe("settings module", () => {
         futureFlag: true,
       });
     });
+
+    it("parses logLevel when present", async () => {
+      writeFileSync(
+        join(appDir, "settings.json"),
+        JSON.stringify({ logLevel: "warn" }),
+      );
+      const result = await loadSettings(appDir);
+      expect(result.logLevel).toBe("warn");
+    });
+
+    it("rejects an invalid logLevel value", async () => {
+      writeFileSync(
+        join(appDir, "settings.json"),
+        JSON.stringify({ logLevel: "loud" }),
+      );
+      await expect(loadSettings(appDir)).rejects.toThrow(/logLevel/);
+    });
   });
 
   describe("saveSettings", () => {

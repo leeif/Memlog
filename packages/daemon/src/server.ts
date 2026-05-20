@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 
+import type { Logger } from "../../core/src/logger.js";
 import type { LocalStorage } from "../../storage/src/index.js";
 import { createConfiguredSummarize, type Summarize } from "../../summarizer/src/generation.js";
 import { getModelsResponse } from "./routes/models.js";
@@ -15,10 +16,24 @@ export interface CreateDaemonServerOptions {
   appDir?: string;
   env?: Record<string, string | undefined>;
   summarize?: Summarize;
+  logger?: Logger;
 }
 
 export function createDaemonServer(options: CreateDaemonServerOptions): FastifyInstance {
   const server = Fastify({ logger: false });
+  const log = options.logger;
+
+  if (log) {
+    server.addHook("onRequest", async (req) => {
+      log.debug(`-> ${req.method} ${req.url}`);
+    });
+    server.addHook("onResponse", async (req, reply) => {
+      log.debug(`<- ${req.method} ${req.url} ${reply.statusCode} ${reply.elapsedTime.toFixed(1)}ms`);
+    });
+    server.addHook("onError", async (req, _reply, err) => {
+      log.error(`!! ${req.method} ${req.url}`, err);
+    });
+  }
 
   server.get("/api/status", async () => getDaemonStatus());
 

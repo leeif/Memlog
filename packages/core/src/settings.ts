@@ -3,12 +3,17 @@ import { join } from "node:path";
 
 import { z } from "zod";
 
+export const LOG_LEVELS = ["debug", "info", "warn", "error"] as const;
+export type LogLevel = (typeof LOG_LEVELS)[number];
+export const DEFAULT_LOG_LEVEL: LogLevel = "debug";
+
 export const SettingsSchema = z
   .object({
     model: z
       .string()
       .regex(/^[^/]+\/[^/].*$/, "model must be in the form '<providerId>/<modelId>'")
       .optional(),
+    logLevel: z.enum(LOG_LEVELS).optional(),
   })
   .loose();
 

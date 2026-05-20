@@ -40,6 +40,7 @@ export async function startDaemon(appDir: string): Promise<StartDaemonResult> {
   }
 
   mkdirSync(appDir, { recursive: true });
+  mkdirSync(join(appDir, "log"), { recursive: true });
 
   const logFd = openSync(getLogFilePath(appDir), "a");
 
@@ -135,7 +136,7 @@ function getPidFilePath(appDir: string): string {
 }
 
 function getLogFilePath(appDir: string): string {
-  return join(appDir, "daemon.log");
+  return join(appDir, "log", "daemon-bootstrap.log");
 }
 
 function readPidFile(pidFilePath: string): number | undefined {
