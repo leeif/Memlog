@@ -1,7 +1,7 @@
 import { normalizeSourcePayload } from "../../../adapters/src/normalize.js";
-import type { Source } from "../../../core/src/index.js";
+import type { RawMemory, Source } from "../../../core/src/index.js";
 import { SourceSchema } from "../../../core/src/index.js";
-import type { LocalStorage, StoredRawEvent } from "../../../storage/src/index.js";
+import type { LocalStorage } from "../../../storage/src/index.js";
 
 export interface IngestPayload {
   eventId?: string;
@@ -15,8 +15,8 @@ export interface IngestPayload {
 
 export interface IngestResult {
   ok: true;
-  rawEventId: string;
-  rawEvent: StoredRawEvent;
+  rawMemoryIds: string[];
+  rawMemories: RawMemory[];
 }
 
 export function isJsonRecord(value: unknown): value is Record<string, unknown> {
@@ -29,33 +29,26 @@ export function parseSource(source: string): Source | undefined {
 }
 
 export async function ingestPayload(storage: LocalStorage, source: Source, payload: Record<string, unknown>): Promise<IngestResult> {
-  const eventId = payload.eventId ?? `evt-${crypto.randomUUID()}`;
-  const sessionId = payload.sessionId ?? `session-${crypto.randomUUID()}`;
-  const occurredAt = payload.occurredAt ?? new Date().toISOString();
-  const metadata = isJsonRecord(payload.metadata) ? payload.metadata : {};
-  const actor = typeof payload.actor === "string" ? payload.actor : undefined;
-  const content = typeof payload.content === "string" ? payload.content : undefined;
+  if (source !== "opencode") {
+    throw new UnsupportedIngestSourceError(source);
+  }
 
-  const rawEvent = await storage.storeRawEvent({
-    id: `raw-${source}-${eventId}`,
-    source,
-    eventId,
-    sessionId,
-    occurredAt,
-    payload: {
-      actor,
-      content,
-      ...payload,
-    },
-    metadata,
-    status: "captured",
-  }, {
-    normalize: (storedRawEvent) => normalizeSourcePayload(source, storedRawEvent.payload),
-  });
+  const rawMemories = normalizeSourcePayload(source, payload);
+
+  for (const rawMemory of rawMemories) {
+    await storage.appendRawMemory(rawMemory);
+  }
 
   return {
     ok: true,
-    rawEventId: rawEvent.id,
-    rawEvent,
+    rawMemoryIds: rawMemories.map((memory) => memory.id),
+    rawMemories,
   };
+}
+
+export class UnsupportedIngestSourceError extends Error {
+  constructor(source: string) {
+    super(`unsupported source for v1 ingest: ${source}`);
+    this.name = "UnsupportedIngestSourceError";
+  }
 }

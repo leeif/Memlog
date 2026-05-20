@@ -1,4 +1,4 @@
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -12,7 +12,7 @@ async function createTempAppDir(): Promise<string> {
 }
 
 describe("daemon ingest API", () => {
-  it("stores a valid Claude Code ingest request and returns a raw event ID", async () => {
+  it("rejects Claude Code ingest in OpenCode-only v1 mode", async () => {
     const storage = createStorage({ appDir: await createTempAppDir() });
     const server = createDaemonServer({ storage });
 
@@ -22,41 +22,65 @@ describe("daemon ingest API", () => {
       payload: { eventId: "evt-http-1", sessionId: "s1" },
     });
 
-    expect(response.statusCode).toBe(200);
-    expect(response.json()).toMatchObject({ ok: true, rawEventId: expect.any(String) });
-    expect(storage.countRows("raw_events")).toBe(1);
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ ok: false, error: "unsupported_source" });
+    expect(storage.countRows("raw_events")).toBe(0);
   });
 
-  it("normalizes ingested events into messages and provenance for journal generation", async () => {
+  it("stores valid OpenCode ingest requests as raw JSONL memories", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    const server = createDaemonServer({ storage });
+
+    const response = await server.inject({
+      method: "POST",
+      url: "/api/ingest/opencode",
+      payload: {
+        event: "session.updated",
+        input: {
+          sessionID: "s-opencode-raw",
+          messages: [
+            { id: "m-user", role: "user", time: { created: 1_779_235_200_000 }, parts: [{ type: "text", text: "human raw message" }] },
+            { id: "m-agent", role: "assistant", time: { created: 1_779_235_201_000 }, parts: [{ type: "text", text: "agent raw message" }] },
+          ],
+        },
+      },
+    });
+
+    const body = response.json() as { ok: boolean; rawMemoryIds: string[] };
+    const rawFiles = (await readdir(join(appDir, "raw"))).filter((file) => file.endsWith(".jsonl"));
+    expect(rawFiles).toHaveLength(1);
+    const shard = await readFile(join(appDir, "raw", rawFiles[0]), "utf8");
+    const rows = shard.trim().split("\n").map((line) => JSON.parse(line) as { content: string; actor: string });
+
+    expect(response.statusCode).toBe(200);
+    expect(body).toMatchObject({ ok: true, rawMemoryIds: [expect.any(String), expect.any(String)] });
+    expect(rows).toMatchObject([
+      { actor: "human", content: "human raw message" },
+      { actor: "agent", content: "agent raw message" },
+    ]);
+  });
+
+  it("does not write normalized messages for raw OpenCode ingest", async () => {
     const storage = createStorage({ appDir: await createTempAppDir() });
     const server = createDaemonServer({ storage });
 
     const response = await server.inject({
       method: "POST",
-      url: "/api/ingest/claude-code",
+      url: "/api/ingest/opencode",
       payload: {
-        eventId: "evt-normalized-http",
-        sessionId: "s-normalized-http",
-        conversationId: "c-normalized-http",
-        actor: "human",
-        content: "This daemon-ingested event should reach the journal pipeline.",
-        occurredAt: "2026-05-19T02:03:04.000Z",
+        event: "session.updated",
+        input: {
+          sessionID: "s-normalized-http",
+          messages: [{ id: "m-user", role: "user", time: { created: 1_779_235_200_000 }, parts: [{ type: "text", text: "raw only" }] }],
+        },
       },
     });
 
     const messages = storage.listMessagesForDate("2026-05-19");
 
     expect(response.statusCode).toBe(200);
-    expect(messages).toHaveLength(1);
-    expect(messages[0]).toMatchObject({
-      id: "msg-claude-code-evt-normalized-http",
-      rawEventId: "raw-claude-code-evt-normalized-http",
-      content: "This daemon-ingested event should reach the journal pipeline.",
-      provenance: {
-        id: "prov-claude-code-evt-normalized-http",
-        rawEventId: "raw-claude-code-evt-normalized-http",
-      },
-    });
+    expect(messages).toEqual([]);
   });
 
   it("rejects unsupported sources without writing raw events", async () => {
@@ -65,7 +89,7 @@ describe("daemon ingest API", () => {
 
     const response = await server.inject({
       method: "POST",
-      url: "/api/ingest/unknown-agent",
+      url: "/api/ingest/claude-code",
       payload: { eventId: "evt-bad" },
     });
 
@@ -80,7 +104,7 @@ describe("daemon ingest API", () => {
 
     const malformed = await server.inject({
       method: "POST",
-      url: "/api/ingest/claude-code",
+      url: "/api/ingest/opencode",
       headers: { "content-type": "application/json" },
       payload: "{bad",
     });
@@ -89,11 +113,17 @@ describe("daemon ingest API", () => {
 
     const valid = await server.inject({
       method: "POST",
-      url: "/api/ingest/claude-code",
-      payload: { eventId: "evt-http-2", sessionId: "s2" },
+      url: "/api/ingest/opencode",
+      payload: {
+        event: "session.updated",
+        input: {
+          sessionID: "s2",
+          messages: [{ id: "m-user", role: "user", parts: [{ type: "text", text: "valid after malformed" }] }],
+        },
+      },
     });
 
     expect(valid.statusCode).toBe(200);
-    expect(storage.countRows("raw_events")).toBe(1);
+    expect((valid.json() as { rawMemoryIds: string[] }).rawMemoryIds).toHaveLength(1);
   });
 });

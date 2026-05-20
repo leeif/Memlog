@@ -9,7 +9,7 @@ import { generateJournalResponse } from "./routes/journals.js";
 import { getSourcesResponse, recordHookSuccess } from "./routes/sources.js";
 import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
 import { getDaemonStatus } from "./routes/status.js";
-import { ingestPayload, isJsonRecord, parseSource } from "./routes/ingest.js";
+import { ingestPayload, isJsonRecord, parseSource, UnsupportedIngestSourceError } from "./routes/ingest.js";
 
 export interface CreateDaemonServerOptions {
   storage: LocalStorage;
@@ -57,9 +57,17 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
       return reply.code(400).send({ ok: false, error: "invalid_json" });
     }
 
-    const result = await ingestPayload(options.storage, source, payload);
+    let result: Awaited<ReturnType<typeof ingestPayload>>;
+    try {
+      result = await ingestPayload(options.storage, source, payload);
+    } catch (error) {
+      if (error instanceof UnsupportedIngestSourceError) {
+        return reply.code(400).send({ ok: false, error: "unsupported_source" });
+      }
+      throw error;
+    }
     recordHookSuccess({ storage: options.storage, source });
-    return reply.send({ ok: true, rawEventId: result.rawEventId });
+    return reply.send({ ok: true, rawMemoryIds: result.rawMemoryIds });
   });
 
   server.get("/api/provenance/:provenanceId/open", async (request) => {

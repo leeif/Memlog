@@ -15,6 +15,7 @@ export interface RunIngestCommandResult {
   delivered?: boolean;
   sourceAgentShouldContinue?: boolean;
   rawEventId?: string;
+  rawMemoryIds?: string[];
   error?: string;
 }
 
@@ -43,19 +44,26 @@ export async function runIngestCommand(options: RunIngestCommandOptions): Promis
   const failOpen = options.argv.includes("--fail-open");
 
   if (daemonTimeoutMs !== undefined) {
-    return runManagedHookCommand({
+    const result = await runManagedHookCommand({
       source,
       eventJson: rawInput,
       daemonUrl: `http://127.0.0.1:39397/api/ingest/${source}`,
       daemonTimeoutMs,
       failOpen,
     });
+
+    if (failOpen && !result.delivered) {
+      const storage = createStorage({ appDir: options.appDir });
+      await storage.enqueueSpool(source, parsed);
+    }
+
+    return result;
   }
 
   const storage = createStorage({ appDir: options.appDir });
   const result = await ingestPayload(storage, source, parsed);
 
-  return { ok: true, rawEventId: result.rawEventId };
+  return { ok: true, rawMemoryIds: result.rawMemoryIds };
 }
 
 function readOptionValue(argv: string[], name: string): string | undefined {

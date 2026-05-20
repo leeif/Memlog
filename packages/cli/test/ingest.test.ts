@@ -22,22 +22,27 @@ describe("CLI ingest fallback", () => {
     vi.unstubAllGlobals();
   });
 
-  it("stores stdin JSON with the same storage path when daemon is unavailable", async () => {
+  it("stores stdin OpenCode JSON as raw memories when daemon is unavailable", async () => {
     const appDir = await createTempAppDir();
     const result = await runIngestCommand({
       appDir,
-      argv: ["--source", "claude-code", "--event-json", "-"],
-      stdin: stdinFromJson({ eventId: "evt-cli-1", sessionId: "s2" }),
+      argv: ["--source", "opencode", "--event-json", "-"],
+      stdin: stdinFromJson({
+        event: "session.updated",
+        input: {
+          sessionID: "s2",
+          messages: [{ id: "m-user", role: "user", parts: [{ type: "text", text: "cli raw memory" }] }],
+        },
+      }),
     });
 
     const storage = createStorage({ appDir });
-    const row = storage.findRawEventByEventId("claude-code", "evt-cli-1");
 
-    expect(result).toMatchObject({ ok: true, rawEventId: expect.any(String) });
-    expect(row).toMatchObject({ eventId: "evt-cli-1", source: "claude-code" });
+    expect(result).toMatchObject({ ok: true, rawMemoryIds: [expect.any(String)] });
+    expect(await storage.readWatermark()).toBeUndefined();
   });
 
-  it("honors generated hook fail-open timeout flags through the managed daemon path", async () => {
+  it("spools generated hook payloads when daemon fail-open delivery is unavailable", async () => {
     const appDir = await createTempAppDir();
     const fetchSpy = vi.fn((_url: string | URL | Request, init?: RequestInit) => {
       return new Promise<Response>((_resolve, reject) => {
@@ -49,15 +54,30 @@ describe("CLI ingest fallback", () => {
     const startedAt = Date.now();
     const result = await runIngestCommand({
       appDir,
-      argv: ["--source", "cursor", "--event-json", "-", "--daemon-timeout-ms", "10", "--fail-open"],
+      argv: ["--source", "opencode", "--event-json", "-", "--daemon-timeout-ms", "10", "--fail-open"],
       stdin: stdinFromJson({ eventId: "evt-cli-hook", sessionId: "s-hook" }),
     });
+    const spooled = await createStorage({ appDir }).drainSpool();
 
     expect(Date.now() - startedAt).toBeLessThan(500);
     expect(fetchSpy).toHaveBeenCalledWith(
-      "http://127.0.0.1:39397/api/ingest/cursor",
+      "http://127.0.0.1:39397/api/ingest/opencode",
       expect.objectContaining({ method: "POST", body: JSON.stringify({ eventId: "evt-cli-hook", sessionId: "s-hook" }) }),
     );
     expect(result).toMatchObject({ ok: true, delivered: false, sourceAgentShouldContinue: true });
+    expect(spooled).toEqual([{ source: "opencode", payload: { eventId: "evt-cli-hook", sessionId: "s-hook" } }]);
+  });
+
+  it("returns an error when daemon delivery fails without fail-open", async () => {
+    const appDir = await createTempAppDir();
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("daemon unavailable"))));
+
+    const result = await runIngestCommand({
+      appDir,
+      argv: ["--source", "opencode", "--event-json", "-", "--daemon-timeout-ms", "10"],
+      stdin: stdinFromJson({ eventId: "evt-cli-hook", sessionId: "s-hook" }),
+    });
+
+    expect(result).toMatchObject({ ok: false, delivered: false, sourceAgentShouldContinue: false });
   });
 });

@@ -3,134 +3,57 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import type { Source } from "../../core/src/domain.js";
+import { MessageSchema } from "../../core/src/domain.js";
 import { buildSummaryContext, normalizeSourcePayload } from "../src/normalize.js";
 
-const sources: Source[] = ["claude-code", "cursor", "hermes", "opencode", "openclaw", "codex-cli"];
-
-async function readFixture(source: Source): Promise<Record<string, unknown>> {
+async function readFixture(source: string): Promise<Record<string, unknown>> {
   return JSON.parse(await readFile(join(import.meta.dirname, "fixtures", `${source}.json`), "utf8")) as Record<string, unknown>;
 }
 
 describe("source normalization", () => {
-  it("normalizes fixture payloads for all six Phase 1 sources", async () => {
-    for (const source of sources) {
-      const normalized = normalizeSourcePayload(source, await readFixture(source));
-
-      expect(normalized.conversation).toMatchObject({ source, sessionId: expect.any(String), messageIds: [expect.any(String)] });
-      expect(normalized.messages).toHaveLength(1);
-      expect(normalized.provenanceLinks).toHaveLength(1);
-      expect(normalized.messages[0].provenance).toMatchObject({ source, rawEventId: expect.any(String) });
-    }
-  });
-
-  it("keeps normalized output stable for existing source fixtures", async () => {
-    const expected: Record<Source, { conversationId: string; sessionId: string; eventId: string; content: string; transcriptPath?: string; metadata?: Record<string, unknown> }> = {
-      "claude-code": {
-        conversationId: "c-claude",
-        sessionId: "s-claude",
-        eventId: "evt-claude",
-        content: "Implemented the daemon ingest route.",
-        transcriptPath: "/tmp/claude.jsonl",
-        metadata: { extra_field: "keep-me" },
-      },
-      cursor: {
-        conversationId: "c-1",
-        sessionId: "s-cursor",
-        eventId: "evt-cursor",
-        content: "Please wire the Cursor hook.",
-      },
-      hermes: {
-        conversationId: "c-hermes",
-        sessionId: "s-hermes",
-        eventId: "evt-hermes",
-        content: "Hermes summarized the route design.",
-        transcriptPath: "/tmp/hermes.log",
-      },
-      opencode: {
-        conversationId: "c-opencode",
-        sessionId: "s-opencode",
-        eventId: "evt-opencode",
-        content: "OpenCode ran the hook installer tests.",
-        transcriptPath: "/tmp/opencode.json",
-      },
-      openclaw: {
-        conversationId: "c-openclaw",
-        sessionId: "s-openclaw",
-        eventId: "evt-openclaw",
-        content: "OpenClaw checked source health.",
-        transcriptPath: "/tmp/openclaw.json",
-      },
-      "codex-cli": {
-        conversationId: "c-codex",
-        sessionId: "s-codex",
-        eventId: "evt-codex",
-        content: "Codex CLI proposed a safe opener.",
-        transcriptPath: "/tmp/codex.json",
-      },
-    };
-
-    for (const source of sources) {
-      const normalized = normalizeSourcePayload(source, await readFixture(source));
-      const fixture = expected[source];
-
-      const rawEventId = `raw-${source}-${fixture.eventId}`;
-      const messageId = `msg-${source}-${fixture.eventId}`;
-      const provenanceId = `prov-${source}-${fixture.eventId}`;
-      const metadata = fixture.metadata ?? {};
-      const provenance = {
-        id: provenanceId,
-        source,
-        sessionId: fixture.sessionId,
-        rawEventId,
-        messageId,
-        transcriptPath: fixture.transcriptPath,
-        metadata: { ...metadata, conversationId: fixture.conversationId },
-      };
-
-      expect(normalized).toEqual({
-        conversation: {
-          id: fixture.conversationId,
-          source,
-          sessionId: fixture.sessionId,
-          startedAt: "2026-05-19T00:00:00.000Z",
-          endedAt: undefined,
-          messageIds: [messageId],
-          metadata,
-        },
+  it("normalizes OpenCode user and assistant messages into raw memories", () => {
+    const rawMemories = normalizeSourcePayload("opencode", {
+      event: "session.updated",
+      input: {
+        sessionID: "ses-opencode-raw",
         messages: [
-          {
-            id: messageId,
-            conversationId: fixture.conversationId,
-            source,
-            sessionId: fixture.sessionId,
-            actor: source === "cursor" ? "human" : "agent",
-            content: fixture.content,
-            occurredAt: "2026-05-19T00:00:00.000Z",
-            rawEventId,
-            provenance,
-            metadata,
-          },
+          { id: "m-user", role: "user", time: { created: 1_779_235_200_000 }, parts: [{ type: "text", text: "remember this human message" }] },
+          { id: "m-agent", role: "assistant", time: { created: 1_779_235_201_000 }, parts: [{ type: "text", text: "agent response" }] },
         ],
-        provenanceLinks: [
-          provenance,
-        ],
-      });
-    }
+      },
+      extra_field: "keep-me",
+    });
+
+    expect(rawMemories).toHaveLength(2);
+    expect(rawMemories[0]).toMatchObject({
+      source: "opencode",
+      source_session_id: "ses-opencode-raw",
+      actor: "human",
+      kind: "message",
+      content: "remember this human message",
+      meta: expect.objectContaining({ extra_field: "keep-me", opencode_event: "session.updated" }),
+    });
+    expect(rawMemories[1]).toMatchObject({ actor: "agent", content: "agent response" });
   });
 
-  it("keeps source and session provenance when transcript_path is missing", async () => {
-    const normalized = normalizeSourcePayload("cursor", await readFixture("cursor"));
+  it("ignores OpenCode tool and system events in v1 raw memory normalization", () => {
+    const rawMemories = normalizeSourcePayload("opencode", {
+      event: "session.updated",
+      input: {
+        sessionID: "ses-opencode-tool",
+        messages: [
+          { id: "m-system", role: "system", parts: [{ type: "text", text: "system prompt" }] },
+          { id: "m-tool", role: "tool", parts: [{ type: "text", text: "tool result" }] },
+        ],
+      },
+    });
 
-    expect(normalized.provenanceLinks[0]).toMatchObject({ source: "cursor", sessionId: "s-cursor" });
-    expect(normalized.provenanceLinks[0].transcriptPath).toBeUndefined();
-    expect(normalized.provenanceLinks[0].metadata).toMatchObject({ conversationId: "c-1" });
+    expect(rawMemories).toEqual([]);
   });
 
-  it("preserves unknown source fields in normalized metadata", async () => {
-    const normalized = normalizeSourcePayload("claude-code", await readFixture("claude-code"));
-
-    expect(normalized.messages[0].metadata).toMatchObject({ extra_field: "keep-me" });
+  it("returns no raw memories for non-OpenCode v1 sources", async () => {
+    expect(normalizeSourcePayload("cursor", await readFixture("cursor"))).toEqual([]);
+    expect(normalizeSourcePayload("claude-code", await readFixture("claude-code"))).toEqual([]);
   });
 
   it("represents system and oversized tool messages as summary-context filter/cut decisions only", () => {
@@ -248,20 +171,30 @@ describe("source normalization", () => {
   });
 
   it("represents repeated normalized messages as duplicate cut decisions", () => {
-    const first = normalizeSourcePayload("cursor", {
-      eventId: "evt-dup-1",
-      sessionId: "s-dup",
+    const first = MessageSchema.parse({
+      id: "msg-dup-1",
       conversationId: "c-dup",
+      source: "cursor",
+      sessionId: "s-dup",
       actor: "agent",
       content: "Repeated normalized content.",
-    }).messages[0];
-    const second = normalizeSourcePayload("cursor", {
-      eventId: "evt-dup-2",
-      sessionId: "s-dup",
+      occurredAt: "2026-05-19T00:00:00.000Z",
+      rawEventId: "raw-dup-1",
+      provenance: { id: "prov-dup-1", source: "cursor", sessionId: "s-dup", rawEventId: "raw-dup-1", metadata: {} },
+      metadata: {},
+    });
+    const second = MessageSchema.parse({
+      id: "msg-dup-2",
       conversationId: "c-dup",
+      source: "cursor",
+      sessionId: "s-dup",
       actor: "agent",
       content: "Repeated normalized content.",
-    }).messages[0];
+      occurredAt: "2026-05-19T00:00:01.000Z",
+      rawEventId: "raw-dup-2",
+      provenance: { id: "prov-dup-2", source: "cursor", sessionId: "s-dup", rawEventId: "raw-dup-2", metadata: {} },
+      metadata: {},
+    });
 
     const context = buildSummaryContext({ sessionId: "s-dup", messages: [first, second] });
 
