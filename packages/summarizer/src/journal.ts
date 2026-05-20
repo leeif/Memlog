@@ -1,13 +1,11 @@
 export {
   createConfiguredSummarize,
-  generateDailyJournal,
-  generateDailyJournalForDate,
-  generateSessionDigest,
   type ConfiguredSummarize,
-  type GenerateDailyJournalForDateOptions,
-  type GenerateDailyJournalOptions,
-  type GenerateDailyJournalResult,
-  type GenerateSessionDigestOptions,
-  type GenerateSessionDigestResult,
   type Summarize,
 } from "./generation.js";
+
+export const dailyJournalsDeprecated = {
+  ok: false,
+  error: "daily_journals_deprecated",
+  replacement: "/api/dream",
+} as const;

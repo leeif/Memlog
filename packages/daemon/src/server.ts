@@ -2,10 +2,10 @@ import Fastify, { type FastifyInstance } from "fastify";
 
 import type { Logger } from "../../core/src/logger.js";
 import type { LocalStorage } from "../../storage/src/index.js";
-import { createConfiguredSummarize, type Summarize } from "../../summarizer/src/generation.js";
+import type { Summarize } from "../../summarizer/src/generation.js";
 import { getModelsResponse } from "./routes/models.js";
 import { getOpenActionFromStorage } from "./routes/open.js";
-import { generateJournalResponse } from "./routes/journals.js";
+import { deprecatedJournalResponse } from "./routes/journals.js";
 import { getSourcesResponse, recordHookSuccess } from "./routes/sources.js";
 import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
 import { getDaemonStatus } from "./routes/status.js";
@@ -76,15 +76,8 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
     return getOpenActionFromStorage({ storage: options.storage, provenanceId: params.provenanceId });
   });
 
-  server.post("/api/journals/:date/generate", async (request) => {
-    const params = request.params as { date: string };
-    return generateJournalResponse({
-      appDir: options.appDir ?? process.cwd(),
-      storage: options.storage,
-      date: params.date,
-      env: options.env ?? process.env,
-      summarize: options.summarize ?? createConfiguredSummarize({ appDir: options.appDir ?? process.cwd(), env: options.env ?? process.env }),
-    });
+  server.post("/api/journals/:date/generate", async (_request, reply) => {
+    return reply.code(410).send(deprecatedJournalResponse());
   });
 
   server.post("/api/dream", async () => generateDreamResponse({
