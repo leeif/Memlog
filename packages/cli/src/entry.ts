@@ -7,6 +7,7 @@ import process from "node:process";
 import {
   runHooksInstallCommand,
   runIngestCommand,
+  runDreamCommand,
   startDaemon,
   stopDaemon,
   daemonStatus,
@@ -21,6 +22,7 @@ Usage:
 Commands:
   daemon start|stop|status          Manage the local daemon HTTP server
   ingest --source <s> --event-json -  Ingest a JSON event from stdin
+  dream                              Run memory dreaming now
   models                            Configure AI provider credentials
   hooks install                     Install hook adapters for supported sources
 
@@ -151,6 +153,12 @@ async function main(rawArgv: string[]): Promise<number> {
         argv: rest,
         stdin: process.stdin,
       });
+      process.stdout.write(`${JSON.stringify(result)}\n`);
+      return result.ok ? 0 : 1;
+    }
+
+    case "dream": {
+      const result = await runDreamCommand({ appDir, argv: rest });
       process.stdout.write(`${JSON.stringify(result)}\n`);
       return result.ok ? 0 : 1;
     }
