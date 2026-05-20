@@ -9,14 +9,14 @@ plan: docs/plans/2026-05-20-memory-system-raw-dream-tag-digest-easyharness.md
 ## Task R1: Core domain and JSON config foundation
 
 ### Acceptance Criteria
-- [ ] AC-R1.1: `packages/core/src/domain.ts` exports `RawMemorySchema`, `RawMemoryActorSchema`, `RawMemoryKindSchema`, `TagAliasFileSchema`, `TagFrontmatterSchema`, `DigestWindowSchema`, `DigestSchema`, `DreamingScheduleSchema`, and `MemoryConfigSchema` with matching TypeScript types.
-- [ ] AC-R1.2: `RawMemorySchema` requires `id`, `ts`, `ingested_at`, `source`, `source_session_id`, `actor`, `kind`, and `meta`.
-- [ ] AC-R1.3: `RawMemorySchema` accepts exactly one of inline `content` or `content_ref` for non-empty memory content.
-- [ ] AC-R1.4: actor validation rejects anything outside `human`, `agent`, `system`, and `tool`.
-- [ ] AC-R1.5: kind validation rejects anything outside `message`, `tool_call`, `tool_result`, and `event`.
-- [ ] AC-R1.6: `MemoryConfigSchema` accepts `dreaming.schedule` values `daily`, `weekly`, and `off`, and rejects cron expressions.
-- [ ] AC-R1.7: new config helpers read and write `config.json`, not `settings.json`, for memory system configuration.
-- [ ] AC-R1.8: legacy `ConversationSchema`, `MessageSchema`, `SessionDigestSchema`, and `JournalEntrySchema` may remain only as deprecated compatibility exports in R1 so the repository still typechecks; new code must use raw memory/tag/digest schemas.
+- [x] AC-R1.1: `packages/core/src/domain.ts` exports `RawMemorySchema`, `RawMemoryActorSchema`, `RawMemoryKindSchema`, `TagAliasFileSchema`, `TagFrontmatterSchema`, `DigestWindowSchema`, `DigestSchema`, `DreamingScheduleSchema`, and `MemoryConfigSchema` with matching TypeScript types.
+- [x] AC-R1.2: `RawMemorySchema` requires `id`, `ts`, `ingested_at`, `source`, `source_session_id`, `actor`, `kind`, and `meta`.
+- [x] AC-R1.3: `RawMemorySchema` accepts exactly one of inline `content` or `content_ref` for non-empty memory content.
+- [x] AC-R1.4: actor validation rejects anything outside `human`, `agent`, `system`, and `tool`.
+- [x] AC-R1.5: kind validation rejects anything outside `message`, `tool_call`, `tool_result`, and `event`.
+- [x] AC-R1.6: `MemoryConfigSchema` accepts `dreaming.schedule` values `daily`, `weekly`, and `off`, and rejects cron expressions.
+- [x] AC-R1.7: new config helpers read and write `config.json`, not `settings.json`, for memory system configuration.
+- [x] AC-R1.8: legacy `ConversationSchema`, `MessageSchema`, `SessionDigestSchema`, and `JournalEntrySchema` may remain only as deprecated compatibility exports in R1 so the repository still typechecks; new code must use raw memory/tag/digest schemas.
 
 ### Architectural Constraints
 - Core package must not import from CLI, daemon, storage, adapters, summarizer, or web packages.
@@ -36,15 +36,15 @@ medium
 ## Task R2: Raw JSONL storage, blobs, locks, spool, and derived index
 
 ### Acceptance Criteria
-- [ ] AC-R2.1: Initializing storage creates `raw/`, `raw/blobs/`, `tags/`, `digests/`, `state/`, `locks/shards/`, `spool/`, and `index.sqlite` under the app directory.
-- [ ] AC-R2.2: Appending a small raw memory writes one valid JSONL line to `raw/YYYY-MM-DD-001.jsonl` with inline `content`.
-- [ ] AC-R2.3: Appending content larger than `raw.blob_threshold_bytes` writes `raw/blobs/sha256-<hash>.txt` and stores a relative `content_ref` in JSONL.
-- [ ] AC-R2.4: Sharding opens a new suffix file when `raw.shard_max_lines` is reached.
-- [ ] AC-R2.5: Sharding opens a new dated file when the raw memory UTC date changes.
-- [ ] AC-R2.6: Concurrent appends are serialized so every output line is complete parseable JSON and no raw memory is lost.
-- [ ] AC-R2.7: `state/watermark.json` can be read and updated with `last_consumed_id`.
-- [ ] AC-R2.8: Spool enqueue/dequeue preserves hook payloads for later daemon consumption.
-- [ ] AC-R2.9: SQLite is used only for rebuildable derived metadata and source health for the new raw/dream/tag/digest flow; legacy tables may remain temporarily for compile compatibility until R6.
+- [x] AC-R2.1: Initializing storage creates `raw/`, `raw/blobs/`, `tags/`, `digests/`, `state/`, `locks/shards/`, `spool/`, and `index.sqlite` under the app directory.
+- [x] AC-R2.2: Appending a small raw memory writes one valid JSONL line to `raw/YYYY-MM-DD-001.jsonl` with inline `content`.
+- [x] AC-R2.3: Appending content larger than `raw.blob_threshold_bytes` writes `raw/blobs/sha256-<hash>.txt` and stores a relative `content_ref` in JSONL.
+- [x] AC-R2.4: Sharding opens a new suffix file when `raw.shard_max_lines` is reached.
+- [x] AC-R2.5: Sharding opens a new dated file when the raw memory UTC date changes.
+- [x] AC-R2.6: Concurrent appends are serialized so every output line is complete parseable JSON and no raw memory is lost.
+- [x] AC-R2.7: `state/watermark.json` can be read and updated with `last_consumed_id`.
+- [x] AC-R2.8: Spool enqueue/dequeue preserves hook payloads for later daemon consumption.
+- [x] AC-R2.9: SQLite is used only for rebuildable derived metadata and source health for the new raw/dream/tag/digest flow; legacy tables may remain temporarily for compile compatibility until R6.
 
 ### Architectural Constraints
 - Raw JSONL files and Markdown files are the durable source of truth; `index.sqlite` must be rebuildable.
