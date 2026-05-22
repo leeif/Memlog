@@ -2,10 +2,9 @@ import { loadMemoryConfig } from "../../../core/src/index.js";
 import type { LocalStorage } from "../../../storage/src/index.js";
 import { runDreaming } from "../../../memory/src/dreaming/index.js";
 import { tryAcquireDreamLock } from "../../../memory/src/dreaming/locks.js";
-import { createAiSdkStructuredLLMClient } from "../../../memory/src/llm/adapters/ai-sdk.js";
-import { createGitHubCopilotStructuredLLMClient } from "../../../memory/src/llm/adapters/github-copilot.js";
-import { LLMStageError, StructuredLLMClient, type StructuredLLMProvider } from "../../../memory/src/llm/client.js";
-import { getModelStatus, type ModelStatus } from "../../../summarizer/src/model-config.js";
+import { createAuthFailureClient, createMemoryStructuredLLMClient } from "../../../memory/src/llm/factory.js";
+import { StructuredLLMClient, type StructuredLLMProvider } from "../../../memory/src/llm/client.js";
+import { getModelStatus } from "../../../summarizer/src/model-config.js";
 
 export interface DreamResponseOptions {
   appDir: string;
@@ -23,7 +22,7 @@ export async function generateDreamResponse(options: DreamResponseOptions): Prom
       appDir: options.appDir,
       storage: options.storage,
       config,
-      client: options.client ?? authFailureClient(),
+      client: options.client ?? createAuthFailureClient(),
       now: options.now,
       dryRun: true,
     });
@@ -36,7 +35,7 @@ export async function generateDreamResponse(options: DreamResponseOptions): Prom
   }
 
   const modelStatus = await getModelStatus({ appDir: options.appDir, env: options.env });
-  const client = options.client ?? clientFromStatus({ appDir: options.appDir, env: options.env, modelStatus });
+  const client = options.client ?? (options.env.MEMORYFORHUMAN_TEST_MODEL === "enabled" ? testDreamingClient() : createMemoryStructuredLLMClient({ appDir: options.appDir, modelStatus }));
 
   const acquired = await tryAcquireDreamLock(options.appDir);
   if (!acquired.acquired) {
@@ -57,26 +56,6 @@ export async function generateDreamResponse(options: DreamResponseOptions): Prom
   } finally {
     await acquired.lock.release();
   }
-}
-
-function clientFromStatus(options: { appDir: string; env: Record<string, string | undefined>; modelStatus: ModelStatus }): StructuredLLMClient {
-  if (options.env.MEMORYFORHUMAN_TEST_MODEL === "enabled") return testDreamingClient();
-  if (options.modelStatus.status !== "configured" || !options.modelStatus.providerId || !options.modelStatus.modelId) return authFailureClient();
-
-  if (options.modelStatus.providerId === "github-copilot") {
-    return createGitHubCopilotStructuredLLMClient({ appDir: options.appDir, model: options.modelStatus.modelId });
-  }
-
-  return createAiSdkStructuredLLMClient({ model: `${options.modelStatus.providerId}/${options.modelStatus.modelId}` });
-}
-
-function authFailureClient(): StructuredLLMClient {
-  const provider: StructuredLLMProvider = {
-    generateText: async () => {
-      throw new LLMStageError("llm_provider_auth", "dreaming model is not configured", false);
-    },
-  };
-  return new StructuredLLMClient({ provider, retry: { maxAttempts: 1 } });
 }
 
 function testDreamingClient(): StructuredLLMClient {
