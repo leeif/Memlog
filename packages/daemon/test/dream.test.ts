@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -58,6 +58,9 @@ describe("daemon dream API", () => {
   it("keeps ingest available when model config is missing and dream reports blocked", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
+    const config = { ...DEFAULT_MEMORY_CONFIG, raw: { ...DEFAULT_MEMORY_CONFIG.raw, shard_max_lines: 1 } };
+    await saveMemoryConfig(appDir, config);
+    await storage.appendRawMemory(rawMemory("raw-blocked-dream"), config);
     const server = createDaemonServer({ storage, appDir, env: {} });
 
     const ingest = await server.inject({
@@ -70,6 +73,10 @@ describe("daemon dream API", () => {
     expect(ingest.statusCode).toBe(200);
     expect(dream.statusCode).toBe(200);
     expect(dream.json()).toMatchObject({ ok: false, status: "blocked" });
+    expect(await storage.readWatermark()).toBeUndefined();
+    const batchFiles = await readdir(join(appDir, "state", "dreaming", "batches"));
+    const batchRecords = await Promise.all(batchFiles.map((file) => readFile(join(appDir, "state", "dreaming", "batches", file), "utf8")));
+    expect(batchRecords.some((record) => record.includes('"status": "blocked"'))).toBe(true);
   });
 
   it("dry-run reports count without model config, without holding lock, without advancing watermark", async () => {
