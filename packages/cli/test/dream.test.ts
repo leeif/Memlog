@@ -63,6 +63,16 @@ describe("CLI dream command", () => {
     await expect(runDreamCommand({ appDir, argv: [] })).resolves.toEqual({ ok: true, status: "skipped_locked" });
   });
 
+  it("passes pending retry and blocked statuses through from daemon", async () => {
+    const appDir = await createTempAppDir();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: false, status: "pending_retry", error: "llm_provider_error" }), { status: 200 })));
+
+    await expect(runDreamCommand({ appDir, argv: [] })).resolves.toEqual({ ok: false, status: "pending_retry", error: "llm_provider_error" });
+
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: false, status: "blocked", error: "llm_provider_auth" }), { status: 200 })));
+    await expect(runDreamCommand({ appDir, argv: [] })).resolves.toEqual({ ok: false, status: "blocked", error: "llm_provider_auth" });
+  });
+
   it("can run local dreaming when daemon is unavailable", async () => {
     const appDir = await createTempAppDir();
     vi.stubGlobal("fetch", vi.fn(async () => {
