@@ -141,3 +141,9 @@
 - **Gotcha**: `failed_skipped` only advances watermark before live writes; once writes start, convert it to retry/stop behavior to avoid skipping partially-applied side effects.
 - **Codebase note**: Batch records live under `state/dreaming/batches/<first>..<last>.json` and use temp-file + rename atomic writes; watermark remains `state/watermark.json` with optional `batch_id`.
 - **Evaluator insight**: RLLM6 passed with integration tests for hot-shard exclusion, record paths, committed/failed_skipped/pending_retry/blocked watermark behavior, batch_id compatibility, full regression, typecheck, and build.
+
+### Task RLLM7: Tag parsing/rendering, aliases, and decayed weight recalculation — PASS
+- **Pattern**: Treat Markdown as source of truth: render/parse tag entries, recalculate current weight from source increments, then update `tag_stats` as a rebuildable cache.
+- **Gotcha**: Parsed/rendered sources must carry numeric `weight_increment`; otherwise TypeScript catches that decayed-weight recalculation may receive incomplete source rows.
+- **Codebase note**: `_aliases.json` resolves raw tags before invoking model normalization, and tests should spy that only unresolved tags are sent to the LLM path.
+- **Evaluator insight**: RLLM7 passed with tests for frontmatter, newest-first entries, updates, decay formula, actor/revision increments, alias pre-resolution, full regression, typecheck, and build.

@@ -147,12 +147,12 @@ complex
 ## Task RLLM7: Tag parsing/rendering, aliases, and decayed weight recalculation
 
 ### Acceptance Criteria
-- [ ] AC-RLLM7.1: New tag files render frontmatter with `canonical`, `aliases`, `created`, `last_mention`, current decayed `weight`, and `source_count`.
-- [ ] AC-RLLM7.2: Entry blocks render newest-first and contain `weight: +X.XX`, summary text, `sources:`, raw source lines, and optional `### Updates`.
-- [ ] AC-RLLM7.3: `calculateTagWeight` recomputes current tag weight from all parsed sources using `weight_increment * 0.5 ** (days_since_source / 30)`.
-- [ ] AC-RLLM7.4: Human source increments are `1.5`, agent normal increments are `1.0`, assistant revision increments are `1.5`, and human revision increments are `2.0`.
-- [ ] AC-RLLM7.5: Updates include the new raw ID and the revised existing raw/source ID.
-- [ ] AC-RLLM7.6: Existing `_aliases.json` mappings are applied before LLM normalization.
+- [x] AC-RLLM7.1: New tag files render frontmatter with `canonical`, `aliases`, `created`, `last_mention`, current decayed `weight`, and `source_count`.
+- [x] AC-RLLM7.2: Entry blocks render newest-first and contain `weight: +X.XX`, summary text, `sources:`, raw source lines, and optional `### Updates`.
+- [x] AC-RLLM7.3: `calculateTagWeight` recomputes current tag weight from all parsed sources using `weight_increment * 0.5 ** (days_since_source / 30)`.
+- [x] AC-RLLM7.4: Human source increments are `1.5`, agent normal increments are `1.0`, assistant revision increments are `1.5`, and human revision increments are `2.0`.
+- [x] AC-RLLM7.5: Updates include the new raw ID and the revised existing raw/source ID.
+- [x] AC-RLLM7.6: Existing `_aliases.json` mappings are applied before LLM normalization.
 
 ### Architectural Constraints
 - Tag parser/render code must live under `packages/memory/src/dreaming/format/` or `pipeline/write-tag.ts`.

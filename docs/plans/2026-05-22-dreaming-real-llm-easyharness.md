@@ -187,7 +187,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/batch-record.test.ts packages/storage/test/raw-memory.test.ts && pnpm typecheck`
 
-### Task RLLM7: Tag parsing/rendering, aliases, and decayed weight recalculation
+### Task RLLM7: ✅ DONE Tag parsing/rendering, aliases, and decayed weight recalculation
 
 **Files:**
 - Create: `packages/memory/src/dreaming/format/tag-render.ts`
