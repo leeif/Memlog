@@ -55,7 +55,7 @@ describe("daemon dream API", () => {
     expect(await storage.readWatermark()).toBeUndefined();
   });
 
-  it("keeps ingest available when model config is missing and dream reports model-not-configured", async () => {
+  it("keeps ingest available when model config is missing and dream reports blocked", async () => {
     const appDir = await createTempAppDir();
     const storage = createStorage({ appDir });
     const server = createDaemonServer({ storage, appDir, env: {} });
@@ -69,7 +69,7 @@ describe("daemon dream API", () => {
 
     expect(ingest.statusCode).toBe(200);
     expect(dream.statusCode).toBe(200);
-    expect(dream.json()).toMatchObject({ ok: false, status: "model_not_configured" });
+    expect(dream.json()).toMatchObject({ ok: false, status: "blocked" });
   });
 
   it("dry-run reports count without model config, without holding lock, without advancing watermark", async () => {
