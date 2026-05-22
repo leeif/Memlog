@@ -243,7 +243,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/run-dreaming.test.ts packages/memory/test/schedule.test.ts packages/daemon/test/dream.test.ts packages/cli/test/dream.test.ts && pnpm typecheck`
 
-### Task RLLM10: Legacy cleanup, exports, and docs
+### Task RLLM10: ✅ DONE Legacy cleanup, exports, and docs
 
 **Files:**
 - Delete: `packages/summarizer/src/dreaming.ts`

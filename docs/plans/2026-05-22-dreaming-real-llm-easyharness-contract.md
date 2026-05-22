@@ -218,11 +218,11 @@ complex
 ## Task RLLM10: Legacy cleanup, exports, and docs
 
 ### Acceptance Criteria
-- [ ] AC-RLLM10.1: `packages/summarizer/src/dreaming.ts`, `prompts.ts`, `generation.ts`, and `journal.ts` are removed after no active imports remain.
-- [ ] AC-RLLM10.2: Legacy journal routes are absent or return a clear deprecated response pointing to `/api/dream`.
-- [ ] AC-RLLM10.3: `docs/setup/backend.md` documents `packages/memory`, `StructuredLLMClient`, batch records, `failed_skipped`/`pending_retry`/`blocked`, tag frontmatter, digest table, and Copilot experimental status.
-- [ ] AC-RLLM10.4: Full repository `pnpm test`, `pnpm typecheck`, and `pnpm build` pass.
-- [ ] AC-RLLM10.5: No docs describe GitHub Copilot as an official AI SDK provider.
+- [x] AC-RLLM10.1: `packages/summarizer/src/dreaming.ts`, `prompts.ts`, `generation.ts`, and `journal.ts` are removed after no active imports remain.
+- [x] AC-RLLM10.2: Legacy journal routes are absent or return a clear deprecated response pointing to `/api/dream`.
+- [x] AC-RLLM10.3: `docs/setup/backend.md` documents `packages/memory`, `StructuredLLMClient`, batch records, `failed_skipped`/`pending_retry`/`blocked`, tag frontmatter, digest table, and Copilot experimental status.
+- [x] AC-RLLM10.4: Full repository `pnpm test`, `pnpm typecheck`, and `pnpm build` pass.
+- [x] AC-RLLM10.5: No docs describe GitHub Copilot as an official AI SDK provider.
 
 ### Architectural Constraints
 - Do not delete model picker/auth functionality used by CLI/daemon.

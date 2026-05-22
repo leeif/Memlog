@@ -159,3 +159,9 @@
 - **Gotcha**: Returning `blocked` directly from `/api/dream` is insufficient; auth/config failures with raw work must flow through `runDreaming` so a blocked batch record is written and watermark remains unchanged.
 - **Codebase note**: `packages/cli/src/commands/daemon-child.ts` now imports `calculateNextDreamRun` from `packages/memory/src/schedule.ts`; active daemon/CLI code no longer imports `packages/summarizer/src/dreaming.ts`.
 - **Evaluator insight**: Initial RLLM9 evaluation failed for a production canned client and missing blocked batch records; after fixes, evaluator passed all AC/SDD scenarios with scoped tests, full regression, typecheck, build, and clean stub scan.
+
+### Task RLLM10: Legacy cleanup, exports, and docs — PASS
+- **Pattern**: Keep model picker/auth in `packages/summarizer` for now, but delete only the legacy dreaming/journal generation surface after daemon/CLI imports have moved to `packages/memory`.
+- **Gotcha**: Static cleanup tests should check both file deletion and active import absence; a type-only daemon import from deleted generation code still violates RLLM10.
+- **Codebase note**: `/api/journals/:date/generate` remains as a 410 deprecated response pointing to `/api/dream`, while backend docs describe `packages/memory`, batch records, new tag/digest formats, and Copilot as experimental/custom.
+- **Evaluator insight**: RLLM10 passed with legacy file deletion, docs/static tests, journal deprecation regression, full `pnpm test`, `pnpm typecheck`, `pnpm build`, and no forbidden official-Copilot-provider language.
