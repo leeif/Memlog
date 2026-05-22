@@ -129,3 +129,9 @@
 - **Gotcha**: Token cache tests need both reuse and near-expiry refresh; serialize refresh with an in-flight promise so concurrent calls produce one token exchange.
 - **Codebase note**: The Copilot adapter stays isolated under `packages/memory/src/llm/copilot/` and `packages/memory/src/llm/adapters/github-copilot.ts`; it parses Copilot text JSON through the generic `StructuredLLMClient` rather than assuming an official AI SDK provider.
 - **Evaluator insight**: RLLM4 passed with mocked fetch tests, existing CLI model-picker tests, full regression, typecheck, build, no AI SDK Copilot import, and no second credential file.
+
+### Task RLLM5: Stage schemas, prompts, and semantic validators — PASS
+- **Pattern**: Keep stage schemas and semantic validators pure under `packages/memory/src/dreaming/pipeline/`, with prompt builders as deterministic string functions under `prompts/`.
+- **Gotcha**: Prompt tests should assert both required structured IDs/tags and absence of CJK characters to prevent accidental non-English instructions.
+- **Codebase note**: Stage semantic validators return `string | undefined`, matching the `StructuredLLMClient` semantic validation hook from RLLM2.
+- **Evaluator insight**: RLLM5 passed with pure validators, I/O-free prompts, scoped tests, full regression, typecheck, build, and no provider/network usage.

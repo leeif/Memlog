@@ -102,11 +102,11 @@ complex
 ## Task RLLM5: Stage schemas, prompts, and semantic validators
 
 ### Acceptance Criteria
-- [ ] AC-RLLM5.1: EXTRACT schema accepts only entries with batch-local `memory_id`, non-empty `tag`, `summary` of at most 200 characters, and v1 action `extract` or `skip`.
-- [ ] AC-RLLM5.2: NORMALIZE schema maps every input raw tag exactly once to a non-empty canonical tag.
-- [ ] AC-RLLM5.3: DETECT_UPDATE schema rejects `revised_source_id` values not present in provided candidate sources.
-- [ ] AC-RLLM5.4: Digest narrative schema returns a 2-3 sentence narrative string and rejects empty output.
-- [ ] AC-RLLM5.5: Prompt builders are English-only and include enough structured input for deterministic tests to snapshot required fields.
+- [x] AC-RLLM5.1: EXTRACT schema accepts only entries with batch-local `memory_id`, non-empty `tag`, `summary` of at most 200 characters, and v1 action `extract` or `skip`.
+- [x] AC-RLLM5.2: NORMALIZE schema maps every input raw tag exactly once to a non-empty canonical tag.
+- [x] AC-RLLM5.3: DETECT_UPDATE schema rejects `revised_source_id` values not present in provided candidate sources.
+- [x] AC-RLLM5.4: Digest narrative schema returns a 2-3 sentence narrative string and rejects empty output.
+- [x] AC-RLLM5.5: Prompt builders are English-only and include enough structured input for deterministic tests to snapshot required fields.
 
 ### Architectural Constraints
 - Prompt files must not perform I/O or import provider adapters.

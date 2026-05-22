@@ -150,7 +150,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/github-copilot-adapter.test.ts packages/cli/test/models.test.ts && pnpm typecheck`
 
-### Task RLLM5: Stage schemas, prompts, and semantic validators
+### Task RLLM5: ✅ DONE Stage schemas, prompts, and semantic validators
 
 **Files:**
 - Create: `packages/memory/src/dreaming/pipeline/extract.ts`
