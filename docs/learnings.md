@@ -135,3 +135,9 @@
 - **Gotcha**: Prompt tests should assert both required structured IDs/tags and absence of CJK characters to prevent accidental non-English instructions.
 - **Codebase note**: Stage semantic validators return `string | undefined`, matching the `StructuredLLMClient` semantic validation hook from RLLM2.
 - **Evaluator insight**: RLLM5 passed with pure validators, I/O-free prompts, scoped tests, full regression, typecheck, build, and no provider/network usage.
+
+### Task RLLM6: Batch records, watermark semantics, and closed-batch selection — PASS
+- **Pattern**: Reuse raw index ordering and closed-shard selection: exclude the newest hot shard unless its line count reaches `raw.shard_max_lines`, then cap by `dreaming.batch_max_lines`.
+- **Gotcha**: `failed_skipped` only advances watermark before live writes; once writes start, convert it to retry/stop behavior to avoid skipping partially-applied side effects.
+- **Codebase note**: Batch records live under `state/dreaming/batches/<first>..<last>.json` and use temp-file + rename atomic writes; watermark remains `state/watermark.json` with optional `batch_id`.
+- **Evaluator insight**: RLLM6 passed with integration tests for hot-shard exclusion, record paths, committed/failed_skipped/pending_retry/blocked watermark behavior, batch_id compatibility, full regression, typecheck, and build.

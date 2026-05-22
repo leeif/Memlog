@@ -124,12 +124,12 @@ medium
 ## Task RLLM6: Batch records, watermark semantics, and closed-batch selection
 
 ### Acceptance Criteria
-- [ ] AC-RLLM6.1: Batch selection reads only closed raw shards after `watermark.last_consumed_id` and excludes the hot writable shard.
-- [ ] AC-RLLM6.2: Batch IDs use `<first_raw_id>..<last_raw_id>` and records are written under `state/dreaming/batches/`.
-- [ ] AC-RLLM6.3: `committed` records advance watermark to `watermark_after`.
-- [ ] AC-RLLM6.4: `failed_skipped` records advance watermark to `watermark_after` only when no live tag/digest write has started.
-- [ ] AC-RLLM6.5: `pending_retry` and `blocked` records leave watermark equal to `watermark_before` and stop the current run.
-- [ ] AC-RLLM6.6: Existing `state/watermark.json` readers tolerate the added `batch_id` field.
+- [x] AC-RLLM6.1: Batch selection reads only closed raw shards after `watermark.last_consumed_id` and excludes the hot writable shard.
+- [x] AC-RLLM6.2: Batch IDs use `<first_raw_id>..<last_raw_id>` and records are written under `state/dreaming/batches/`.
+- [x] AC-RLLM6.3: `committed` records advance watermark to `watermark_after`.
+- [x] AC-RLLM6.4: `failed_skipped` records advance watermark to `watermark_after` only when no live tag/digest write has started.
+- [x] AC-RLLM6.5: `pending_retry` and `blocked` records leave watermark equal to `watermark_before` and stop the current run.
+- [x] AC-RLLM6.6: Existing `state/watermark.json` readers tolerate the added `batch_id` field.
 
 ### Architectural Constraints
 - Batch record writes must be atomic temp-file + rename.

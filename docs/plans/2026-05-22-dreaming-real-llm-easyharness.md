@@ -170,7 +170,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/dreaming-stages.test.ts && pnpm typecheck`
 
-### Task RLLM6: Batch records, watermark semantics, and closed-batch selection
+### Task RLLM6: ✅ DONE Batch records, watermark semantics, and closed-batch selection
 
 **Files:**
 - Create: `packages/memory/src/dreaming/pipeline/batch.ts`
