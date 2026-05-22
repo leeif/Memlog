@@ -22,7 +22,7 @@ export interface StructuredLLMProviderResult {
 }
 
 export interface StructuredLLMProvider {
-  generateText(request: { stage: string; prompt: string; signal?: AbortSignal }): Promise<StructuredLLMProviderResult>;
+  generateText<T>(request: { stage: string; prompt: string; schema: z.ZodType<T>; signal?: AbortSignal }): Promise<StructuredLLMProviderResult>;
 }
 
 export class LLMStageError extends Error {
@@ -69,6 +69,7 @@ export class StructuredLLMClient {
         const generated = await this.options.provider.generateText({
           stage: options.stage,
           prompt: options.prompt,
+          schema: options.schema,
           signal: options.signal,
         });
         const parsedJson = parseJson(generated.text);
