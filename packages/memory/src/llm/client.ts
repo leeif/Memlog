@@ -1,0 +1,136 @@
+import { z } from "zod";
+
+import { normalizeRetryPolicy, type RetryPolicy } from "./retry.js";
+
+export type LLMStageErrorCode =
+  | "llm_invalid_json"
+  | "llm_schema_invalid"
+  | "llm_semantic_invalid"
+  | "llm_provider_auth"
+  | "llm_timeout"
+  | "llm_provider_error";
+
+export interface LLMUsage {
+  inputTokens?: number;
+  outputTokens?: number;
+  totalTokens?: number;
+}
+
+export interface StructuredLLMProviderResult {
+  text: string;
+  usage?: LLMUsage;
+}
+
+export interface StructuredLLMProvider {
+  generateText(request: { stage: string; prompt: string; signal?: AbortSignal }): Promise<StructuredLLMProviderResult>;
+}
+
+export class LLMStageError extends Error {
+  constructor(
+    readonly code: LLMStageErrorCode,
+    message: string,
+    readonly retryable = true,
+  ) {
+    super(message);
+    this.name = "LLMStageError";
+  }
+}
+
+export type StageResult<T> =
+  | { ok: true; value: T; attempts: number; usage?: LLMUsage }
+  | { ok: false; error: { code: LLMStageErrorCode; message: string; retryable: boolean }; attempts: number };
+
+export interface StructuredLLMClientOptions {
+  provider: StructuredLLMProvider;
+  retry?: Partial<RetryPolicy>;
+  logger?: { warn(message: string, metadata?: Record<string, unknown>): void };
+}
+
+export interface GenerateObjectOptions<T> {
+  stage: string;
+  prompt: string;
+  schema: z.ZodType<T>;
+  validate?: (value: T) => string | undefined;
+  signal?: AbortSignal;
+}
+
+export class StructuredLLMClient {
+  private readonly retry: RetryPolicy;
+
+  constructor(private readonly options: StructuredLLMClientOptions) {
+    this.retry = normalizeRetryPolicy(options.retry);
+  }
+
+  async generateObject<T>(options: GenerateObjectOptions<T>): Promise<StageResult<T>> {
+    let lastError = new LLMStageError("llm_provider_error", "provider did not return a result");
+
+    for (let attempt = 1; attempt <= this.retry.maxAttempts; attempt += 1) {
+      try {
+        const generated = await this.options.provider.generateText({
+          stage: options.stage,
+          prompt: options.prompt,
+          signal: options.signal,
+        });
+        const parsedJson = parseJson(generated.text);
+        const parsedSchema = options.schema.safeParse(parsedJson);
+
+        if (!parsedSchema.success) {
+          throw new LLMStageError("llm_schema_invalid", "LLM output did not match the expected schema");
+        }
+
+        const semanticError = options.validate?.(parsedSchema.data);
+        if (semanticError !== undefined) {
+          throw new LLMStageError("llm_semantic_invalid", semanticError);
+        }
+
+        return { ok: true, value: parsedSchema.data, attempts: attempt, usage: generated.usage };
+      } catch (error) {
+        lastError = normalizeError(error);
+        const shouldRetry = lastError.retryable && attempt < this.retry.maxAttempts;
+
+        if (shouldRetry) {
+          this.options.logger?.warn("llm_stage_retry", {
+            stage: options.stage,
+            code: lastError.code,
+            attempt,
+            maxAttempts: this.retry.maxAttempts,
+          });
+          continue;
+        }
+
+        return {
+          ok: false,
+          attempts: attempt,
+          error: {
+            code: lastError.code,
+            message: lastError.message,
+            retryable: lastError.retryable,
+          },
+        };
+      }
+    }
+
+    return {
+      ok: false,
+      attempts: this.retry.maxAttempts,
+      error: { code: lastError.code, message: lastError.message, retryable: lastError.retryable },
+    };
+  }
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new LLMStageError("llm_invalid_json", "LLM output was not valid JSON");
+  }
+}
+
+function normalizeError(error: unknown): LLMStageError {
+  if (error instanceof LLMStageError) return error;
+  if (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")) {
+    return new LLMStageError("llm_timeout", "LLM provider request timed out");
+  }
+
+  return new LLMStageError("llm_provider_error", "LLM provider request failed");
+}
