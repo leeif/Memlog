@@ -9,11 +9,11 @@ plan: docs/plans/2026-05-22-dreaming-real-llm-easyharness.md
 ## Task RLLM1: Memory package scaffold and schema alignment
 
 ### Acceptance Criteria
-- [ ] AC-RLLM1.1: `packages/memory/src/index.ts` exists and exports at least one public symbol from the memory package without importing from CLI, daemon, or UI code.
-- [ ] AC-RLLM1.2: `TagFrontmatterSchema` accepts `canonical`, `created`, `last_mention`, `weight`, `source_count`, and `aliases` and rejects the old required `tag`/`mention_count` shape when used as the new format.
-- [ ] AC-RLLM1.3: Tag `weight` and `source_count` are non-negative, with `source_count` an integer.
-- [ ] AC-RLLM1.4: Digest schema supports `now.md` and weekly snapshots with machine-readable active tag summaries containing `tag`, `weight`, `source_count`, and `last_mention`.
-- [ ] AC-RLLM1.5: `pnpm typecheck` passes after introducing the package boundary.
+- [x] AC-RLLM1.1: `packages/memory/src/index.ts` exists and exports at least one public symbol from the memory package without importing from CLI, daemon, or UI code.
+- [x] AC-RLLM1.2: `TagFrontmatterSchema` accepts `canonical`, `created`, `last_mention`, `weight`, `source_count`, and `aliases` and rejects the old required `tag`/`mention_count` shape when used as the new format.
+- [x] AC-RLLM1.3: Tag `weight` and `source_count` are non-negative, with `source_count` an integer.
+- [x] AC-RLLM1.4: Digest schema supports `now.md` and weekly snapshots with machine-readable active tag summaries containing `tag`, `weight`, `source_count`, and `last_mention`.
+- [x] AC-RLLM1.5: `pnpm typecheck` passes after introducing the package boundary.
 
 ### Architectural Constraints
 - `packages/memory` may import from `packages/core` and `packages/storage`; it must not import from `packages/cli` or `packages/daemon`.

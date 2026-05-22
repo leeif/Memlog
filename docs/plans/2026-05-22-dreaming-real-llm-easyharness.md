@@ -85,7 +85,7 @@ docs/setup/backend.md
 
 ## Tasks
 
-### Task RLLM1: Memory package scaffold and schema alignment
+### Task RLLM1: ✅ DONE Memory package scaffold and schema alignment
 
 **Files:**
 - Create: `packages/memory/src/index.ts`

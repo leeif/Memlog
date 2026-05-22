@@ -105,3 +105,9 @@
 - **Gotcha**: Backend docs had existing safety regression tests for old headings; preserve those headings while replacing the stale content with raw/dream/tag/digest details.
 - **Codebase note**: V1 hook UX is OpenCode-only through `listInstallableHookSources()` and direct `hooks install opencode`, while future adapter source files remain in the repo but are not advertised.
 - **Evaluator insight**: R6 accepted leaving legacy generation internals in `generation.ts` because the active `journal.ts` barrel no longer exports them and daemon/CLI active routes no longer import them.
+
+### Task RLLM1: Memory package scaffold and schema alignment — PASS
+- **Pattern**: Keep shared Zod schemas strict for the new durable file format, and update transitional legacy code to emit the new fields rather than widening the schema for compatibility.
+- **Gotcha**: Changing `TagFrontmatterSchema` from `tag`/`mention_count` to `canonical`/`source_count` breaks old summarizer tests unless their expected frontmatter keys are aligned with the new contract.
+- **Codebase note**: `packages/memory` can start as a narrow package boundary exporting a small helper; NodeNext tests still import source files with `.js` specifiers.
+- **Evaluator insight**: RLLM1 passed with scoped tests, full regression, typecheck, build, no app-layer imports from memory, and no type suppression.
