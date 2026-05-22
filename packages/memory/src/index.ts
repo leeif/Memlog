@@ -7,3 +7,6 @@ export { createAiSdkStructuredLLMClient } from "./llm/adapters/ai-sdk.js";
 export type { AiSdkStructuredLLMClientOptions } from "./llm/adapters/ai-sdk.js";
 export { createGitHubCopilotStructuredLLMClient } from "./llm/adapters/github-copilot.js";
 export type { GitHubCopilotStructuredLLMClientOptions } from "./llm/adapters/github-copilot.js";
+export { runDreaming } from "./dreaming/index.js";
+export type { DreamingRunStatus, RunDreamingOptions, RunDreamingResult } from "./dreaming/index.js";
+export { calculateNextDreamRun } from "./schedule.js";
