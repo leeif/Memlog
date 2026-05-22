@@ -102,7 +102,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/core/test/domain.test.ts packages/memory/test/package.test.ts && pnpm typecheck`
 
-### Task RLLM2: StructuredLLMClient and retry/validation layer
+### Task RLLM2: ✅ DONE StructuredLLMClient and retry/validation layer
 
 **Files:**
 - Create: `packages/memory/src/llm/client.ts`

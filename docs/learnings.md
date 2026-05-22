@@ -111,3 +111,9 @@
 - **Gotcha**: Changing `TagFrontmatterSchema` from `tag`/`mention_count` to `canonical`/`source_count` breaks old summarizer tests unless their expected frontmatter keys are aligned with the new contract.
 - **Codebase note**: `packages/memory` can start as a narrow package boundary exporting a small helper; NodeNext tests still import source files with `.js` specifiers.
 - **Evaluator insight**: RLLM1 passed with scoped tests, full regression, typecheck, build, no app-layer imports from memory, and no type suppression.
+
+### Task RLLM2: StructuredLLMClient and retry/validation layer — PASS
+- **Pattern**: Model provider output as `{ text, usage? }` and keep JSON parsing, Zod validation, semantic validation, retry, and error-code mapping in a provider-agnostic `packages/memory/src/llm/` layer.
+- **Gotcha**: Retry logging must never include prompt text or raw completion bodies; tests should serialize logger calls to catch accidental leakage.
+- **Codebase note**: Fake providers are simple `generateText` functions, which keeps unit tests network-free while still exercising retry counts and usage propagation.
+- **Evaluator insight**: RLLM2 passed with all 7 ACs, all SDD scenarios, full regression, typecheck, build, no stage-module imports, and no type suppression.

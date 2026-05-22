@@ -32,13 +32,13 @@ medium
 ## Task RLLM2: StructuredLLMClient and retry/validation layer
 
 ### Acceptance Criteria
-- [ ] AC-RLLM2.1: `StructuredLLMClient.generateObject<T>` returns `{ ok: true, value, attempts, usage? }` on a validated result.
-- [ ] AC-RLLM2.2: Invalid JSON is retried up to `retry.maxAttempts` and then returns `llm_invalid_json`.
-- [ ] AC-RLLM2.3: Zod validation failure is retried and then returns `llm_schema_invalid`.
-- [ ] AC-RLLM2.4: Semantic validator failure is retried and then returns `llm_semantic_invalid`.
-- [ ] AC-RLLM2.5: Auth/config failures are classified as `llm_provider_auth` and are not retried by the generic retry layer.
-- [ ] AC-RLLM2.6: Timeout/Abort errors are classified as `llm_timeout`.
-- [ ] AC-RLLM2.7: No prompt body, raw completion body, or raw memory content is logged by this layer.
+- [x] AC-RLLM2.1: `StructuredLLMClient.generateObject<T>` returns `{ ok: true, value, attempts, usage? }` on a validated result.
+- [x] AC-RLLM2.2: Invalid JSON is retried up to `retry.maxAttempts` and then returns `llm_invalid_json`.
+- [x] AC-RLLM2.3: Zod validation failure is retried and then returns `llm_schema_invalid`.
+- [x] AC-RLLM2.4: Semantic validator failure is retried and then returns `llm_semantic_invalid`.
+- [x] AC-RLLM2.5: Auth/config failures are classified as `llm_provider_auth` and are not retried by the generic retry layer.
+- [x] AC-RLLM2.6: Timeout/Abort errors are classified as `llm_timeout`.
+- [x] AC-RLLM2.7: No prompt body, raw completion body, or raw memory content is logged by this layer.
 
 ### Architectural Constraints
 - Retry/validation code must live in `packages/memory/src/llm/` and be provider-agnostic.
