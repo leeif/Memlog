@@ -83,6 +83,67 @@ describe("core domain schemas", () => {
     expect(domain.JournalEntrySchema).toBeDefined();
   });
 
+  it("validates the real-LLM tag frontmatter shape", () => {
+    const frontmatter = domain.TagFrontmatterSchema.parse({
+      canonical: "opencode",
+      aliases: ["OpenCode", "open-code"],
+      created: "2026-05-22T00:00:00.000Z",
+      last_mention: "2026-05-22T03:00:00.000Z",
+      weight: 12.5,
+      source_count: 8,
+    });
+
+    expect(frontmatter).toMatchObject({
+      canonical: "opencode",
+      weight: 12.5,
+      source_count: 8,
+    });
+    expect(() =>
+      domain.TagFrontmatterSchema.parse({
+        tag: "opencode",
+        created: "2026-05-22T00:00:00.000Z",
+        last_updated: "2026-05-22T03:00:00.000Z",
+        weight: 12.5,
+        mention_count: 8,
+        aliases: [],
+      }),
+    ).toThrow(/canonical/i);
+    expect(() => domain.TagFrontmatterSchema.parse({ ...frontmatter, weight: -1 })).toThrow(/weight/i);
+    expect(() => domain.TagFrontmatterSchema.parse({ ...frontmatter, source_count: 1.5 })).toThrow(/source_count/i);
+  });
+
+  it("validates digest active tag summaries for now and weekly windows", () => {
+    const nowDigest = domain.DigestSchema.parse({
+      window: "now",
+      generated_at: "2026-05-22T03:00:00.000Z",
+      active_tag_count: 1,
+      active_tags: [
+        {
+          tag: "opencode",
+          weight: 12.5,
+          source_count: 8,
+          last_mention: "2026-05-22T03:00:00.000Z",
+        },
+      ],
+    });
+    const weeklyDigest = domain.DigestSchema.parse({
+      window: "2026-W21",
+      generated_at: "2026-05-22T03:00:00.000Z",
+      active_tag_count: 0,
+      active_tags: [],
+    });
+
+    expect(nowDigest.active_tags[0]).toMatchObject({ tag: "opencode", source_count: 8 });
+    expect(weeklyDigest.window).toBe("2026-W21");
+    expect(() =>
+      domain.DigestSchema.parse({
+        window: "monthly",
+        generated_at: "2026-05-22T03:00:00.000Z",
+        active_tag_count: 0,
+      }),
+    ).toThrow(/window/i);
+  });
+
   it("accepts daily weekly and off schedules but rejects cron expressions", () => {
     for (const schedule of ["daily", "weekly", "off"] as const) {
       expect(

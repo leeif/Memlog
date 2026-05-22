@@ -40,26 +40,27 @@ export const TagAliasFileSchema = z.object({
 });
 
 export const TagFrontmatterSchema = z.object({
-  tag: z.string().min(1),
+  canonical: z.string().min(1),
   created: isoDateTimeSchema,
-  last_updated: isoDateTimeSchema,
+  last_mention: isoDateTimeSchema,
   weight: z.number().nonnegative().default(0),
-  mention_count: z.number().int().nonnegative().default(0),
+  source_count: z.number().int().nonnegative().default(0),
   aliases: z.array(z.string().min(1)).default([]),
 });
 
-export const DigestWindowSchema = z.enum(["now", "weekly"]);
+export const DigestWindowSchema = z.union([z.literal("now"), z.string().regex(/^\d{4}-W\d{2}$/)]);
 
 export const DigestTagSummarySchema = z.object({
   tag: z.string().min(1),
   weight: z.number().nonnegative(),
-  mention_count: z.number().int().nonnegative(),
+  source_count: z.number().int().nonnegative(),
+  last_mention: isoDateTimeSchema,
 });
 
 export const DigestSchema = z.object({
   window: DigestWindowSchema,
   generated_at: isoDateTimeSchema,
-  covers_period: z.string().min(1),
+  active_tag_count: z.number().int().nonnegative().default(0),
   raw_consumed: z.string().min(1).optional(),
   active_tags: z.array(DigestTagSummarySchema).default([]),
   emerging_narrative: z.string().default(""),

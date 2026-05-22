@@ -173,13 +173,13 @@ export async function writeTagEntry(options: { appDir: string; entry: ResolvedDr
     const currentFrontmatter = existing ? parseFrontmatter(existing) : undefined;
     const currentStats = options.storage.getTagStats(options.entry.canonicalTag);
     const weight = (currentFrontmatter?.weight ?? currentStats?.weight ?? 0) + options.entry.weight;
-    const mentionCount = (currentFrontmatter?.mention_count ?? currentStats?.mentionCount ?? 0) + options.entry.sources.length;
+    const sourceCount = (currentFrontmatter?.source_count ?? currentStats?.mentionCount ?? 0) + options.entry.sources.length;
     const frontmatter = TagFrontmatterSchema.parse({
-      tag: options.entry.canonicalTag,
+      canonical: options.entry.canonicalTag,
       created: currentFrontmatter?.created ?? options.now,
-      last_updated: options.now,
+      last_mention: options.now,
       weight,
-      mention_count: mentionCount,
+      source_count: sourceCount,
       aliases: currentFrontmatter?.aliases ?? (options.entry.originalTag === options.entry.canonicalTag ? [] : [options.entry.originalTag]),
     });
     const body = existing ? stripFrontmatter(existing).replace(/^# .+\n?/, "") : "";
@@ -187,7 +187,7 @@ export async function writeTagEntry(options: { appDir: string; entry: ResolvedDr
     const markdown = `${renderFrontmatter(frontmatter)}\n# ${options.entry.canonicalTag}\n\n${nextEntry}${body.trimStart()}`;
 
     await writeAtomic(path, markdown.endsWith("\n") ? markdown : `${markdown}\n`);
-    options.storage.upsertTagStats({ tag: options.entry.canonicalTag, weight, mentionCount, lastUpdated: options.now, metadata: {} });
+    options.storage.upsertTagStats({ tag: options.entry.canonicalTag, weight, mentionCount: sourceCount, lastUpdated: options.now, metadata: {} });
   });
 }
 
@@ -306,11 +306,11 @@ function renderEntry(entry: ResolvedDreamEntry, now: string): string {
 function renderFrontmatter(frontmatter: TagFrontmatter): string {
   return [
     "---",
-    `tag: ${frontmatter.tag}`,
+    `canonical: ${frontmatter.canonical}`,
     `created: ${frontmatter.created}`,
-    `last_updated: ${frontmatter.last_updated}`,
+    `last_mention: ${frontmatter.last_mention}`,
     `weight: ${frontmatter.weight}`,
-    `mention_count: ${frontmatter.mention_count}`,
+    `source_count: ${frontmatter.source_count}`,
     "aliases:",
     ...frontmatter.aliases.map((alias) => `  - ${alias}`),
     "---",
@@ -337,7 +337,7 @@ function parseFrontmatter(markdown: string): TagFrontmatter | undefined {
     const [key, ...valueParts] = line.split(":");
     const value = valueParts.join(":").trim();
     if (key === "weight") raw.weight = Number(value);
-    else if (key === "mention_count") raw.mention_count = Number(value);
+    else if (key === "source_count") raw.source_count = Number(value);
     else if (key.length > 0) raw[key] = value;
   }
 

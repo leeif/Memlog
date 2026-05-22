@@ -97,7 +97,7 @@ describe("dreaming tag pipeline", () => {
     });
 
     const tagFile = await readFile(join(appDir, "tags", "jwt-auth.md"), "utf8");
-    expect(tagFile).toContain("tag: jwt-auth");
+    expect(tagFile).toContain("canonical: jwt-auth");
     expect(tagFile).toContain("# jwt-auth");
     expect(tagFile.indexOf("## 2026-05-20T04:00:00.000Z")).toBeLessThan(tagFile.indexOf("## 2026-05-20T02:00:00.000Z"));
     expect(tagFile).toContain("Weight:");
