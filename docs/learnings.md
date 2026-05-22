@@ -117,3 +117,9 @@
 - **Gotcha**: Retry logging must never include prompt text or raw completion bodies; tests should serialize logger calls to catch accidental leakage.
 - **Codebase note**: Fake providers are simple `generateText` functions, which keeps unit tests network-free while still exercising retry counts and usage propagation.
 - **Evaluator insight**: RLLM2 passed with all 7 ACs, all SDD scenarios, full regression, typecheck, build, no stage-module imports, and no type suppression.
+
+### Task RLLM3: AI SDK adapter — PASS
+- **Pattern**: Keep AI SDK imports isolated to `packages/memory/src/llm/adapters/ai-sdk.ts`; expose a `createAiSdkStructuredLLMClient` factory that returns the provider-agnostic `StructuredLLMClient`.
+- **Gotcha**: AI SDK v6 structured output returns the validated object on `result.output`; tests should mock `output`, not a legacy `object` field.
+- **Codebase note**: `StructuredLLMProvider.generateText` now receives the caller's Zod schema so adapters can pass stage-specific schemas into `Output.object({ schema })`.
+- **Evaluator insight**: RLLM3 passed with mocked `ai` exports, no network calls, dependency checks, full regression, typecheck, build, and no `generateObject` dependency.

@@ -117,7 +117,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/llm-client.test.ts && pnpm typecheck`
 
-### Task RLLM3: AI SDK adapter
+### Task RLLM3: ✅ DONE AI SDK adapter
 
 **Files:**
 - Modify: `package.json`

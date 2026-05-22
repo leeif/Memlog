@@ -56,11 +56,11 @@ complex
 ## Task RLLM3: AI SDK adapter
 
 ### Acceptance Criteria
-- [ ] AC-RLLM3.1: `package.json` includes required AI SDK runtime dependencies for the implemented adapter.
-- [ ] AC-RLLM3.2: The adapter uses the current AI SDK structured-output path (`generateText` + `Output.object({ schema })`) or an equivalent current API verified by tests/mocks; it must not rely solely on deprecated `generateObject` semantics.
-- [ ] AC-RLLM3.3: AI SDK validation/object-generation failures map to `llm_schema_invalid` or `llm_invalid_json` as appropriate.
-- [ ] AC-RLLM3.4: Adapter options propagate model id, retry count, timeout, and usage into `StageResult`.
-- [ ] AC-RLLM3.5: Tests mock the AI SDK module and perform no network calls.
+- [x] AC-RLLM3.1: `package.json` includes required AI SDK runtime dependencies for the implemented adapter.
+- [x] AC-RLLM3.2: The adapter uses the current AI SDK structured-output path (`generateText` + `Output.object({ schema })`) or an equivalent current API verified by tests/mocks; it must not rely solely on deprecated `generateObject` semantics.
+- [x] AC-RLLM3.3: AI SDK validation/object-generation failures map to `llm_schema_invalid` or `llm_invalid_json` as appropriate.
+- [x] AC-RLLM3.4: Adapter options propagate model id, retry count, timeout, and usage into `StageResult`.
+- [x] AC-RLLM3.5: Tests mock the AI SDK module and perform no network calls.
 
 ### Architectural Constraints
 - AI SDK imports must be contained in `packages/memory/src/llm/adapters/ai-sdk.ts`.
