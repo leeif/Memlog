@@ -205,7 +205,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/tag-format.test.ts && pnpm typecheck`
 
-### Task RLLM8: Digest rendering with LLM narrative and algorithmic sections
+### Task RLLM8: ✅ DONE Digest rendering with LLM narrative and algorithmic sections
 
 **Files:**
 - Create: `packages/memory/src/dreaming/format/digest-render.ts`

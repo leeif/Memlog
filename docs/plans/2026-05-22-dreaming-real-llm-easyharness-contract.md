@@ -170,12 +170,12 @@ complex
 ## Task RLLM8: Digest rendering with LLM narrative and algorithmic sections
 
 ### Acceptance Criteria
-- [ ] AC-RLLM8.1: `digests/now.md` frontmatter includes `generated_at`, `window`, and `active_tag_count`.
-- [ ] AC-RLLM8.2: Active section renders a Markdown table with `Tag`, `Weight`, `Sources`, and `Last` columns sorted by current tag `weight` descending.
-- [ ] AC-RLLM8.3: Emerging section uses the digest narrative value returned by `StructuredLLMClient`.
-- [ ] AC-RLLM8.4: Shifts are computed by comparing current active tags with the previous digest active tags.
-- [ ] AC-RLLM8.5: Notable Updates are aggregated per tag for revision counts in the current period.
-- [ ] AC-RLLM8.6: Weekly boundary archives prior `now.md` to `digests/YYYY-WNN.md` without overwriting an existing archive.
+- [x] AC-RLLM8.1: `digests/now.md` frontmatter includes `generated_at`, `window`, and `active_tag_count`.
+- [x] AC-RLLM8.2: Active section renders a Markdown table with `Tag`, `Weight`, `Sources`, and `Last` columns sorted by current tag `weight` descending.
+- [x] AC-RLLM8.3: Emerging section uses the digest narrative value returned by `StructuredLLMClient`.
+- [x] AC-RLLM8.4: Shifts are computed by comparing current active tags with the previous digest active tags.
+- [x] AC-RLLM8.5: Notable Updates are aggregated per tag for revision counts in the current period.
+- [x] AC-RLLM8.6: Weekly boundary archives prior `now.md` to `digests/YYYY-WNN.md` without overwriting an existing archive.
 
 ### Architectural Constraints
 - Digest renderer must not call provider adapters directly; it receives narrative text from the pipeline.

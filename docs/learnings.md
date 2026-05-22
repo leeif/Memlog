@@ -147,3 +147,9 @@
 - **Gotcha**: Parsed/rendered sources must carry numeric `weight_increment`; otherwise TypeScript catches that decayed-weight recalculation may receive incomplete source rows.
 - **Codebase note**: `_aliases.json` resolves raw tags before invoking model normalization, and tests should spy that only unresolved tags are sent to the LLM path.
 - **Evaluator insight**: RLLM7 passed with tests for frontmatter, newest-first entries, updates, decay formula, actor/revision increments, alias pre-resolution, full regression, typecheck, and build.
+
+### Task RLLM8: Digest rendering with LLM narrative and algorithmic sections — PASS
+- **Pattern**: Keep digest rendering pure and deterministic: `renderDigestMarkdown` receives narrative text, while `buildDigest` owns client calls, previous-digest parsing, shift diffing, notable update aggregation, and weekly archive writes.
+- **Gotcha**: POSIX rename can overwrite an existing archive; use exclusive file creation (`flag: "wx"`) with numeric suffix fallback to satisfy no-overwrite archive semantics.
+- **Codebase note**: `digests/now.md` and `digests/YYYY-WNN[-N].md` remain the only digest outputs for this slice; no provider adapters are imported by digest renderer or builder.
+- **Evaluator insight**: RLLM8 passed with scoped digest tests, full regression, typecheck, build, AC/SDD checks, no stubs, and fake-provider-only narrative generation.
