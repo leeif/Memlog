@@ -435,10 +435,10 @@ export class LocalStorage {
     }
   }
 
-  async writeWatermark(lastConsumedId: string): Promise<void> {
+  async writeWatermark(lastConsumedId: string, batchId?: string): Promise<void> {
     await writeFileEnsuringDirectory(
       join(this.options.appDir, "state", "watermark.json"),
-      `${JSON.stringify({ last_consumed_id: lastConsumedId }, null, 2)}\n`,
+      `${JSON.stringify({ last_consumed_id: lastConsumedId, ...(batchId ? { batch_id: batchId } : {}) }, null, 2)}\n`,
     );
   }
 
