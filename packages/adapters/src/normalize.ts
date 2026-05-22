@@ -31,7 +31,8 @@ export function normalizeSourcePayload(source: Source, payload: Record<string, u
       return [];
     }
 
-    const actor = opencodeActor(message.role);
+    const info = isRecord(message.info) ? message.info : undefined;
+    const actor = opencodeActor(message.role ?? info?.role);
     if (!actor) {
       return [];
     }
@@ -41,8 +42,8 @@ export function normalizeSourcePayload(source: Source, payload: Record<string, u
       return [];
     }
 
-    const messageId = readString(message.id) ?? stableId(source, { payload, index }, "message");
-    const ts = opencodeTimestamp(message) ?? readString(payload.occurredAt) ?? readString(payload.occurred_at) ?? new Date().toISOString();
+    const messageId = readString(message.id) ?? readString(info?.id) ?? stableId(source, { payload, index }, "message");
+    const ts = opencodeTimestamp(message) ?? (info ? opencodeTimestamp(info) : undefined) ?? readString(payload.occurredAt) ?? readString(payload.occurred_at) ?? new Date().toISOString();
 
     return [RawMemorySchema.parse({
       id: `raw-${source}-${messageId}`,

@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
@@ -30,12 +31,29 @@ describe("opencode hook adapter", () => {
 
     const pluginContents = await readFile(pluginFile, "utf8");
     expect(pluginContents).toContain("memoryforhuman managed plugin");
-    expect(pluginContents).toContain("memoryforhuman ingest --source opencode --event-json -");
-    expect(pluginContents).toContain("--daemon-timeout-ms 750");
-    expect(pluginContents).toContain("--fail-open");
+    expect(pluginContents).toContain("ingest --source opencode --event-json -");
+    expect(pluginContents).not.toContain("--daemon-timeout-ms");
+    expect(pluginContents).not.toContain("--fail-open");
+    expect(pluginContents).toContain("client.session.messages");
+    expect(pluginContents).toContain("messages.data");
+    expect(pluginContents).toContain("event: async ({ event })");
+    expect(pluginContents).toContain('FORWARDED = new Set(["session.idle"])');
 
     const config = JSON.parse(await readFile(opencodeJson, "utf8")) as { plugin: string[] };
     expect(config.plugin).toContain(pluginFile);
+  });
+
+  it("installs the OpenCode plugin from the repo static template", async () => {
+    const home = await createTempHome();
+    const { pluginFile } = paths(home);
+    const templatePath = fileURLToPath(new URL("../../cli/static/opencode/memoryforhuman.ts", import.meta.url));
+
+    await installHooks({ configDir: home, sources: ["opencode"] });
+
+    const templateContents = await readFile(templatePath, "utf8");
+    const pluginContents = await readFile(pluginFile, "utf8");
+    expect(templateContents).toContain("{{RUNNER}}");
+    expect(pluginContents).toBe(templateContents.replace("{{RUNNER}}", "memoryforhuman"));
   });
 
   it("is idempotent across repeated installs", async () => {
@@ -115,6 +133,17 @@ describe("opencode hook adapter", () => {
     const after = await adapter.detect({ configDir: home });
     expect(after.detected).toBe(true);
     expect(after.installed).toBe(true);
+  });
+
+  it("bakes the absolute CLI path into the plugin when cliBinPath is provided", async () => {
+    const home = await createTempHome();
+    const { pluginFile } = paths(home);
+    const cliBinPath = "/opt/memoryforhuman/bin/memoryforhuman.mjs";
+
+    await installHooks({ configDir: home, sources: ["opencode"], cliBinPath });
+
+    const pluginContents = await readFile(pluginFile, "utf8");
+    expect(pluginContents).toContain(`node "${cliBinPath}" ingest --source opencode`);
   });
 });
 

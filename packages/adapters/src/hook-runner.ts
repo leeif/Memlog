@@ -28,12 +28,21 @@ export async function runManagedHookCommand(options: RunManagedHookCommandOption
     });
     return { ok: response.ok, delivered: response.ok, sourceAgentShouldContinue: response.ok || options.failOpen };
   } catch (error) {
+    const normalizedError = normalizeDaemonDeliveryError(error);
     if (options.failOpen) {
-      return { ok: true, delivered: false, sourceAgentShouldContinue: true, error: error instanceof Error ? error.message : String(error) };
+      return { ok: true, delivered: false, sourceAgentShouldContinue: true, error: normalizedError };
     }
 
-    return { ok: false, delivered: false, sourceAgentShouldContinue: false, error: error instanceof Error ? error.message : String(error) };
+    return { ok: false, delivered: false, sourceAgentShouldContinue: false, error: normalizedError };
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function normalizeDaemonDeliveryError(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/fetch failed|daemon unavailable|ECONNREFUSED|ECONNRESET|AbortError|aborted|timeout/i.test(message)) {
+    return "daemon_not_running";
+  }
+  return message;
 }

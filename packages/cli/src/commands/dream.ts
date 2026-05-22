@@ -1,5 +1,6 @@
 import { createStorage } from "../../../storage/src/index.js";
 import { generateDreamResponse } from "../../../daemon/src/routes/dream.js";
+import { daemonUrl } from "./daemon.js";
 
 export interface RunDreamCommandOptions {
   appDir: string;
@@ -14,12 +15,15 @@ export interface RunDreamCommandResult {
 }
 
 export async function runDreamCommand(options: RunDreamCommandOptions): Promise<RunDreamCommandResult> {
+  const dryRun = options.argv.includes("--dry-run");
+
   if (options.argv.includes("--local")) {
-    return runLocalDream(options);
+    return runLocalDream(options, dryRun);
   }
 
   try {
-    const response = await fetch("http://127.0.0.1:39397/api/dream", { method: "POST" });
+    const url = daemonUrl(dryRun ? "/api/dream?dry_run=true" : "/api/dream", options.env);
+    const response = await fetch(url, { method: "POST" });
     const body = await response.json() as RunDreamCommandResult;
     return body;
   } catch (error) {
@@ -30,11 +34,12 @@ export async function runDreamCommand(options: RunDreamCommandOptions): Promise<
   }
 }
 
-async function runLocalDream(options: RunDreamCommandOptions): Promise<RunDreamCommandResult> {
+async function runLocalDream(options: RunDreamCommandOptions, dryRun: boolean): Promise<RunDreamCommandResult> {
   const response = await generateDreamResponse({
     appDir: options.appDir,
     storage: createStorage({ appDir: options.appDir }),
     env: options.env ?? process.env,
+    dryRun,
   });
   return response as unknown as RunDreamCommandResult;
 }

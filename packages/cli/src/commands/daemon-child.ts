@@ -4,10 +4,13 @@ import process from "node:process";
 import { createLogger, loadMemoryConfig, loadSettings, type Logger } from "../../../core/src/index.js";
 import { startDaemonServer } from "../../../daemon/src/server.js";
 import { generateDreamResponse } from "../../../daemon/src/routes/dream.js";
+import { replaySpool } from "../../../daemon/src/spool.js";
 import { createStorage } from "../../../storage/src/index.js";
 import { calculateNextDreamRun } from "../../../summarizer/src/dreaming.js";
 
 const appDir = process.argv[2];
+const port = Number.parseInt(process.argv[3] ?? "39397", 10);
+const host = process.argv[4] ?? "127.0.0.1";
 
 if (!appDir) {
   throw new Error("daemon-child requires an appDir argument");
@@ -37,9 +40,15 @@ process.on("unhandledRejection", (reason) => {
 logger.info(`daemon-child starting (pid=${process.pid}, appDir=${appDir}, level=${logger.level})`);
 
 const storage = createStorage({ appDir });
-const server = await startDaemonServer({ appDir, storage, logger });
+const server = await startDaemonServer({ appDir, storage, logger, port, host });
 const keepAlive = setInterval(() => undefined, 1 << 30);
 let schedulerTimer: ReturnType<typeof setTimeout> | undefined;
+
+void replaySpool({ storage }).then((result) => {
+  if (result.replayed > 0 || result.failed > 0) {
+    logger.info(`spool replay replayed=${result.replayed} failed=${result.failed}`);
+  }
+}).catch((error) => logger.error("spool replay failed", error));
 
 async function scheduleNextDream(): Promise<void> {
   const config = await loadMemoryConfig(appDir);

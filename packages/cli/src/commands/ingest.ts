@@ -1,13 +1,15 @@
 import type { Readable } from "node:stream";
 
 import { runManagedHookCommand } from "../../../adapters/src/hook-runner.js";
-import { ingestPayload, isJsonRecord, parseSource } from "../../../daemon/src/routes/ingest.js";
+import { isJsonRecord, parseSource } from "../../../daemon/src/routes/ingest.js";
 import { createStorage } from "../../../storage/src/index.js";
+import { daemonUrl } from "./daemon.js";
 
 export interface RunIngestCommandOptions {
   appDir: string;
   argv: string[];
   stdin: Readable;
+  env?: Record<string, string | undefined>;
 }
 
 export interface RunIngestCommandResult {
@@ -18,6 +20,8 @@ export interface RunIngestCommandResult {
   rawMemoryIds?: string[];
   error?: string;
 }
+
+const DEFAULT_DAEMON_TIMEOUT_MS = 750;
 
 export async function runIngestCommand(options: RunIngestCommandOptions): Promise<RunIngestCommandResult> {
   const sourceName = readOptionValue(options.argv, "--source");
@@ -40,45 +44,27 @@ export async function runIngestCommand(options: RunIngestCommandOptions): Promis
     return { ok: false, error: "invalid_json" };
   }
 
-  const daemonTimeoutMs = readPositiveIntegerOption(options.argv, "--daemon-timeout-ms");
-  const failOpen = options.argv.includes("--fail-open");
+  const failOpen = !options.argv.includes("--no-fail-open");
 
-  if (daemonTimeoutMs !== undefined) {
-    const result = await runManagedHookCommand({
-      source,
-      eventJson: rawInput,
-      daemonUrl: `http://127.0.0.1:39397/api/ingest/${source}`,
-      daemonTimeoutMs,
-      failOpen,
-    });
+  const result = await runManagedHookCommand({
+    source,
+    eventJson: rawInput,
+    daemonUrl: daemonUrl(`/api/ingest/${source}`, options.env),
+    daemonTimeoutMs: DEFAULT_DAEMON_TIMEOUT_MS,
+    failOpen,
+  });
 
-    if (failOpen && !result.delivered) {
-      const storage = createStorage({ appDir: options.appDir });
-      await storage.enqueueSpool(source, parsed);
-    }
-
-    return result;
+  if (failOpen && !result.delivered) {
+    const storage = createStorage({ appDir: options.appDir });
+    await storage.enqueueSpool(source, parsed);
   }
 
-  const storage = createStorage({ appDir: options.appDir });
-  const result = await ingestPayload(storage, source, parsed);
-
-  return { ok: true, rawMemoryIds: result.rawMemoryIds };
+  return result;
 }
 
 function readOptionValue(argv: string[], name: string): string | undefined {
   const index = argv.indexOf(name);
   return index >= 0 ? argv[index + 1] : undefined;
-}
-
-function readPositiveIntegerOption(argv: string[], name: string): number | undefined {
-  const value = readOptionValue(argv, name);
-  if (!value) {
-    return undefined;
-  }
-
-  const parsed = Number.parseInt(value, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 async function readAll(stream: Readable): Promise<string> {

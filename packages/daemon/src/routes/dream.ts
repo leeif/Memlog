@@ -12,9 +12,28 @@ export interface DreamResponseOptions {
   env: Record<string, string | undefined>;
   now?: string;
   model?: DreamingModel;
+  dryRun?: boolean;
 }
 
 export async function generateDreamResponse(options: DreamResponseOptions): Promise<Record<string, unknown>> {
+  if (options.dryRun) {
+    const config = await loadMemoryConfig(options.appDir);
+    const result = await runDreaming({
+      appDir: options.appDir,
+      storage: options.storage,
+      config,
+      model: options.model ?? defaultDreamingModel(),
+      now: options.now,
+      dryRun: true,
+    });
+    return {
+      ok: true,
+      status: "dry_run",
+      wouldConsume: result.consumedRawMemoryIds.length,
+      rawMemoryIds: result.consumedRawMemoryIds,
+    };
+  }
+
   const modelStatus = await getModelStatus({ appDir: options.appDir, env: options.env });
   if (modelStatus.status !== "configured" && options.env.MEMORYFORHUMAN_TEST_MODEL !== "enabled" && !options.model) {
     return { ok: false, status: "model_not_configured" };

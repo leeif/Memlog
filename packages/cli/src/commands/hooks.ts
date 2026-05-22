@@ -10,19 +10,52 @@ export interface HooksInstallResult {
   error?: string;
 }
 
+export interface HookListItem {
+  source: Source;
+  displayName: string;
+  detected: boolean;
+  installed: boolean;
+  installable: boolean;
+  configPath: string;
+}
+
+export interface HooksListResult {
+  ok: boolean;
+  adapters: HookListItem[];
+}
+
 const installableV1Sources: Source[] = ["opencode"];
 
 export function listInstallableHookSources(): Source[] {
   return [...installableV1Sources];
 }
 
-export async function runHooksInstallCommand(options: { configDir: string; isTTY: boolean; sources?: Source[] }): Promise<HooksInstallResult> {
+export async function runHooksListCommand(options: { configDir: string }): Promise<HooksListResult> {
+  const adapters = await Promise.all(getSupportedAdapters().map((adapter) => adapter.detect({ configDir: options.configDir })));
+
+  return {
+    ok: true,
+    adapters: adapters.map((adapter) => ({ ...adapter, installable: installableV1Sources.includes(adapter.source) })),
+  };
+}
+
+export function formatHooksList(result: HooksListResult): string {
+  const lines = ["Adapter      Detected  Installed  Installable", "---------------------------------------------"];
+
+  for (const adapter of result.adapters) {
+    lines.push(`${adapter.source.padEnd(12)} ${yesNo(adapter.detected).padEnd(9)} ${yesNo(adapter.installed).padEnd(10)} ${yesNo(adapter.installable)}`);
+  }
+
+  return `${lines.join("\n")}\n`;
+}
+
+export async function runHooksInstallCommand(options: { configDir: string; isTTY: boolean; sources?: Source[]; cliBinPath?: string }): Promise<HooksInstallResult> {
   if (options.sources && options.sources.length > 0) {
     const unsupported = options.sources.filter((source) => !installableV1Sources.includes(source));
     if (unsupported.length > 0) {
       return { ok: false, error: `unsupported_source:${unsupported.join(",")}` };
     }
-    const installResults = await installHooks({ configDir: options.configDir, sources: options.sources });
+    const installResults = await installHooks({ configDir: options.configDir, sources: options.sources, cliBinPath: options.cliBinPath });
     return { ok: true, installed: installResults.map((result) => result.source) };
   }
 
@@ -72,7 +105,7 @@ export async function runHooksInstallCommand(options: { configDir: string; isTTY
     return { ok: false, cancelled: true };
   }
 
-  const installResults = await installHooks({ configDir: options.configDir, sources: selected });
+  const installResults = await installHooks({ configDir: options.configDir, sources: selected, cliBinPath: options.cliBinPath });
 
   const summary = installResults
     .map((result) => `${result.source} → ${result.configPath}${result.changed ? "" : " (no changes)"}`)
@@ -81,4 +114,8 @@ export async function runHooksInstallCommand(options: { configDir: string; isTTY
 
   clack.outro(`Installed hooks for: ${selected.join(", ")}`);
   return { ok: true, installed: selected };
+}
+
+function yesNo(value: boolean): string {
+  return value ? "yes" : "no";
 }

@@ -1,5 +1,6 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import type { HookAdapter } from "../index.js";
 
@@ -7,6 +8,10 @@ const SOURCE = "opencode" as const;
 const DISPLAY_NAME = "OpenCode";
 const PLUGIN_FILENAME = "memoryforhuman.ts";
 const MANAGED_MARKER = "memoryforhuman managed plugin";
+const PLUGIN_TEMPLATE_PATHS = [
+  fileURLToPath(new URL("../../../cli/static/opencode/memoryforhuman.ts", import.meta.url)),
+  fileURLToPath(new URL("../static/opencode/memoryforhuman.ts", import.meta.url)),
+];
 
 export const opencodeAdapter: HookAdapter = {
   source: SOURCE,
@@ -30,7 +35,7 @@ export const opencodeAdapter: HookAdapter = {
     const writeText = options.writeText ?? defaultWriteText;
 
     const pluginBefore = await readTextIfExists(paths.pluginFile);
-    const pluginAfter = renderPluginFile();
+    const pluginAfter = await renderPluginFile(options.cliBinPath);
     let changed = false;
 
     if (pluginBefore !== pluginAfter) {
@@ -102,33 +107,19 @@ function opencodeConfigPath(configDir: string): string {
   return opencodePaths(configDir).opencodeJson;
 }
 
-function renderPluginFile(): string {
-  return `// ${MANAGED_MARKER} — do not edit by hand. Regenerate via \`memoryforhuman hooks install\`.
-// This plugin forwards selected OpenCode session events to the local memoryforhuman daemon.
-import type { Plugin } from "@opencode-ai/plugin";
+async function renderPluginFile(cliBinPath?: string): Promise<string> {
+  const runner = cliBinPath ? `node ${JSON.stringify(cliBinPath)}` : "memoryforhuman";
+  const template = await readPluginTemplate();
+  return template.replace("{{RUNNER}}", runner);
+}
 
-const memoryforhuman: Plugin = async ({ $ }) => {
-  const ingest = async (event: string, input: unknown) => {
-    const payload = JSON.stringify({ event, input });
-    try {
-      await $\`echo \${payload} | memoryforhuman ingest --source opencode --event-json - --daemon-timeout-ms 750 --fail-open\`.quiet();
-    } catch {
-      // fail-open: ingestion failures must never block the agent loop.
-    }
-  };
+async function readPluginTemplate(): Promise<string> {
+  for (const path of PLUGIN_TEMPLATE_PATHS) {
+    const contents = await readTextIfExists(path);
+    if (contents) return contents;
+  }
 
-  return {
-    "session.idle": async (input) => {
-      await ingest("session.idle", input);
-    },
-    "session.updated": async (input) => {
-      await ingest("session.updated", input);
-    },
-  };
-};
-
-export default memoryforhuman;
-`;
+  throw new Error(`missing_opencode_plugin_template:${PLUGIN_TEMPLATE_PATHS.join(",")}`);
 }
 
 async function pluginFileIsManaged(path: string): Promise<boolean> {

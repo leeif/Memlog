@@ -226,6 +226,36 @@ describe("dreaming tag pipeline", () => {
     await expect(readFile(join(appDir, "digests", "now.md"), "utf8")).resolves.toContain("week: 2026-W21");
   });
 
+  it("dry-run reports raw ids without invoking model, writing files, or advancing watermark", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    const config = { ...DEFAULT_MEMORY_CONFIG, raw: { ...DEFAULT_MEMORY_CONFIG.raw, shard_max_lines: 1 } };
+    await storage.appendRawMemory(rawMemory("raw-dry-001", { content: "first" }), config);
+    await storage.appendRawMemory(rawMemory("raw-dry-002", { content: "second" }), config);
+    const extract = vi.fn(async () => {
+      throw new Error("model must not be called in dry-run");
+    });
+
+    const result = await runDreaming({
+      appDir,
+      storage,
+      config,
+      model: {
+        extract,
+        normalizeTags: async () => { throw new Error("normalizeTags must not be called"); },
+        detectUpdates: async () => { throw new Error("detectUpdates must not be called"); },
+      },
+      now: "2026-05-20T02:00:00.000Z",
+      dryRun: true,
+    });
+
+    expect(result.dryRun).toBe(true);
+    expect(result.consumedRawMemoryIds).toEqual(["raw-dry-001", "raw-dry-002"]);
+    expect(extract).not.toHaveBeenCalled();
+    expect(await storage.readWatermark()).toBeUndefined();
+    await expect(readFile(join(appDir, "digests", "now.md"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
   it("calculates daily and weekly scheduler next-run times without cron parsing", () => {
     expect(requiredDate(calculateNextDreamRun({ schedule: "daily", scheduleTime: "03:00", now: "2026-05-20T02:00:00.000Z" })).toISOString()).toBe("2026-05-20T03:00:00.000Z");
     expect(requiredDate(calculateNextDreamRun({ schedule: "daily", scheduleTime: "03:00", now: "2026-05-20T04:00:00.000Z" })).toISOString()).toBe("2026-05-21T03:00:00.000Z");

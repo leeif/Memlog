@@ -24,6 +24,7 @@ export interface HookAdapter {
 export interface AdapterOptions {
   configDir: string;
   writeText?: WriteText;
+  cliBinPath?: string;
 }
 
 export type WriteText = (path: string, contents: string) => Promise<void>;
@@ -71,6 +72,7 @@ export interface InstallHooksOptions {
   configDir: string;
   sources: Source[];
   writeText?: WriteText;
+  cliBinPath?: string;
 }
 
 const adapters = [
@@ -101,7 +103,7 @@ export async function installHooks(options: InstallHooksOptions): Promise<HookIn
   const results: HookInstallResult[] = [];
 
   for (const source of options.sources) {
-    results.push(await requireAdapter(source).install({ configDir: options.configDir, writeText: options.writeText }));
+    results.push(await requireAdapter(source).install({ configDir: options.configDir, writeText: options.writeText, cliBinPath: options.cliBinPath }));
   }
 
   return results;
@@ -155,7 +157,7 @@ function requireAdapter(source: Source): HookAdapter {
 function managedBlock(source: Source): string {
   return [
     "// BEGIN MEMORY FOR HUMAN",
-    JSON.stringify({ command: `memoryforhuman ingest --source ${source} --event-json - --daemon-timeout-ms 750 --fail-open` }, null, 2),
+    JSON.stringify({ command: `memoryforhuman ingest --source ${source} --event-json -` }, null, 2),
     "// END MEMORY FOR HUMAN",
     "",
   ].join("\n");

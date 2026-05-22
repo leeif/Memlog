@@ -71,4 +71,19 @@ describe("daemon dream API", () => {
     expect(dream.statusCode).toBe(200);
     expect(dream.json()).toMatchObject({ ok: false, status: "model_not_configured" });
   });
+
+  it("dry-run reports count without model config, without holding lock, without advancing watermark", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    const config = { ...DEFAULT_MEMORY_CONFIG, raw: { ...DEFAULT_MEMORY_CONFIG.raw, shard_max_lines: 1 } };
+    await saveMemoryConfig(appDir, config);
+    await storage.appendRawMemory(rawMemory("raw-dry-daemon"), config);
+    const server = createDaemonServer({ storage, appDir, env: {} });
+
+    const response = await server.inject({ method: "POST", url: "/api/dream?dry_run=true" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ ok: true, status: "dry_run", wouldConsume: 1, rawMemoryIds: ["raw-dry-daemon"] });
+    expect(await storage.readWatermark()).toBeUndefined();
+  });
 });

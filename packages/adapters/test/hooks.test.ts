@@ -41,14 +41,15 @@ describe("source hook adapters", () => {
     expect(contents).toContain("memoryforhuman ingest --source cursor --event-json -");
   });
 
-  it("generates hook command that fails fast and does not block source agents", async () => {
+  it("uses the CLI default daemon timeout and fail-open behavior", async () => {
     const configDir = await createTempConfigDir();
 
     await installHooks({ configDir, sources: ["cursor"] });
 
     const contents = await readFile(join(configDir, "cursor", "hooks.json"), "utf8");
-    expect(contents).toContain("--daemon-timeout-ms 750");
-    expect(contents).toContain("--fail-open");
+    expect(contents).toContain("memoryforhuman ingest --source cursor --event-json -");
+    expect(contents).not.toContain("--daemon-timeout-ms");
+    expect(contents).not.toContain("--fail-open");
   });
 
   it("preserves existing user configuration when installing and uninstalling managed hooks", async () => {

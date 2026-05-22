@@ -10,6 +10,10 @@ import { startDaemonServer } from "../../../daemon/src/server.js";
 export interface StartDaemonResult {
   ok: boolean;
   pid?: number;
+  host?: string;
+  port?: number;
+  listenAddress?: string;
+  recentLogs?: string[];
   error?: string;
 }
 
@@ -21,14 +25,44 @@ export interface StopDaemonResult {
 export interface DaemonStatusResult {
   running: boolean;
   pid?: number;
+  host?: string;
   port?: number;
+  listenAddress?: string;
+  startedAt?: string;
+  uptimeMs?: number;
+  logFile?: string;
+  recentLogs?: string[];
 }
 
+export interface DaemonConnectionOptions {
+  port?: number;
+  host?: string;
+}
+
+export type DaemonDisplayState = "started" | "stopped" | "not running" | "running";
+
 const DAEMON_PORT = 39397;
+const DAEMON_HOST = "127.0.0.1";
 const STARTUP_DELAY_MS = 1_500;
 const STATUS_TIMEOUT_MS = 1_000;
 
-export async function startDaemon(appDir: string): Promise<StartDaemonResult> {
+export function resolveDaemonConnection(env: Record<string, string | undefined> = process.env): Required<DaemonConnectionOptions> {
+  return {
+    host: env.MEMORYFORHUMAN_DAEMON_HOST ?? DAEMON_HOST,
+    port: readPort(env.MEMORYFORHUMAN_DAEMON_PORT) ?? DAEMON_PORT,
+  };
+}
+
+export function daemonUrl(path: string, env: Record<string, string | undefined> = process.env): string {
+  const { host, port } = resolveDaemonConnection(env);
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `http://${host}:${port}${normalizedPath}`;
+}
+
+export async function startDaemon(appDir: string, connection: DaemonConnectionOptions = {}): Promise<StartDaemonResult> {
+  const defaults = resolveDaemonConnection();
+  const host = connection.host ?? defaults.host;
+  const port = connection.port ?? defaults.port;
   const pidFilePath = getPidFilePath(appDir);
   const existingPid = readPidFile(pidFilePath);
 
@@ -46,7 +80,7 @@ export async function startDaemon(appDir: string): Promise<StartDaemonResult> {
 
   try {
     const childPath = await resolveDaemonChildPath();
-    const child = spawn(process.execPath, [childPath, appDir], {
+    const child = spawn(process.execPath, [childPath, appDir, String(port), host], {
       detached: true,
       stdio: ["ignore", logFd, logFd],
     });
@@ -64,7 +98,15 @@ export async function startDaemon(appDir: string): Promise<StartDaemonResult> {
     }
 
     writePidFile(pidFilePath, child.pid);
-    return { ok: true, pid: child.pid };
+    const status = await daemonStatus(appDir, { port, host });
+    return {
+      ok: true,
+      pid: child.pid,
+      host: status.host ?? host,
+      port: status.port ?? port,
+      listenAddress: status.listenAddress ?? `http://${host}:${port}`,
+      recentLogs: status.recentLogs ?? readRecentLogLines(getLogFilePath(appDir)),
+    };
   } finally {
     closeSync(logFd);
   }
@@ -93,7 +135,10 @@ export async function stopDaemon(appDir: string): Promise<StopDaemonResult> {
   return { ok: true };
 }
 
-export async function daemonStatus(appDir: string): Promise<DaemonStatusResult> {
+export async function daemonStatus(appDir: string, connection: DaemonConnectionOptions = {}): Promise<DaemonStatusResult> {
+  const defaults = resolveDaemonConnection();
+  const host = connection.host ?? defaults.host;
+  const port = connection.port ?? defaults.port;
   const pidFilePath = getPidFilePath(appDir);
   const pid = readPidFile(pidFilePath);
 
@@ -110,7 +155,7 @@ export async function daemonStatus(appDir: string): Promise<DaemonStatusResult> 
   const timeout = setTimeout(() => controller.abort(), STATUS_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`http://127.0.0.1:${DAEMON_PORT}/api/status`, {
+    const response = await fetch(`http://${host}:${port}/api/status`, {
       method: "GET",
       signal: controller.signal,
     });
@@ -119,7 +164,18 @@ export async function daemonStatus(appDir: string): Promise<DaemonStatusResult> 
       return { running: false };
     }
 
-    return { running: true, pid, port: DAEMON_PORT };
+    const body = await response.json() as Partial<DaemonStatusResult>;
+    return {
+      running: true,
+      pid,
+      host: body.host ?? host,
+      port: body.port ?? port,
+      listenAddress: body.listenAddress ?? `http://${host}:${port}`,
+      startedAt: body.startedAt,
+      uptimeMs: body.uptimeMs,
+      logFile: body.logFile,
+      recentLogs: body.recentLogs ?? readRecentLogLines(getLogFilePath(appDir)),
+    };
   } catch {
     return { running: false };
   } finally {
@@ -131,12 +187,61 @@ export async function startDaemonCommand(appDir: string): Promise<void> {
   await startDaemonServer({ appDir, storage: createStorage({ appDir }) });
 }
 
+export function formatDaemonStateLine(state: DaemonDisplayState, details: { pid?: number; uptimeMs?: number } = {}): string {
+  if (state === "running") {
+    const pid = details.pid ? `pid ${details.pid}` : "pid unknown";
+    return `Daemon:      running (${pid}, uptime ${formatDuration(details.uptimeMs ?? 0)})`;
+  }
+
+  if (state === "started") {
+    return details.pid ? `Daemon:      started (pid ${details.pid})` : "Daemon:      started";
+  }
+
+  return `Daemon:      ${state}`;
+}
+
+export function formatDaemonStatusOutput(details: { pid?: number; uptimeMs?: number; recentLogs?: string[] }): string {
+  const lines = [formatDaemonStateLine("running", { pid: details.pid, uptimeMs: details.uptimeMs })];
+  const recentLogs = details.recentLogs?.slice(-10) ?? [];
+
+  if (recentLogs.length > 0) {
+    lines.push("", "---------- recent logs ----------", ...recentLogs);
+  }
+
+  return `${lines.join("\n")}\n`;
+}
+
+function formatDuration(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1_000));
+  const hours = Math.floor(totalSeconds / 3_600);
+  const minutes = Math.floor((totalSeconds % 3_600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (hours > 0) return `${hours}h${minutes}m${seconds}s`;
+  if (minutes > 0) return `${minutes}m${seconds}s`;
+  return `${seconds}s`;
+}
+
+function readPort(value: string | undefined): number | undefined {
+  if (!value) return undefined;
+  const port = Number.parseInt(value, 10);
+  return Number.isInteger(port) && port > 0 && port <= 65_535 ? port : undefined;
+}
+
 function getPidFilePath(appDir: string): string {
   return join(appDir, "daemon.pid");
 }
 
 function getLogFilePath(appDir: string): string {
   return join(appDir, "log", "daemon-bootstrap.log");
+}
+
+function readRecentLogLines(path: string, maxLines = 20): string[] {
+  try {
+    return readFileSync(path, "utf8").trimEnd().split("\n").filter(Boolean).slice(-maxLines);
+  } catch {
+    return [];
+  }
 }
 
 function readPidFile(pidFilePath: string): number | undefined {

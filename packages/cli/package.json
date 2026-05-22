@@ -8,7 +8,8 @@
   "main": "dist/entry.js",
   "files": [
     "memoryforhuman.mjs",
-    "dist"
+    "dist",
+    "static"
   ],
   "engines": {
     "node": ">=20"

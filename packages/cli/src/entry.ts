@@ -1,13 +1,19 @@
 #!/usr/bin/env node
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
 import process from "node:process";
+import type { Readable } from "node:stream";
 
 import {
   runHooksInstallCommand,
+  runHooksListCommand,
+  formatHooksList,
   runIngestCommand,
   runDreamCommand,
+  formatDaemonStateLine,
+  formatDaemonStatusOutput,
   startDaemon,
   stopDaemon,
   daemonStatus,
@@ -22,7 +28,7 @@ Usage:
 Commands:
   daemon start|stop|status          Manage the local daemon HTTP server
   ingest --source <s> --event-json -  Ingest a JSON event from stdin
-  dream                              Run memory dreaming now
+  dream [--local] [--dry-run]       Run memory dreaming now (--dry-run reports what would be consumed)
   models                            Configure AI provider credentials
   hooks install                     Install hook adapters for supported sources
 
@@ -57,15 +63,24 @@ Usage:
   memoryforhuman hooks <subcommand>
 
 Subcommands:
-  install               Install hooks for supported sources
+   install               Install hooks for supported sources
+   list                  List supported adapters and hook status
 `;
 
-function resolveAppDir(argv: string[]): string {
+interface MainOptions {
+  env?: Record<string, string | undefined>;
+  stdin?: Readable;
+  stdout?: { isTTY?: boolean; write: (chunk: string) => unknown };
+  stderr?: { write: (chunk: string) => unknown };
+  cliBinPath?: string;
+}
+
+function resolveAppDir(argv: string[], env: Record<string, string | undefined>): string {
   const index = argv.indexOf("--app-dir");
   if (index >= 0 && argv[index + 1]) {
     return argv[index + 1]!;
   }
-  return process.env.MEMORYFORHUMAN_APP_DIR ?? join(homedir(), ".memoryforhuman");
+  return env.MEMORYFORHUMAN_APP_DIR ?? join(homedir(), ".memoryforhuman");
 }
 
 function stripGlobalFlags(argv: string[]): string[] {
@@ -80,17 +95,22 @@ function stripGlobalFlags(argv: string[]): string[] {
   return out;
 }
 
-async function main(rawArgv: string[]): Promise<number> {
+export async function main(rawArgv: string[], options: MainOptions = {}): Promise<number> {
+  const env = options.env ?? process.env;
+  const stdin = options.stdin ?? process.stdin;
+  const stdout = options.stdout ?? process.stdout;
+  const stderr = options.stderr ?? process.stderr;
+
   if (rawArgv.length === 0 || rawArgv[0] === "-h" || rawArgv[0] === "--help") {
-    process.stdout.write(HELP_TEXT);
+    stdout.write(HELP_TEXT);
     return 0;
   }
   if (rawArgv[0] === "-v" || rawArgv[0] === "--version") {
-    process.stdout.write("memoryforhuman 0.0.0\n");
+    stdout.write("memoryforhuman 0.0.0\n");
     return 0;
   }
 
-  const appDir = resolveAppDir(rawArgv);
+  const appDir = resolveAppDir(rawArgv, env);
   mkdirSync(appDir, { recursive: true });
   const argv = stripGlobalFlags(rawArgv);
   const [command, ...rest] = argv;
@@ -99,7 +119,7 @@ async function main(rawArgv: string[]): Promise<number> {
     case "daemon": {
       const subcommand = rest[0];
       if (!subcommand || subcommand === "-h" || subcommand === "--help") {
-        process.stdout.write(DAEMON_HELP_TEXT);
+        stdout.write(DAEMON_HELP_TEXT);
         return 0;
       }
 
@@ -107,13 +127,13 @@ async function main(rawArgv: string[]): Promise<number> {
         case "start": {
           const result = await startDaemon(appDir);
           if (result.ok) {
-            process.stdout.write(`started pid=${result.pid}\n`);
+            stdout.write(`${formatDaemonStateLine("started", { pid: result.pid })}\n`);
             return 0;
           } else {
             if (result.error === "already_running") {
-              process.stderr.write(`Error: daemon already running\n`);
+              stderr.write(`Error: daemon already running\n`);
             } else {
-              process.stderr.write(`Error: failed to start daemon\n`);
+              stderr.write(`Error: failed to start daemon\n`);
             }
             return 1;
           }
@@ -122,10 +142,10 @@ async function main(rawArgv: string[]): Promise<number> {
         case "stop": {
           const result = await stopDaemon(appDir);
           if (result.ok) {
-            process.stdout.write(`stopped\n`);
+            stdout.write(`${formatDaemonStateLine("stopped")}\n`);
             return 0;
           } else {
-            process.stderr.write(`Error: daemon not running\n`);
+            stderr.write(`Error: daemon not running\n`);
             return 1;
           }
         }
@@ -133,15 +153,15 @@ async function main(rawArgv: string[]): Promise<number> {
         case "status": {
           const result = await daemonStatus(appDir);
           if (result.running) {
-            process.stdout.write(`running pid=${result.pid} port=${result.port}\n`);
+            stdout.write(formatDaemonStatusOutput({ pid: result.pid, uptimeMs: result.uptimeMs, recentLogs: result.recentLogs }));
           } else {
-            process.stdout.write(`stopped\n`);
+            stdout.write(`${formatDaemonStateLine("not running")}\n`);
           }
           return 0;
         }
 
         default: {
-          process.stderr.write(`Unknown daemon subcommand: ${subcommand}\n\n${DAEMON_HELP_TEXT}`);
+          stderr.write(`Unknown daemon subcommand: ${subcommand}\n\n${DAEMON_HELP_TEXT}`);
           return 2;
         }
       }
@@ -151,22 +171,23 @@ async function main(rawArgv: string[]): Promise<number> {
       const result = await runIngestCommand({
         appDir,
         argv: rest,
-        stdin: process.stdin,
+        stdin,
+        env,
       });
-      process.stdout.write(`${JSON.stringify(result)}\n`);
+      stdout.write(`${JSON.stringify(result)}\n`);
       return result.ok ? 0 : 1;
     }
 
     case "dream": {
-      const result = await runDreamCommand({ appDir, argv: rest });
-      process.stdout.write(`${JSON.stringify(result)}\n`);
+      const result = await runDreamCommand({ appDir, argv: rest, env });
+      stdout.write(`${JSON.stringify(result)}\n`);
       return result.ok ? 0 : 1;
     }
 
     case "models": {
       const result = await runModelsCommand({
         appDir,
-        isTTY: process.stdout.isTTY ?? false,
+        isTTY: stdout.isTTY ?? false,
       });
       return result.ok ? 0 : 1;
     }
@@ -174,35 +195,49 @@ async function main(rawArgv: string[]): Promise<number> {
     case "hooks": {
       const subcommand = rest[0];
       if (!subcommand || subcommand === "-h" || subcommand === "--help") {
-        process.stdout.write(HOOKS_HELP_TEXT);
+        stdout.write(HOOKS_HELP_TEXT);
         return 0;
       }
 
-      if (subcommand !== "install") {
-        process.stderr.write(`Unknown hooks subcommand: ${subcommand}\n\n${HOOKS_HELP_TEXT}`);
-        return 2;
-      }
+      const configDir = env.MEMORYFORHUMAN_CONFIG_DIR ?? homedir();
 
-      const configDir = process.env.MEMORYFORHUMAN_CONFIG_DIR ?? homedir();
-      const result = await runHooksInstallCommand({
-        configDir,
-        isTTY: process.stdout.isTTY ?? false,
-        sources: rest[1] ? [rest[1] as never] : undefined,
-      });
-      return result.ok ? 0 : 1;
+      switch (subcommand) {
+        case "install": {
+          const result = await runHooksInstallCommand({
+            configDir,
+            isTTY: stdout.isTTY ?? false,
+            sources: rest[1] ? [rest[1] as never] : undefined,
+            cliBinPath: options.cliBinPath ? resolve(options.cliBinPath) : process.argv[1] ? resolve(process.argv[1]) : undefined,
+          });
+          return result.ok ? 0 : 1;
+        }
+
+        case "list": {
+          const result = await runHooksListCommand({ configDir });
+          stdout.write(formatHooksList(result));
+          return 0;
+        }
+
+        default: {
+          stderr.write(`Unknown hooks subcommand: ${subcommand}\n\n${HOOKS_HELP_TEXT}`);
+          return 2;
+        }
+      }
     }
 
     default: {
-      process.stderr.write(`Unknown command: ${command}\n\n${HELP_TEXT}`);
+      stderr.write(`Unknown command: ${command}\n\n${HELP_TEXT}`);
       return 2;
     }
   }
 }
 
-main(process.argv.slice(2)).then(
-  (code) => process.exit(code),
-  (error) => {
-    process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
-    process.exit(1);
-  },
-);
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  main(process.argv.slice(2)).then(
+    (code) => process.exit(code),
+    (error) => {
+      process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+      process.exit(1);
+    },
+  );
+}

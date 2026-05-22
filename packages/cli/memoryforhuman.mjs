@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Launcher for the memoryforhuman CLI.
-// Modeled on openclaw.mjs: enforce Node version, then hand off to the bundled
-// entry inside ./dist/entry.js.
+// Enforces Node version, then hands off to the bundled entry inside ./dist/.
 
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -35,17 +34,18 @@ async function maybeRunDaemonSubcommand(argv) {
     return false;
   }
 
-  const { daemonStatus, startDaemon, stopDaemon } = await import("./dist/daemon.js");
+  const { daemonStatus, formatDaemonStateLine, formatDaemonStatusOutput, resolveDaemonConnection, startDaemon, stopDaemon } = await import("./dist/daemon.js");
   const appDir = resolveAppDir(argv);
+  const connection = resolveDaemonConnection(process.env);
 
   if (subcommand === "start") {
-    const result = await startDaemon(appDir);
+    const result = await startDaemon(appDir, connection);
     if (!result.ok) {
       process.stderr.write(`${result.error}\n`);
       process.exit(1);
     }
 
-    process.stdout.write(`started pid=${result.pid}\n`);
+    process.stdout.write(`${formatDaemonStateLine("started", { pid: result.pid })}\n`);
     return true;
   }
 
@@ -56,24 +56,25 @@ async function maybeRunDaemonSubcommand(argv) {
       process.exit(1);
     }
 
-    process.stdout.write("stopped\n");
+    process.stdout.write(`${formatDaemonStateLine("stopped")}\n`);
     return true;
   }
 
-  const result = await daemonStatus(appDir);
+  const result = await daemonStatus(appDir, connection);
   if (!result.running) {
-    process.stdout.write("stopped\n");
+    process.stdout.write(`${formatDaemonStateLine("not running")}\n`);
     return true;
   }
 
-  process.stdout.write(`running pid=${result.pid} port=${result.port}\n`);
+  process.stdout.write(formatDaemonStatusOutput({ pid: result.pid, uptimeMs: result.uptimeMs, recentLogs: result.recentLogs }));
   return true;
 }
 
 try {
   const handled = await maybeRunDaemonSubcommand(process.argv.slice(2));
   if (!handled) {
-    await import("./dist/entry.js");
+    const { main } = await import("./dist/entry.js");
+    process.exit(await main(process.argv.slice(2)));
   }
 } catch (error) {
   process.stderr.write(`memoryforhuman failed to start: ${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);

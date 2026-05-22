@@ -34,12 +34,14 @@ export interface RunDreamingOptions {
   now?: string;
   digestTagLimit?: number;
   writeTagEntry?: typeof writeTagEntry;
+  dryRun?: boolean;
 }
 
 export interface RunDreamingResult {
   consumedRawMemoryIds: string[];
   updatedTags: string[];
   digestPath?: string;
+  dryRun?: boolean;
 }
 
 export interface WeightIncrementOptions {
@@ -63,7 +65,15 @@ export async function runDreaming(options: RunDreamingOptions): Promise<RunDream
   const closedRecords = await closedRawMemoryRecords(options.storage, config, lastConsumedId);
 
   if (closedRecords.length === 0) {
-    return { consumedRawMemoryIds: [], updatedTags: [] };
+    return { consumedRawMemoryIds: [], updatedTags: [], ...(options.dryRun ? { dryRun: true } : {}) };
+  }
+
+  if (options.dryRun) {
+    return {
+      consumedRawMemoryIds: closedRecords.map((record) => record.id),
+      updatedTags: [],
+      dryRun: true,
+    };
   }
 
   const memories = await options.storage.readRawMemoriesFromIndex(closedRecords);

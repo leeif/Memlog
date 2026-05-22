@@ -11,6 +11,7 @@ import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
 import { getDaemonStatus } from "./routes/status.js";
 import { ingestPayload, isJsonRecord, parseSource, UnsupportedIngestSourceError } from "./routes/ingest.js";
 import { generateDreamResponse } from "./routes/dream.js";
+import { readRecentLogLines } from "./logs.js";
 
 export interface CreateDaemonServerOptions {
   storage: LocalStorage;
@@ -18,11 +19,17 @@ export interface CreateDaemonServerOptions {
   env?: Record<string, string | undefined>;
   summarize?: Summarize;
   logger?: Logger;
+  startedAt?: string;
+  host?: string;
+  port?: number;
 }
 
 export function createDaemonServer(options: CreateDaemonServerOptions): FastifyInstance {
   const server = Fastify({ logger: false });
   const log = options.logger;
+  const host = options.host ?? DEFAULT_PRIVILEGED_API_HOST;
+  const port = options.port ?? 39397;
+  const startedAt = options.startedAt ?? new Date().toISOString();
 
   if (log) {
     server.addHook("onRequest", async (req) => {
@@ -36,7 +43,13 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
     });
   }
 
-  server.get("/api/status", async () => getDaemonStatus());
+  server.get("/api/status", async () => getDaemonStatus({
+    host,
+    port,
+    startedAt,
+    logFile: log?.filePath(),
+    recentLogs: await readRecentLogLines(log?.filePath()),
+  }));
 
   server.get("/api/models", async () => {
     return getModelsResponse({ appDir: options.appDir ?? process.cwd(), env: options.env ?? process.env });
@@ -68,6 +81,7 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
       throw error;
     }
     recordHookSuccess({ storage: options.storage, source });
+    log?.info(`ingest source=${source} rawMemoryIds=${result.rawMemoryIds.join(",")} count=${result.rawMemoryIds.length} rawPayload=${JSON.stringify(payload)}`);
     return reply.send({ ok: true, rawMemoryIds: result.rawMemoryIds });
   });
 
@@ -80,18 +94,25 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
     return reply.code(410).send(deprecatedJournalResponse());
   });
 
-  server.post("/api/dream", async () => generateDreamResponse({
-    appDir: options.appDir ?? process.cwd(),
-    storage: options.storage,
-    env: options.env ?? process.env,
-  }));
+  server.post("/api/dream", async (request) => {
+    const query = request.query as { dry_run?: string } | undefined;
+    const dryRun = query?.dry_run === "true" || query?.dry_run === "1";
+    return generateDreamResponse({
+      appDir: options.appDir ?? process.cwd(),
+      storage: options.storage,
+      env: options.env ?? process.env,
+      dryRun,
+    });
+  });
 
   return server;
 }
 
 
 export async function startDaemonServer(options: CreateDaemonServerOptions & { port?: number; host?: string }): Promise<FastifyInstance> {
-  const server = createDaemonServer(options);
-  await server.listen({ host: options.host ?? DEFAULT_PRIVILEGED_API_HOST, port: options.port ?? 39397 });
+  const host = options.host ?? DEFAULT_PRIVILEGED_API_HOST;
+  const port = options.port ?? 39397;
+  const server = createDaemonServer({ ...options, host, port });
+  await server.listen({ host, port });
   return server;
 }

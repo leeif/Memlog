@@ -6,12 +6,37 @@ import { describe, expect, it } from "vitest";
 
 import { createStorage } from "../../storage/src/index.js";
 import { createDaemonServer } from "../src/server.js";
+import type { Logger } from "../../core/src/index.js";
 
 async function createTempAppDir(): Promise<string> {
   return mkdtemp(join(tmpdir(), "memoryforhuman-daemon-"));
 }
 
 describe("daemon ingest API", () => {
+  it("writes an info log for successful OpenCode ingest", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    const messages: string[] = [];
+    const logger = memoryLogger(messages);
+    const server = createDaemonServer({ storage, logger });
+
+    const response = await server.inject({
+      method: "POST",
+      url: "/api/ingest/opencode",
+      payload: {
+        event: "session.updated",
+        input: {
+          sessionID: "s-log",
+          messages: [{ id: "m-log", role: "user", parts: [{ type: "text", text: "log me" }] }],
+        },
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(messages.join("\n")).toContain("ingest source=opencode rawMemoryIds=raw-opencode-m-log count=1");
+    expect(messages.join("\n")).toContain('rawPayload={"event":"session.updated","input":{"sessionID":"s-log","messages":[{"id":"m-log","role":"user","parts":[{"type":"text","text":"log me"}]}]}}');
+  });
+
   it("rejects Claude Code ingest in OpenCode-only v1 mode", async () => {
     const storage = createStorage({ appDir: await createTempAppDir() });
     const server = createDaemonServer({ storage });
@@ -127,3 +152,15 @@ describe("daemon ingest API", () => {
     expect((valid.json() as { rawMemoryIds: string[] }).rawMemoryIds).toHaveLength(1);
   });
 });
+
+function memoryLogger(messages: string[]): Logger {
+  return {
+    level: "info",
+    debug: (...args) => messages.push(args.join(" ")),
+    info: (...args) => messages.push(args.join(" ")),
+    warn: (...args) => messages.push(args.join(" ")),
+    error: (...args) => messages.push(args.join(" ")),
+    filePath: () => "/tmp/memoryforhuman-test.log",
+    close: async () => undefined,
+  };
+}
