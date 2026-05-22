@@ -220,7 +220,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/digest-format.test.ts && pnpm typecheck`
 
-### Task RLLM9: New runDreaming orchestrator and daemon/CLI integration
+### Task RLLM9: ✅ DONE New runDreaming orchestrator and daemon/CLI integration
 
 **Files:**
 - Create: `packages/memory/src/dreaming/index.ts`

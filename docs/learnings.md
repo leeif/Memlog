@@ -153,3 +153,9 @@
 - **Gotcha**: POSIX rename can overwrite an existing archive; use exclusive file creation (`flag: "wx"`) with numeric suffix fallback to satisfy no-overwrite archive semantics.
 - **Codebase note**: `digests/now.md` and `digests/YYYY-WNN[-N].md` remain the only digest outputs for this slice; no provider adapters are imported by digest renderer or builder.
 - **Evaluator insight**: RLLM8 passed with scoped digest tests, full regression, typecheck, build, AC/SDD checks, no stubs, and fake-provider-only narrative generation.
+
+### Task RLLM9: New runDreaming orchestrator and daemon/CLI integration — PASS
+- **Pattern**: Route all daemon dreaming through `packages/memory/src/dreaming/index.ts`; keep test-only fake clients explicitly gated by `MEMORYFORHUMAN_TEST_MODEL`, while production constructs real configured `StructuredLLMClient` adapters.
+- **Gotcha**: Returning `blocked` directly from `/api/dream` is insufficient; auth/config failures with raw work must flow through `runDreaming` so a blocked batch record is written and watermark remains unchanged.
+- **Codebase note**: `packages/cli/src/commands/daemon-child.ts` now imports `calculateNextDreamRun` from `packages/memory/src/schedule.ts`; active daemon/CLI code no longer imports `packages/summarizer/src/dreaming.ts`.
+- **Evaluator insight**: Initial RLLM9 evaluation failed for a production canned client and missing blocked batch records; after fixes, evaluator passed all AC/SDD scenarios with scoped tests, full regression, typecheck, build, and clean stub scan.

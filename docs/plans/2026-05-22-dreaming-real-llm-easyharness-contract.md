@@ -193,14 +193,14 @@ medium
 ## Task RLLM9: New runDreaming orchestrator and daemon/CLI integration
 
 ### Acceptance Criteria
-- [ ] AC-RLLM9.1: `packages/memory/src/dreaming/index.ts` exports `runDreaming` and no active daemon/CLI code imports `packages/summarizer/src/dreaming.ts`.
-- [ ] AC-RLLM9.2: Successful run executes EXTRACT, NORMALIZE, DETECT_UPDATE, WRITE_TAG, BUILD_DIGEST in order and returns `completed` with consumed raw IDs.
-- [ ] AC-RLLM9.3: Batch-local validation exhaustion creates `failed_skipped`, advances watermark, and continues to the next available batch.
-- [ ] AC-RLLM9.4: Provider transient failure creates `pending_retry`, does not advance watermark, and stops the current run.
-- [ ] AC-RLLM9.5: Auth/config failure creates `blocked`, does not advance watermark, and does not block raw ingest.
-- [ ] AC-RLLM9.6: Write failure after retries does not advance watermark and does not continue to later batches.
-- [ ] AC-RLLM9.7: `/api/dream` and `memoryforhuman dream` report completed/skipped/failed statuses without logging prompts or raw completions.
-- [ ] AC-RLLM9.8: `packages/cli/src/commands/daemon-child.ts` imports scheduler calculation from `packages/memory/src/schedule.ts` and no longer imports `calculateNextDreamRun` from `packages/summarizer/src/dreaming.ts`.
+- [x] AC-RLLM9.1: `packages/memory/src/dreaming/index.ts` exports `runDreaming` and no active daemon/CLI code imports `packages/summarizer/src/dreaming.ts`.
+- [x] AC-RLLM9.2: Successful run executes EXTRACT, NORMALIZE, DETECT_UPDATE, WRITE_TAG, BUILD_DIGEST in order and returns `completed` with consumed raw IDs.
+- [x] AC-RLLM9.3: Batch-local validation exhaustion creates `failed_skipped`, advances watermark, and continues to the next available batch.
+- [x] AC-RLLM9.4: Provider transient failure creates `pending_retry`, does not advance watermark, and stops the current run.
+- [x] AC-RLLM9.5: Auth/config failure creates `blocked`, does not advance watermark, and does not block raw ingest.
+- [x] AC-RLLM9.6: Write failure after retries does not advance watermark and does not continue to later batches.
+- [x] AC-RLLM9.7: `/api/dream` and `memoryforhuman dream` report completed/skipped/failed statuses without logging prompts or raw completions.
+- [x] AC-RLLM9.8: `packages/cli/src/commands/daemon-child.ts` imports scheduler calculation from `packages/memory/src/schedule.ts` and no longer imports `calculateNextDreamRun` from `packages/summarizer/src/dreaming.ts`.
 
 ### Architectural Constraints
 - Global dreaming lock behavior must remain in daemon route or memory lock module with stale lock handling.
