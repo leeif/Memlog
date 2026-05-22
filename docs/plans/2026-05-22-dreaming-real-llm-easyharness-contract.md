@@ -78,13 +78,13 @@ medium
 ## Task RLLM4: GitHub Copilot experimental adapter
 
 ### Acceptance Criteria
-- [ ] AC-RLLM4.1: The adapter exchanges a stored GitHub OAuth token through `https://api.github.com/copilot_internal/v2/token` before making Copilot generation calls.
-- [ ] AC-RLLM4.2: Token exchange uses `Authorization: token <githubToken>` and generation uses `Authorization: Bearer <copilotSessionToken>`.
-- [ ] AC-RLLM4.3: Generation requests include `Copilot-Integration-Id`, `Editor-Version`, `Editor-Plugin-Version`, and `X-GitHub-Api-Version` headers.
-- [ ] AC-RLLM4.4: Session tokens are cached until shortly before `expires_at`, then refreshed.
-- [ ] AC-RLLM4.5: Concurrent refresh requests are serialized so only one exchange occurs for simultaneous callers.
-- [ ] AC-RLLM4.6: Copilot adapter returns structured results through JSON parsing + Zod validation and never assumes an official AI SDK Copilot provider.
-- [ ] AC-RLLM4.7: 401/403 token or model-access failures map to `llm_provider_auth`; 429/5xx map to retryable provider errors.
+- [x] AC-RLLM4.1: The adapter exchanges a stored GitHub OAuth token through `https://api.github.com/copilot_internal/v2/token` before making Copilot generation calls.
+- [x] AC-RLLM4.2: Token exchange uses `Authorization: token <githubToken>` and generation uses `Authorization: Bearer <copilotSessionToken>`.
+- [x] AC-RLLM4.3: Generation requests include `Copilot-Integration-Id`, `Editor-Version`, `Editor-Plugin-Version`, and `X-GitHub-Api-Version` headers.
+- [x] AC-RLLM4.4: Session tokens are cached until shortly before `expires_at`, then refreshed.
+- [x] AC-RLLM4.5: Concurrent refresh requests are serialized so only one exchange occurs for simultaneous callers.
+- [x] AC-RLLM4.6: Copilot adapter returns structured results through JSON parsing + Zod validation and never assumes an official AI SDK Copilot provider.
+- [x] AC-RLLM4.7: 401/403 token or model-access failures map to `llm_provider_auth`; 429/5xx map to retryable provider errors.
 
 ### Architectural Constraints
 - Copilot code must be marked experimental in comments/docs and isolated under `packages/memory/src/llm/copilot/` plus `adapters/github-copilot.ts`.

@@ -132,7 +132,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/ai-sdk-adapter.test.ts && pnpm typecheck`
 
-### Task RLLM4: GitHub Copilot experimental adapter
+### Task RLLM4: ✅ DONE GitHub Copilot experimental adapter
 
 **Files:**
 - Create: `packages/memory/src/llm/copilot/auth.ts`

@@ -123,3 +123,9 @@
 - **Gotcha**: AI SDK v6 structured output returns the validated object on `result.output`; tests should mock `output`, not a legacy `object` field.
 - **Codebase note**: `StructuredLLMProvider.generateText` now receives the caller's Zod schema so adapters can pass stage-specific schemas into `Output.object({ schema })`.
 - **Evaluator insight**: RLLM3 passed with mocked `ai` exports, no network calls, dependency checks, full regression, typecheck, build, and no `generateObject` dependency.
+
+### Task RLLM4: GitHub Copilot experimental adapter — PASS
+- **Pattern**: Load the long-lived GitHub OAuth token from existing `auth.json`, exchange it with `Authorization: token ...`, then call Copilot chat completions with `Authorization: Bearer ...` and the required editor headers.
+- **Gotcha**: Token cache tests need both reuse and near-expiry refresh; serialize refresh with an in-flight promise so concurrent calls produce one token exchange.
+- **Codebase note**: The Copilot adapter stays isolated under `packages/memory/src/llm/copilot/` and `packages/memory/src/llm/adapters/github-copilot.ts`; it parses Copilot text JSON through the generic `StructuredLLMClient` rather than assuming an official AI SDK provider.
+- **Evaluator insight**: RLLM4 passed with mocked fetch tests, existing CLI model-picker tests, full regression, typecheck, build, no AI SDK Copilot import, and no second credential file.
