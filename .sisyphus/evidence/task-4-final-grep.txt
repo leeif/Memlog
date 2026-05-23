@@ -1,0 +1,4 @@
+packages/llm/test/legacy-cleanup.test.ts:7:  "packages/summarizer/src/dreaming.ts",
+packages/llm/test/legacy-cleanup.test.ts:8:  "packages/summarizer/src/prompts.ts",
+packages/llm/test/legacy-cleanup.test.ts:9:  "packages/summarizer/src/generation.ts",
+packages/llm/test/legacy-cleanup.test.ts:10:  "packages/summarizer/src/journal.ts",
