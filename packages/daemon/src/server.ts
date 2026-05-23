@@ -3,8 +3,6 @@ import Fastify, { type FastifyInstance } from "fastify";
 import type { Logger } from "../../core/src/logger.js";
 import type { LocalStorage } from "../../storage/src/index.js";
 import { getModelsResponse } from "./routes/models.js";
-import { getOpenActionFromStorage } from "./routes/open.js";
-import { deprecatedJournalResponse } from "./routes/journals.js";
 import { getSourcesResponse, recordHookSuccess } from "./routes/sources.js";
 import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
 import { getDaemonStatus } from "./routes/status.js";
@@ -81,15 +79,6 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
     recordHookSuccess({ storage: options.storage, source });
     log?.info(`ingest source=${source} rawMemoryIds=${result.rawMemoryIds.join(",")} count=${result.rawMemoryIds.length} rawPayload=${JSON.stringify(payload)}`);
     return reply.send({ ok: true, rawMemoryIds: result.rawMemoryIds });
-  });
-
-  server.get("/api/provenance/:provenanceId/open", async (request) => {
-    const params = request.params as { provenanceId: string };
-    return getOpenActionFromStorage({ storage: options.storage, provenanceId: params.provenanceId });
-  });
-
-  server.post("/api/journals/:date/generate", async (_request, reply) => {
-    return reply.code(410).send(deprecatedJournalResponse());
   });
 
   server.post("/api/dream", async (request) => {

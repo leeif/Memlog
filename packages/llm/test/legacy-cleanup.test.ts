@@ -30,7 +30,6 @@ describe("legacy summarizer cleanup", () => {
     const sourceFiles = [
       "packages/daemon/src/server.ts",
       "packages/daemon/src/routes/dream.ts",
-      "packages/daemon/src/routes/journals.ts",
       "packages/cli/src/entry.ts",
       "packages/cli/src/commands/dream.ts",
       "packages/cli/src/commands/daemon-child.ts",

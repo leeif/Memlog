@@ -1,13 +1,6 @@
 import type { z } from "zod";
 
-import {
-  MessageSchema,
-  RawEventSchema,
-  SummaryContextItemSchema,
-  type Message,
-  type RawEvent,
-  type SummaryContextItem,
-} from "./domain.js";
+import { RawMemorySchema, type RawMemory } from "./domain.js";
 
 function formatValidationError(error: z.ZodError): Error {
   const details = error.issues
@@ -30,14 +23,6 @@ function parseOrThrow<T>(schema: z.ZodType<T>, value: unknown): T {
   return result.data;
 }
 
-export function validateRawEvent(value: unknown): RawEvent {
-  return parseOrThrow(RawEventSchema, value);
-}
-
-export function validateMessage(value: unknown): Message {
-  return parseOrThrow(MessageSchema, value);
-}
-
-export function validateSummaryContextItem(value: unknown): SummaryContextItem {
-  return parseOrThrow(SummaryContextItemSchema, value);
+export function validateRawMemory(value: unknown): RawMemory {
+  return parseOrThrow(RawMemorySchema, value);
 }

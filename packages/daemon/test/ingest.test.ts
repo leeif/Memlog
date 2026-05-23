@@ -49,7 +49,6 @@ describe("daemon ingest API", () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ ok: false, error: "unsupported_source" });
-    expect(storage.countRows("raw_events")).toBe(0);
   });
 
   it("stores valid OpenCode ingest requests as raw JSONL memories", async () => {
@@ -86,30 +85,9 @@ describe("daemon ingest API", () => {
     ]);
   });
 
-  it("does not write normalized messages for raw OpenCode ingest", async () => {
-    const storage = createStorage({ appDir: await createTempAppDir() });
-    const server = createDaemonServer({ storage });
-
-    const response = await server.inject({
-      method: "POST",
-      url: "/api/ingest/opencode",
-      payload: {
-        event: "session.updated",
-        input: {
-          sessionID: "s-normalized-http",
-          messages: [{ id: "m-user", role: "user", time: { created: 1_779_235_200_000 }, parts: [{ type: "text", text: "raw only" }] }],
-        },
-      },
-    });
-
-    const messages = storage.listMessagesForDate("2026-05-19");
-
-    expect(response.statusCode).toBe(200);
-    expect(messages).toEqual([]);
-  });
-
-  it("rejects unsupported sources without writing raw events", async () => {
-    const storage = createStorage({ appDir: await createTempAppDir() });
+  it("rejects unsupported sources without writing raw memories", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
     const server = createDaemonServer({ storage });
 
     const response = await server.inject({
@@ -120,7 +98,8 @@ describe("daemon ingest API", () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ ok: false, error: "unsupported_source" });
-    expect(storage.countRows("raw_events")).toBe(0);
+    const rawFiles = (await readdir(join(appDir, "raw")).catch(() => [] as string[])).filter((file) => file.endsWith(".jsonl"));
+    expect(rawFiles).toHaveLength(0);
   });
 
   it("handles malformed JSON without crashing subsequent valid ingest", async () => {
