@@ -1,6 +1,5 @@
-import { normalizeSourcePayload } from "@memoryforhuman/adapters/normalize.js";
-import type { RawMemory, Source } from "@memoryforhuman/core";
-import { SourceSchema } from "@memoryforhuman/core";
+import { normalizeSourcePayloadAsync } from "@memoryforhuman/adapters/normalize.js";
+import { getSource, type RawMemory } from "@memoryforhuman/core";
 import type { LocalStorage } from "@memoryforhuman/storage";
 
 export interface IngestPayload {
@@ -23,17 +22,24 @@ export function isJsonRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-export function parseSource(source: string): Source | undefined {
-  const result = SourceSchema.safeParse(source);
-  return result.success ? result.data : undefined;
+export class UnknownIngestSourceError extends Error {
+  constructor(public readonly source: string) {
+    super(`unknown_source: ${source}`);
+    this.name = "UnknownIngestSourceError";
+  }
 }
 
-export async function ingestPayload(storage: LocalStorage, source: Source, payload: Record<string, unknown>): Promise<IngestResult> {
-  if (source !== "opencode") {
-    throw new UnsupportedIngestSourceError(source);
+export async function ingestPayload(
+  storage: LocalStorage,
+  source: string,
+  payload: Record<string, unknown>,
+): Promise<IngestResult> {
+  const registered = getSource(source);
+  if (!registered) {
+    throw new UnknownIngestSourceError(source);
   }
 
-  const rawMemories = normalizeSourcePayload(source, payload);
+  const rawMemories = await normalizeSourcePayloadAsync(source, payload);
 
   for (const rawMemory of rawMemories) {
     await storage.appendRawMemory(rawMemory);
@@ -44,11 +50,4 @@ export async function ingestPayload(storage: LocalStorage, source: Source, paylo
     rawMemoryIds: rawMemories.map((memory) => memory.id),
     rawMemories,
   };
-}
-
-export class UnsupportedIngestSourceError extends Error {
-  constructor(source: string) {
-    super(`unsupported source for v1 ingest: ${source}`);
-    this.name = "UnsupportedIngestSourceError";
-  }
 }

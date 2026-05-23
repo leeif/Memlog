@@ -120,7 +120,7 @@ packages/
 - Dependencies: Task 4
 - Description: `HookInstaller` 与 `MemorySource` 解耦——file source 只需后者。所有 `sources/*.ts` 在模块加载时调用 `registerSource(self)`。
 
-### Task 6: Daemon ingest 路由走 registry（P1）
+### Task 6: ✅ DONE — Daemon ingest 路由走 registry（P1）
 - Files:
   - Modify: `packages/daemon/src/routes/ingest.ts`（删第 32 行硬编码；改为 `const src = getSource(sourceId); if (!src) return 404; const raws = src.normalize(payload, ctx);`）
   - Modify: `packages/daemon/src/server.ts`（启动时确保所有 source 模块被 import，触发自注册）

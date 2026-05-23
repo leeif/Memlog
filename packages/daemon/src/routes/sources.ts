@@ -1,5 +1,6 @@
 import { getSupportedAdapters } from "@memoryforhuman/adapters";
 import type { RunManagedHookCommandResult } from "@memoryforhuman/adapters/hook-runner.js";
+import { listSources } from "@memoryforhuman/core";
 import type { Source } from "@memoryforhuman/core/domain.js";
 import type { LocalStorage } from "@memoryforhuman/storage";
 
@@ -39,13 +40,15 @@ export function recordSourceHookTestResult(options: {
 
 export function getSourcesResponse(options: { storage: LocalStorage }): Record<string, unknown> {
   const healthBySource = new Map(options.storage.listSourceHealth().map((record) => [record.source, record]));
+  const adaptersBySource = new Map(getSupportedAdapters().map((a) => [a.source, a]));
 
   return {
-    sources: getSupportedAdapters().map((adapter) => {
-      const health = healthBySource.get(adapter.source);
+    sources: listSources().map((registered) => {
+      const adapter = adaptersBySource.get(registered.id);
+      const health = healthBySource.get(registered.id);
       return {
-        source: adapter.source,
-        displayName: adapter.displayName,
+        source: registered.id,
+        displayName: adapter?.displayName ?? registered.id,
         lastSuccess: health?.lastSuccess,
         lastFailure: health?.lastFailure,
         adapterVersion: "0.1.0",

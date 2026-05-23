@@ -1,4 +1,5 @@
-import { ingestPayload, parseSource } from "./routes/ingest.js";
+import { ingestPayload, UnknownIngestSourceError } from "./routes/ingest.js";
+import { hasSource } from "@memoryforhuman/core";
 import type { LocalStorage } from "@memoryforhuman/storage";
 
 export interface ReplaySpoolResult {
@@ -12,19 +13,20 @@ export async function replaySpool(options: { storage: LocalStorage }): Promise<R
   let failed = 0;
 
   for (const record of records) {
-    const source = parseSource(record.source);
-    if (!source || !isRecord(record.payload)) {
+    if (!hasSource(record.source) || !isRecord(record.payload)) {
       failed += 1;
       await options.storage.enqueueSpool(record.source, record.payload);
       continue;
     }
 
     try {
-      await ingestPayload(options.storage, source, record.payload);
+      await ingestPayload(options.storage, record.source, record.payload);
       replayed += 1;
-    } catch {
+    } catch (err) {
       failed += 1;
-      await options.storage.enqueueSpool(record.source, record.payload);
+      if (!(err instanceof UnknownIngestSourceError)) {
+        await options.storage.enqueueSpool(record.source, record.payload);
+      }
     }
   }
 

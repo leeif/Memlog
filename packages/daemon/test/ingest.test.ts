@@ -47,8 +47,8 @@ describe("daemon ingest API", () => {
       payload: { eventId: "evt-http-1", sessionId: "s1" },
     });
 
-    expect(response.statusCode).toBe(400);
-    expect(response.json()).toMatchObject({ ok: false, error: "unsupported_source" });
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({ error: "unknown_source", source: "claude-code" });
   });
 
   it("stores valid OpenCode ingest requests as raw JSONL memories", async () => {
@@ -96,8 +96,8 @@ describe("daemon ingest API", () => {
       payload: { eventId: "evt-bad" },
     });
 
-    expect(response.statusCode).toBe(400);
-    expect(response.json()).toMatchObject({ ok: false, error: "unsupported_source" });
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({ error: "unknown_source", source: "claude-code" });
     const rawFiles = (await readdir(join(appDir, "raw")).catch(() => [] as string[])).filter((file) => file.endsWith(".jsonl"));
     expect(rawFiles).toHaveLength(0);
   });

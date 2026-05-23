@@ -1,7 +1,9 @@
 import type { Readable } from "node:stream";
 
 import { runManagedHookCommand } from "@memoryforhuman/adapters/hook-runner.js";
-import { isJsonRecord, parseSource } from "@memoryforhuman/daemon/routes/ingest.js";
+import "@memoryforhuman/adapters/normalize.js";
+import { hasSource } from "@memoryforhuman/core";
+import { isJsonRecord } from "@memoryforhuman/daemon/routes/ingest.js";
 import { createStorage } from "@memoryforhuman/storage";
 import { daemonUrl } from "./daemon.js";
 
@@ -31,9 +33,9 @@ export async function runIngestCommand(options: RunIngestCommandOptions): Promis
     return { ok: false, error: "invalid_arguments" };
   }
 
-  const source = parseSource(sourceName);
+  const source = sourceName;
 
-  if (!source) {
+  if (!hasSource(source)) {
     return { ok: false, error: "unsupported_source" };
   }
 

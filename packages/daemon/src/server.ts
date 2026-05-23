@@ -6,7 +6,7 @@ import { getModelsResponse } from "./routes/models.js";
 import { getSourcesResponse, recordHookSuccess } from "./routes/sources.js";
 import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
 import { getDaemonStatus } from "./routes/status.js";
-import { ingestPayload, isJsonRecord, parseSource, UnsupportedIngestSourceError } from "./routes/ingest.js";
+import { ingestPayload, isJsonRecord, UnknownIngestSourceError } from "./routes/ingest.js";
 import { generateDreamResponse } from "./routes/dream.js";
 import { readRecentLogLines } from "./logs.js";
 
@@ -55,11 +55,7 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
 
   server.post("/api/ingest/:source", async (request, reply) => {
     const params = request.params as { source: string };
-    const source = parseSource(params.source);
-
-    if (!source) {
-      return reply.code(400).send({ ok: false, error: "unsupported_source" });
-    }
+    const sourceId = params.source;
 
     const payload = request.body;
 
@@ -69,16 +65,16 @@ export function createDaemonServer(options: CreateDaemonServerOptions): FastifyI
 
     let result: Awaited<ReturnType<typeof ingestPayload>>;
     try {
-      result = await ingestPayload(options.storage, source, payload);
+      result = await ingestPayload(options.storage, sourceId, payload);
     } catch (error) {
-      if (error instanceof UnsupportedIngestSourceError) {
-        return reply.code(400).send({ ok: false, error: "unsupported_source" });
+      if (error instanceof UnknownIngestSourceError) {
+        return reply.code(404).send({ error: "unknown_source", source: sourceId });
       }
       throw error;
     }
-    recordHookSuccess({ storage: options.storage, source });
-    log?.info(`ingest source=${source} rawMemoryIds=${result.rawMemoryIds.join(",")} count=${result.rawMemoryIds.length} rawPayload=${JSON.stringify(payload)}`);
-    return reply.send({ ok: true, rawMemoryIds: result.rawMemoryIds });
+    recordHookSuccess({ storage: options.storage, source: sourceId });
+    log?.info(`ingest source=${sourceId} rawMemoryIds=${result.rawMemoryIds.join(",")} count=${result.rawMemoryIds.length} rawPayload=${JSON.stringify(payload)}`);
+    return reply.send({ ok: true, rawMemoryIds: result.rawMemoryIds, raws_appended: result.rawMemoryIds.length });
   });
 
   server.post("/api/dream", async (request) => {

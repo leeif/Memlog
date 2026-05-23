@@ -108,14 +108,14 @@ plan: 2026-05-23-ingest-refactor-file-source-easyharness.md
 
 ---
 
-## Task 6: Daemon ingest 路由走 registry
+## Task 6: ✅ DONE — Daemon ingest 路由走 registry
 
 ### Acceptance Criteria
-- [ ] AC-6.1: `packages/daemon/src/routes/ingest.ts` 不再包含 `"opencode"` 字面量。
-- [ ] AC-6.2: 路由对未注册 source 返回 HTTP 404，body 包含 `{"error":"unknown_source","source":"<id>"}`。
-- [ ] AC-6.3: 路由对已注册 source 返回 HTTP 200，body 包含 `{"raws_appended": <number>}`。
-- [ ] AC-6.4: daemon 启动后 `GET /api/sources` 返回的列表与 `listSources()` 一致。
-- [ ] AC-6.5: 集成测试：POST `/api/ingest/opencode` 成功；POST `/api/ingest/nonexistent` 返回 404。
+- [x] AC-6.1: `packages/daemon/src/routes/ingest.ts` 不再包含 `"opencode"` 字面量。
+- [x] AC-6.2: 路由对未注册 source 返回 HTTP 404，body 包含 `{"error":"unknown_source","source":"<id>"}`。
+- [x] AC-6.3: 路由对已注册 source 返回 HTTP 200，body 包含 `{"raws_appended": <number>}`。
+- [x] AC-6.4: daemon 启动后 `GET /api/sources` 返回的列表与 `listSources()` 一致。
+- [x] AC-6.5: 集成测试：POST `/api/ingest/opencode` 成功；POST `/api/ingest/nonexistent` 返回 404。
 
 ### Regression Guard
 - CLI 走 hook-runner 的现有 ingest 路径仍能成功（`adapters/src/hook-runner.ts` 行为不变）。
