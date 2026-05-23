@@ -1,17 +1,17 @@
-import { mkdir, open, readFile, rm } from "node:fs/promises";
-import { dirname, join } from "node:path";
-
 import { loadMemoryConfig } from "../../../core/src/index.js";
 import type { LocalStorage } from "../../../storage/src/index.js";
-import { runDreaming, type DreamingModel } from "../../../summarizer/src/dreaming.js";
-import { getModelStatus } from "../../../summarizer/src/model-config.js";
+import { runDreaming } from "../../../memory/src/dreaming/index.js";
+import { tryAcquireDreamLock } from "../../../memory/src/dreaming/locks.js";
+import { createAuthFailureClient, createMemoryStructuredLLMClient } from "../../../llm/src/factory.js";
+import { StructuredLLMClient, type StructuredLLMProvider } from "../../../llm/src/client.js";
+import { getModelStatus } from "../../../llm/src/model-config.js";
 
 export interface DreamResponseOptions {
   appDir: string;
   storage: LocalStorage;
   env: Record<string, string | undefined>;
   now?: string;
-  model?: DreamingModel;
+  client?: StructuredLLMClient;
   dryRun?: boolean;
 }
 
@@ -22,7 +22,7 @@ export async function generateDreamResponse(options: DreamResponseOptions): Prom
       appDir: options.appDir,
       storage: options.storage,
       config,
-      model: options.model ?? defaultDreamingModel(),
+      client: options.client ?? createAuthFailureClient(),
       now: options.now,
       dryRun: true,
     });
@@ -35,13 +35,10 @@ export async function generateDreamResponse(options: DreamResponseOptions): Prom
   }
 
   const modelStatus = await getModelStatus({ appDir: options.appDir, env: options.env });
-  if (modelStatus.status !== "configured" && options.env.MEMORYFORHUMAN_TEST_MODEL !== "enabled" && !options.model) {
-    return { ok: false, status: "model_not_configured" };
-  }
+  const client = options.client ?? (options.env.MEMORYFORHUMAN_TEST_MODEL === "enabled" ? testDreamingClient() : createMemoryStructuredLLMClient({ appDir: options.appDir, modelStatus }));
 
-  const lockPath = join(options.appDir, "locks", "dreaming.lock");
-  const lock = await tryAcquireDreamLock(lockPath);
-  if (!lock.acquired) {
+  const acquired = await tryAcquireDreamLock(options.appDir);
+  if (!acquired.acquired) {
     return { ok: true, status: "skipped_locked" };
   }
 
@@ -51,63 +48,29 @@ export async function generateDreamResponse(options: DreamResponseOptions): Prom
       appDir: options.appDir,
       storage: options.storage,
       config,
-      model: options.model ?? defaultDreamingModel(),
+      client,
       now: options.now,
     });
-    return { ok: true, status: result.consumedRawMemoryIds.length > 0 ? "completed" : "skipped_no_input", result };
+    const ok = result.status === "completed" || result.status === "skipped_no_input";
+    return { ok, status: result.status, ...(result.error ? { error: result.error } : {}), result };
   } finally {
-    await lock.release();
+    await acquired.lock.release();
   }
 }
 
-function defaultDreamingModel(): DreamingModel {
-  return {
-    extract: async (memories) => memories.map((memory) => ({ tag: "opencode", summary: memory.content ?? memory.id })),
-    normalizeTags: async (tags) => tags.map((tag) => ({ original: tag, canonical: tag })),
-    detectUpdates: async () => [],
+function testDreamingClient(): StructuredLLMClient {
+  const provider: StructuredLLMProvider = {
+    generateText: async (request) => {
+      if (request.stage === "extract") return { text: JSON.stringify({ entries: [{ memory_id: extractFirstMemoryId(request.prompt), action: "extract", tag: "opencode", summary: "daemon dream content" }] }) };
+      if (request.stage === "normalize") return { text: JSON.stringify({ mappings: [{ raw_tag: "opencode", canonical_tag: "opencode" }] }) };
+      if (request.stage === "detect_update") return { text: JSON.stringify({ updates: [] }) };
+      return { text: JSON.stringify({ narrative: "The user's focus is converging. The next step is implementation." }) };
+    },
   };
+  return new StructuredLLMClient({ provider, retry: { maxAttempts: 1 } });
 }
 
-async function tryAcquireDreamLock(lockPath: string): Promise<{ acquired: true; release: () => Promise<void> } | { acquired: false }> {
-  await mkdir(dirname(lockPath), { recursive: true });
-  try {
-    const handle = await open(lockPath, "wx");
-    await handle.writeFile(JSON.stringify({ pid: process.pid, created_at: new Date().toISOString() }), "utf8");
-    return {
-      acquired: true,
-      release: async () => {
-        await handle.close();
-        await rm(lockPath, { force: true });
-      },
-    };
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-    if (await removeStaleLock(lockPath)) return tryAcquireDreamLock(lockPath);
-    return { acquired: false };
-  }
-}
-
-async function removeStaleLock(lockPath: string): Promise<boolean> {
-  try {
-    const parsed: unknown = JSON.parse(await readFile(lockPath, "utf8"));
-    if (parsed && typeof parsed === "object" && "pid" in parsed) {
-      const pid = (parsed as { pid?: unknown }).pid;
-      if (typeof pid === "number" && pid > 0 && !isProcessAlive(pid)) {
-        await rm(lockPath, { force: true });
-        return true;
-      }
-    }
-  } catch {
-    return false;
-  }
-  return false;
-}
-
-function isProcessAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
+function extractFirstMemoryId(prompt: string): string {
+  const match = /"id":\s*"([^"]+)"/.exec(prompt);
+  return match?.[1] ?? "raw-memory";
 }

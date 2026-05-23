@@ -2,7 +2,6 @@ import Fastify, { type FastifyInstance } from "fastify";
 
 import type { Logger } from "../../core/src/logger.js";
 import type { LocalStorage } from "../../storage/src/index.js";
-import type { Summarize } from "../../summarizer/src/generation.js";
 import { getModelsResponse } from "./routes/models.js";
 import { getOpenActionFromStorage } from "./routes/open.js";
 import { deprecatedJournalResponse } from "./routes/journals.js";
@@ -17,7 +16,6 @@ export interface CreateDaemonServerOptions {
   storage: LocalStorage;
   appDir?: string;
   env?: Record<string, string | undefined>;
-  summarize?: Summarize;
   logger?: Logger;
   startedAt?: string;
   host?: string;

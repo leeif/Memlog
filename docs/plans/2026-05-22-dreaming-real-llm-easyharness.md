@@ -85,7 +85,7 @@ docs/setup/backend.md
 
 ## Tasks
 
-### Task RLLM1: Memory package scaffold and schema alignment
+### Task RLLM1: ✅ DONE Memory package scaffold and schema alignment
 
 **Files:**
 - Create: `packages/memory/src/index.ts`
@@ -102,7 +102,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/core/test/domain.test.ts packages/memory/test/package.test.ts && pnpm typecheck`
 
-### Task RLLM2: StructuredLLMClient and retry/validation layer
+### Task RLLM2: ✅ DONE StructuredLLMClient and retry/validation layer
 
 **Files:**
 - Create: `packages/memory/src/llm/client.ts`
@@ -117,7 +117,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/llm-client.test.ts && pnpm typecheck`
 
-### Task RLLM3: AI SDK adapter
+### Task RLLM3: ✅ DONE AI SDK adapter
 
 **Files:**
 - Modify: `package.json`
@@ -132,7 +132,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/ai-sdk-adapter.test.ts && pnpm typecheck`
 
-### Task RLLM4: GitHub Copilot experimental adapter
+### Task RLLM4: ✅ DONE GitHub Copilot experimental adapter
 
 **Files:**
 - Create: `packages/memory/src/llm/copilot/auth.ts`
@@ -150,7 +150,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/github-copilot-adapter.test.ts packages/cli/test/models.test.ts && pnpm typecheck`
 
-### Task RLLM5: Stage schemas, prompts, and semantic validators
+### Task RLLM5: ✅ DONE Stage schemas, prompts, and semantic validators
 
 **Files:**
 - Create: `packages/memory/src/dreaming/pipeline/extract.ts`
@@ -170,7 +170,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/dreaming-stages.test.ts && pnpm typecheck`
 
-### Task RLLM6: Batch records, watermark semantics, and closed-batch selection
+### Task RLLM6: ✅ DONE Batch records, watermark semantics, and closed-batch selection
 
 **Files:**
 - Create: `packages/memory/src/dreaming/pipeline/batch.ts`
@@ -187,7 +187,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/batch-record.test.ts packages/storage/test/raw-memory.test.ts && pnpm typecheck`
 
-### Task RLLM7: Tag parsing/rendering, aliases, and decayed weight recalculation
+### Task RLLM7: ✅ DONE Tag parsing/rendering, aliases, and decayed weight recalculation
 
 **Files:**
 - Create: `packages/memory/src/dreaming/format/tag-render.ts`
@@ -205,7 +205,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/tag-format.test.ts && pnpm typecheck`
 
-### Task RLLM8: Digest rendering with LLM narrative and algorithmic sections
+### Task RLLM8: ✅ DONE Digest rendering with LLM narrative and algorithmic sections
 
 **Files:**
 - Create: `packages/memory/src/dreaming/format/digest-render.ts`
@@ -220,7 +220,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/digest-format.test.ts && pnpm typecheck`
 
-### Task RLLM9: New runDreaming orchestrator and daemon/CLI integration
+### Task RLLM9: ✅ DONE New runDreaming orchestrator and daemon/CLI integration
 
 **Files:**
 - Create: `packages/memory/src/dreaming/index.ts`
@@ -243,7 +243,7 @@ docs/setup/backend.md
 
 **Verification:** `pnpm test -- packages/memory/test/run-dreaming.test.ts packages/memory/test/schedule.test.ts packages/daemon/test/dream.test.ts packages/cli/test/dream.test.ts && pnpm typecheck`
 
-### Task RLLM10: Legacy cleanup, exports, and docs
+### Task RLLM10: ✅ DONE Legacy cleanup, exports, and docs
 
 **Files:**
 - Delete: `packages/summarizer/src/dreaming.ts`

@@ -9,11 +9,11 @@ plan: docs/plans/2026-05-22-dreaming-real-llm-easyharness.md
 ## Task RLLM1: Memory package scaffold and schema alignment
 
 ### Acceptance Criteria
-- [ ] AC-RLLM1.1: `packages/memory/src/index.ts` exists and exports at least one public symbol from the memory package without importing from CLI, daemon, or UI code.
-- [ ] AC-RLLM1.2: `TagFrontmatterSchema` accepts `canonical`, `created`, `last_mention`, `weight`, `source_count`, and `aliases` and rejects the old required `tag`/`mention_count` shape when used as the new format.
-- [ ] AC-RLLM1.3: Tag `weight` and `source_count` are non-negative, with `source_count` an integer.
-- [ ] AC-RLLM1.4: Digest schema supports `now.md` and weekly snapshots with machine-readable active tag summaries containing `tag`, `weight`, `source_count`, and `last_mention`.
-- [ ] AC-RLLM1.5: `pnpm typecheck` passes after introducing the package boundary.
+- [x] AC-RLLM1.1: `packages/memory/src/index.ts` exists and exports at least one public symbol from the memory package without importing from CLI, daemon, or UI code.
+- [x] AC-RLLM1.2: `TagFrontmatterSchema` accepts `canonical`, `created`, `last_mention`, `weight`, `source_count`, and `aliases` and rejects the old required `tag`/`mention_count` shape when used as the new format.
+- [x] AC-RLLM1.3: Tag `weight` and `source_count` are non-negative, with `source_count` an integer.
+- [x] AC-RLLM1.4: Digest schema supports `now.md` and weekly snapshots with machine-readable active tag summaries containing `tag`, `weight`, `source_count`, and `last_mention`.
+- [x] AC-RLLM1.5: `pnpm typecheck` passes after introducing the package boundary.
 
 ### Architectural Constraints
 - `packages/memory` may import from `packages/core` and `packages/storage`; it must not import from `packages/cli` or `packages/daemon`.
@@ -32,13 +32,13 @@ medium
 ## Task RLLM2: StructuredLLMClient and retry/validation layer
 
 ### Acceptance Criteria
-- [ ] AC-RLLM2.1: `StructuredLLMClient.generateObject<T>` returns `{ ok: true, value, attempts, usage? }` on a validated result.
-- [ ] AC-RLLM2.2: Invalid JSON is retried up to `retry.maxAttempts` and then returns `llm_invalid_json`.
-- [ ] AC-RLLM2.3: Zod validation failure is retried and then returns `llm_schema_invalid`.
-- [ ] AC-RLLM2.4: Semantic validator failure is retried and then returns `llm_semantic_invalid`.
-- [ ] AC-RLLM2.5: Auth/config failures are classified as `llm_provider_auth` and are not retried by the generic retry layer.
-- [ ] AC-RLLM2.6: Timeout/Abort errors are classified as `llm_timeout`.
-- [ ] AC-RLLM2.7: No prompt body, raw completion body, or raw memory content is logged by this layer.
+- [x] AC-RLLM2.1: `StructuredLLMClient.generateObject<T>` returns `{ ok: true, value, attempts, usage? }` on a validated result.
+- [x] AC-RLLM2.2: Invalid JSON is retried up to `retry.maxAttempts` and then returns `llm_invalid_json`.
+- [x] AC-RLLM2.3: Zod validation failure is retried and then returns `llm_schema_invalid`.
+- [x] AC-RLLM2.4: Semantic validator failure is retried and then returns `llm_semantic_invalid`.
+- [x] AC-RLLM2.5: Auth/config failures are classified as `llm_provider_auth` and are not retried by the generic retry layer.
+- [x] AC-RLLM2.6: Timeout/Abort errors are classified as `llm_timeout`.
+- [x] AC-RLLM2.7: No prompt body, raw completion body, or raw memory content is logged by this layer.
 
 ### Architectural Constraints
 - Retry/validation code must live in `packages/memory/src/llm/` and be provider-agnostic.
@@ -56,11 +56,11 @@ complex
 ## Task RLLM3: AI SDK adapter
 
 ### Acceptance Criteria
-- [ ] AC-RLLM3.1: `package.json` includes required AI SDK runtime dependencies for the implemented adapter.
-- [ ] AC-RLLM3.2: The adapter uses the current AI SDK structured-output path (`generateText` + `Output.object({ schema })`) or an equivalent current API verified by tests/mocks; it must not rely solely on deprecated `generateObject` semantics.
-- [ ] AC-RLLM3.3: AI SDK validation/object-generation failures map to `llm_schema_invalid` or `llm_invalid_json` as appropriate.
-- [ ] AC-RLLM3.4: Adapter options propagate model id, retry count, timeout, and usage into `StageResult`.
-- [ ] AC-RLLM3.5: Tests mock the AI SDK module and perform no network calls.
+- [x] AC-RLLM3.1: `package.json` includes required AI SDK runtime dependencies for the implemented adapter.
+- [x] AC-RLLM3.2: The adapter uses the current AI SDK structured-output path (`generateText` + `Output.object({ schema })`) or an equivalent current API verified by tests/mocks; it must not rely solely on deprecated `generateObject` semantics.
+- [x] AC-RLLM3.3: AI SDK validation/object-generation failures map to `llm_schema_invalid` or `llm_invalid_json` as appropriate.
+- [x] AC-RLLM3.4: Adapter options propagate model id, retry count, timeout, and usage into `StageResult`.
+- [x] AC-RLLM3.5: Tests mock the AI SDK module and perform no network calls.
 
 ### Architectural Constraints
 - AI SDK imports must be contained in `packages/memory/src/llm/adapters/ai-sdk.ts`.
@@ -78,13 +78,13 @@ medium
 ## Task RLLM4: GitHub Copilot experimental adapter
 
 ### Acceptance Criteria
-- [ ] AC-RLLM4.1: The adapter exchanges a stored GitHub OAuth token through `https://api.github.com/copilot_internal/v2/token` before making Copilot generation calls.
-- [ ] AC-RLLM4.2: Token exchange uses `Authorization: token <githubToken>` and generation uses `Authorization: Bearer <copilotSessionToken>`.
-- [ ] AC-RLLM4.3: Generation requests include `Copilot-Integration-Id`, `Editor-Version`, `Editor-Plugin-Version`, and `X-GitHub-Api-Version` headers.
-- [ ] AC-RLLM4.4: Session tokens are cached until shortly before `expires_at`, then refreshed.
-- [ ] AC-RLLM4.5: Concurrent refresh requests are serialized so only one exchange occurs for simultaneous callers.
-- [ ] AC-RLLM4.6: Copilot adapter returns structured results through JSON parsing + Zod validation and never assumes an official AI SDK Copilot provider.
-- [ ] AC-RLLM4.7: 401/403 token or model-access failures map to `llm_provider_auth`; 429/5xx map to retryable provider errors.
+- [x] AC-RLLM4.1: The adapter exchanges a stored GitHub OAuth token through `https://api.github.com/copilot_internal/v2/token` before making Copilot generation calls.
+- [x] AC-RLLM4.2: Token exchange uses `Authorization: token <githubToken>` and generation uses `Authorization: Bearer <copilotSessionToken>`.
+- [x] AC-RLLM4.3: Generation requests include `Copilot-Integration-Id`, `Editor-Version`, `Editor-Plugin-Version`, and `X-GitHub-Api-Version` headers.
+- [x] AC-RLLM4.4: Session tokens are cached until shortly before `expires_at`, then refreshed.
+- [x] AC-RLLM4.5: Concurrent refresh requests are serialized so only one exchange occurs for simultaneous callers.
+- [x] AC-RLLM4.6: Copilot adapter returns structured results through JSON parsing + Zod validation and never assumes an official AI SDK Copilot provider.
+- [x] AC-RLLM4.7: 401/403 token or model-access failures map to `llm_provider_auth`; 429/5xx map to retryable provider errors.
 
 ### Architectural Constraints
 - Copilot code must be marked experimental in comments/docs and isolated under `packages/memory/src/llm/copilot/` plus `adapters/github-copilot.ts`.
@@ -102,11 +102,11 @@ complex
 ## Task RLLM5: Stage schemas, prompts, and semantic validators
 
 ### Acceptance Criteria
-- [ ] AC-RLLM5.1: EXTRACT schema accepts only entries with batch-local `memory_id`, non-empty `tag`, `summary` of at most 200 characters, and v1 action `extract` or `skip`.
-- [ ] AC-RLLM5.2: NORMALIZE schema maps every input raw tag exactly once to a non-empty canonical tag.
-- [ ] AC-RLLM5.3: DETECT_UPDATE schema rejects `revised_source_id` values not present in provided candidate sources.
-- [ ] AC-RLLM5.4: Digest narrative schema returns a 2-3 sentence narrative string and rejects empty output.
-- [ ] AC-RLLM5.5: Prompt builders are English-only and include enough structured input for deterministic tests to snapshot required fields.
+- [x] AC-RLLM5.1: EXTRACT schema accepts only entries with batch-local `memory_id`, non-empty `tag`, `summary` of at most 200 characters, and v1 action `extract` or `skip`.
+- [x] AC-RLLM5.2: NORMALIZE schema maps every input raw tag exactly once to a non-empty canonical tag.
+- [x] AC-RLLM5.3: DETECT_UPDATE schema rejects `revised_source_id` values not present in provided candidate sources.
+- [x] AC-RLLM5.4: Digest narrative schema returns a 2-3 sentence narrative string and rejects empty output.
+- [x] AC-RLLM5.5: Prompt builders are English-only and include enough structured input for deterministic tests to snapshot required fields.
 
 ### Architectural Constraints
 - Prompt files must not perform I/O or import provider adapters.
@@ -124,12 +124,12 @@ medium
 ## Task RLLM6: Batch records, watermark semantics, and closed-batch selection
 
 ### Acceptance Criteria
-- [ ] AC-RLLM6.1: Batch selection reads only closed raw shards after `watermark.last_consumed_id` and excludes the hot writable shard.
-- [ ] AC-RLLM6.2: Batch IDs use `<first_raw_id>..<last_raw_id>` and records are written under `state/dreaming/batches/`.
-- [ ] AC-RLLM6.3: `committed` records advance watermark to `watermark_after`.
-- [ ] AC-RLLM6.4: `failed_skipped` records advance watermark to `watermark_after` only when no live tag/digest write has started.
-- [ ] AC-RLLM6.5: `pending_retry` and `blocked` records leave watermark equal to `watermark_before` and stop the current run.
-- [ ] AC-RLLM6.6: Existing `state/watermark.json` readers tolerate the added `batch_id` field.
+- [x] AC-RLLM6.1: Batch selection reads only closed raw shards after `watermark.last_consumed_id` and excludes the hot writable shard.
+- [x] AC-RLLM6.2: Batch IDs use `<first_raw_id>..<last_raw_id>` and records are written under `state/dreaming/batches/`.
+- [x] AC-RLLM6.3: `committed` records advance watermark to `watermark_after`.
+- [x] AC-RLLM6.4: `failed_skipped` records advance watermark to `watermark_after` only when no live tag/digest write has started.
+- [x] AC-RLLM6.5: `pending_retry` and `blocked` records leave watermark equal to `watermark_before` and stop the current run.
+- [x] AC-RLLM6.6: Existing `state/watermark.json` readers tolerate the added `batch_id` field.
 
 ### Architectural Constraints
 - Batch record writes must be atomic temp-file + rename.
@@ -147,12 +147,12 @@ complex
 ## Task RLLM7: Tag parsing/rendering, aliases, and decayed weight recalculation
 
 ### Acceptance Criteria
-- [ ] AC-RLLM7.1: New tag files render frontmatter with `canonical`, `aliases`, `created`, `last_mention`, current decayed `weight`, and `source_count`.
-- [ ] AC-RLLM7.2: Entry blocks render newest-first and contain `weight: +X.XX`, summary text, `sources:`, raw source lines, and optional `### Updates`.
-- [ ] AC-RLLM7.3: `calculateTagWeight` recomputes current tag weight from all parsed sources using `weight_increment * 0.5 ** (days_since_source / 30)`.
-- [ ] AC-RLLM7.4: Human source increments are `1.5`, agent normal increments are `1.0`, assistant revision increments are `1.5`, and human revision increments are `2.0`.
-- [ ] AC-RLLM7.5: Updates include the new raw ID and the revised existing raw/source ID.
-- [ ] AC-RLLM7.6: Existing `_aliases.json` mappings are applied before LLM normalization.
+- [x] AC-RLLM7.1: New tag files render frontmatter with `canonical`, `aliases`, `created`, `last_mention`, current decayed `weight`, and `source_count`.
+- [x] AC-RLLM7.2: Entry blocks render newest-first and contain `weight: +X.XX`, summary text, `sources:`, raw source lines, and optional `### Updates`.
+- [x] AC-RLLM7.3: `calculateTagWeight` recomputes current tag weight from all parsed sources using `weight_increment * 0.5 ** (days_since_source / 30)`.
+- [x] AC-RLLM7.4: Human source increments are `1.5`, agent normal increments are `1.0`, assistant revision increments are `1.5`, and human revision increments are `2.0`.
+- [x] AC-RLLM7.5: Updates include the new raw ID and the revised existing raw/source ID.
+- [x] AC-RLLM7.6: Existing `_aliases.json` mappings are applied before LLM normalization.
 
 ### Architectural Constraints
 - Tag parser/render code must live under `packages/memory/src/dreaming/format/` or `pipeline/write-tag.ts`.
@@ -170,12 +170,12 @@ complex
 ## Task RLLM8: Digest rendering with LLM narrative and algorithmic sections
 
 ### Acceptance Criteria
-- [ ] AC-RLLM8.1: `digests/now.md` frontmatter includes `generated_at`, `window`, and `active_tag_count`.
-- [ ] AC-RLLM8.2: Active section renders a Markdown table with `Tag`, `Weight`, `Sources`, and `Last` columns sorted by current tag `weight` descending.
-- [ ] AC-RLLM8.3: Emerging section uses the digest narrative value returned by `StructuredLLMClient`.
-- [ ] AC-RLLM8.4: Shifts are computed by comparing current active tags with the previous digest active tags.
-- [ ] AC-RLLM8.5: Notable Updates are aggregated per tag for revision counts in the current period.
-- [ ] AC-RLLM8.6: Weekly boundary archives prior `now.md` to `digests/YYYY-WNN.md` without overwriting an existing archive.
+- [x] AC-RLLM8.1: `digests/now.md` frontmatter includes `generated_at`, `window`, and `active_tag_count`.
+- [x] AC-RLLM8.2: Active section renders a Markdown table with `Tag`, `Weight`, `Sources`, and `Last` columns sorted by current tag `weight` descending.
+- [x] AC-RLLM8.3: Emerging section uses the digest narrative value returned by `StructuredLLMClient`.
+- [x] AC-RLLM8.4: Shifts are computed by comparing current active tags with the previous digest active tags.
+- [x] AC-RLLM8.5: Notable Updates are aggregated per tag for revision counts in the current period.
+- [x] AC-RLLM8.6: Weekly boundary archives prior `now.md` to `digests/YYYY-WNN.md` without overwriting an existing archive.
 
 ### Architectural Constraints
 - Digest renderer must not call provider adapters directly; it receives narrative text from the pipeline.
@@ -193,14 +193,14 @@ medium
 ## Task RLLM9: New runDreaming orchestrator and daemon/CLI integration
 
 ### Acceptance Criteria
-- [ ] AC-RLLM9.1: `packages/memory/src/dreaming/index.ts` exports `runDreaming` and no active daemon/CLI code imports `packages/summarizer/src/dreaming.ts`.
-- [ ] AC-RLLM9.2: Successful run executes EXTRACT, NORMALIZE, DETECT_UPDATE, WRITE_TAG, BUILD_DIGEST in order and returns `completed` with consumed raw IDs.
-- [ ] AC-RLLM9.3: Batch-local validation exhaustion creates `failed_skipped`, advances watermark, and continues to the next available batch.
-- [ ] AC-RLLM9.4: Provider transient failure creates `pending_retry`, does not advance watermark, and stops the current run.
-- [ ] AC-RLLM9.5: Auth/config failure creates `blocked`, does not advance watermark, and does not block raw ingest.
-- [ ] AC-RLLM9.6: Write failure after retries does not advance watermark and does not continue to later batches.
-- [ ] AC-RLLM9.7: `/api/dream` and `memoryforhuman dream` report completed/skipped/failed statuses without logging prompts or raw completions.
-- [ ] AC-RLLM9.8: `packages/cli/src/commands/daemon-child.ts` imports scheduler calculation from `packages/memory/src/schedule.ts` and no longer imports `calculateNextDreamRun` from `packages/summarizer/src/dreaming.ts`.
+- [x] AC-RLLM9.1: `packages/memory/src/dreaming/index.ts` exports `runDreaming` and no active daemon/CLI code imports `packages/summarizer/src/dreaming.ts`.
+- [x] AC-RLLM9.2: Successful run executes EXTRACT, NORMALIZE, DETECT_UPDATE, WRITE_TAG, BUILD_DIGEST in order and returns `completed` with consumed raw IDs.
+- [x] AC-RLLM9.3: Batch-local validation exhaustion creates `failed_skipped`, advances watermark, and continues to the next available batch.
+- [x] AC-RLLM9.4: Provider transient failure creates `pending_retry`, does not advance watermark, and stops the current run.
+- [x] AC-RLLM9.5: Auth/config failure creates `blocked`, does not advance watermark, and does not block raw ingest.
+- [x] AC-RLLM9.6: Write failure after retries does not advance watermark and does not continue to later batches.
+- [x] AC-RLLM9.7: `/api/dream` and `memoryforhuman dream` report completed/skipped/failed statuses without logging prompts or raw completions.
+- [x] AC-RLLM9.8: `packages/cli/src/commands/daemon-child.ts` imports scheduler calculation from `packages/memory/src/schedule.ts` and no longer imports `calculateNextDreamRun` from `packages/summarizer/src/dreaming.ts`.
 
 ### Architectural Constraints
 - Global dreaming lock behavior must remain in daemon route or memory lock module with stale lock handling.
@@ -218,11 +218,11 @@ complex
 ## Task RLLM10: Legacy cleanup, exports, and docs
 
 ### Acceptance Criteria
-- [ ] AC-RLLM10.1: `packages/summarizer/src/dreaming.ts`, `prompts.ts`, `generation.ts`, and `journal.ts` are removed after no active imports remain.
-- [ ] AC-RLLM10.2: Legacy journal routes are absent or return a clear deprecated response pointing to `/api/dream`.
-- [ ] AC-RLLM10.3: `docs/setup/backend.md` documents `packages/memory`, `StructuredLLMClient`, batch records, `failed_skipped`/`pending_retry`/`blocked`, tag frontmatter, digest table, and Copilot experimental status.
-- [ ] AC-RLLM10.4: Full repository `pnpm test`, `pnpm typecheck`, and `pnpm build` pass.
-- [ ] AC-RLLM10.5: No docs describe GitHub Copilot as an official AI SDK provider.
+- [x] AC-RLLM10.1: `packages/summarizer/src/dreaming.ts`, `prompts.ts`, `generation.ts`, and `journal.ts` are removed after no active imports remain.
+- [x] AC-RLLM10.2: Legacy journal routes are absent or return a clear deprecated response pointing to `/api/dream`.
+- [x] AC-RLLM10.3: `docs/setup/backend.md` documents `packages/memory`, `StructuredLLMClient`, batch records, `failed_skipped`/`pending_retry`/`blocked`, tag frontmatter, digest table, and Copilot experimental status.
+- [x] AC-RLLM10.4: Full repository `pnpm test`, `pnpm typecheck`, and `pnpm build` pass.
+- [x] AC-RLLM10.5: No docs describe GitHub Copilot as an official AI SDK provider.
 
 ### Architectural Constraints
 - Do not delete model picker/auth functionality used by CLI/daemon.

@@ -1,0 +1,14 @@
+export { slugifyTag } from "./dreaming/format/slug.js";
+export { LLMStageError, StructuredLLMClient } from "../../llm/src/client.js";
+export type { LLMStageErrorCode, LLMUsage, StageResult, StructuredLLMProvider, StructuredLLMProviderResult } from "../../llm/src/client.js";
+export { DEFAULT_RETRY_POLICY, normalizeRetryPolicy } from "../../llm/src/retry.js";
+export type { RetryPolicy } from "../../llm/src/retry.js";
+export { createAiSdkStructuredLLMClient } from "../../llm/src/adapters/ai-sdk.js";
+export type { AiSdkStructuredLLMClientOptions } from "../../llm/src/adapters/ai-sdk.js";
+export { createGitHubCopilotStructuredLLMClient } from "../../llm/src/adapters/github-copilot.js";
+export type { GitHubCopilotStructuredLLMClientOptions } from "../../llm/src/adapters/github-copilot.js";
+export { createAuthFailureClient, createMemoryStructuredLLMClient } from "../../llm/src/factory.js";
+export type { CreateMemoryStructuredLLMClientOptions, MemoryLLMModelStatus } from "../../llm/src/factory.js";
+export { runDreaming } from "./dreaming/index.js";
+export type { DreamingRunStatus, RunDreamingOptions, RunDreamingResult } from "./dreaming/index.js";
+export { calculateNextDreamRun } from "./schedule.js";

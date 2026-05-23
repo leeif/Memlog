@@ -1,0 +1,35 @@
+
+> memoryforhuman-workspace@0.0.0 typecheck /Users/liyifan/.config/superpowers/worktrees/memoryforhuman/rllm-easyharness
+> tsc -p tsconfig.base.json --noEmit
+
+
+> memoryforhuman-workspace@0.0.0 build /Users/liyifan/.config/superpowers/worktrees/memoryforhuman/rllm-easyharness
+> pnpm --filter memoryforhuman build
+
+
+> memoryforhuman@0.0.0 build /Users/liyifan/.config/superpowers/worktrees/memoryforhuman/rllm-easyharness/packages/cli
+> tsdown
+
+[info] [tsdown] tsdown [2mv0.9.9[22m powered by rolldown [2mv1.0.0-beta.8-commit.151352b[22m
+[info] [tsdown] Using tsdown config: [4m/Users/liyifan/.config/superpowers/worktrees/memoryforhuman/rllm-easyharness/packages/cli/tsdown.config.ts[24m
+[info] [tsdown] entry: [34msrc/entry.ts, src/commands/daemon.ts, src/commands/daemon-child.ts[39m
+[info] [tsdown] Using tsconfig: [4mtsconfig.json[24m
+[info] [tsdown] Cleaning output folder
+[info] [tsdown] [34m[ESM][39m Build start
+[info] [tsdown] [34m[ESM][39m Granting execute permission to [4mdist/entry.js[24m
+[info] [tsdown] [34m[ESM][39m [2mdist/[22m[1mentry.js[22m                    [2m   21.04 kB │ gzip:   6.33 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22m[1mdaemon-child.js[22m             [2m    4.41 kB │ gzip:   1.67 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22m[1mdaemon.js[22m                   [2m    0.40 kB │ gzip:   0.18 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22mserver-W5DbILXa.js.map      [2m1,131.39 kB │ gzip: too large[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22mserver-W5DbILXa.js          [2m  427.88 kB │ gzip:  89.11 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22mentry.js.map                [2m   41.32 kB │ gzip:  11.29 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22mtoken-util-D2f_TmPt.js.map  [2m   32.06 kB │ gzip:   6.55 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22mtoken-util-D2f_TmPt.js      [2m   21.65 kB │ gzip:   4.74 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22mdaemon-tgZHdv-x.js.map      [2m   14.33 kB │ gzip:   4.30 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22mdaemon-child.js.map         [2m    8.86 kB │ gzip:   2.95 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22mdaemon-tgZHdv-x.js          [2m    7.16 kB │ gzip:   2.35 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22mtoken-iZXeRvgl.js.map       [2m    4.13 kB │ gzip:   1.56 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22mtoken-iZXeRvgl.js           [2m    2.74 kB │ gzip:   1.01 kB[22m 
+[info] [tsdown] [34m[ESM][39m [2mdist/[22mtoken-util-C-kDOdoE.js      [2m    0.10 kB │ gzip:   0.10 kB[22m 
+[info] [tsdown] [34m[ESM][39m 14 files, total: 1,717.49 kB
+[success] [tsdown] Build complete in [32m58ms[39m

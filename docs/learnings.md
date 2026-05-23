@@ -105,3 +105,63 @@
 - **Gotcha**: Backend docs had existing safety regression tests for old headings; preserve those headings while replacing the stale content with raw/dream/tag/digest details.
 - **Codebase note**: V1 hook UX is OpenCode-only through `listInstallableHookSources()` and direct `hooks install opencode`, while future adapter source files remain in the repo but are not advertised.
 - **Evaluator insight**: R6 accepted leaving legacy generation internals in `generation.ts` because the active `journal.ts` barrel no longer exports them and daemon/CLI active routes no longer import them.
+
+### Task RLLM1: Memory package scaffold and schema alignment — PASS
+- **Pattern**: Keep shared Zod schemas strict for the new durable file format, and update transitional legacy code to emit the new fields rather than widening the schema for compatibility.
+- **Gotcha**: Changing `TagFrontmatterSchema` from `tag`/`mention_count` to `canonical`/`source_count` breaks old summarizer tests unless their expected frontmatter keys are aligned with the new contract.
+- **Codebase note**: `packages/memory` can start as a narrow package boundary exporting a small helper; NodeNext tests still import source files with `.js` specifiers.
+- **Evaluator insight**: RLLM1 passed with scoped tests, full regression, typecheck, build, no app-layer imports from memory, and no type suppression.
+
+### Task RLLM2: StructuredLLMClient and retry/validation layer — PASS
+- **Pattern**: Model provider output as `{ text, usage? }` and keep JSON parsing, Zod validation, semantic validation, retry, and error-code mapping in a provider-agnostic `packages/memory/src/llm/` layer.
+- **Gotcha**: Retry logging must never include prompt text or raw completion bodies; tests should serialize logger calls to catch accidental leakage.
+- **Codebase note**: Fake providers are simple `generateText` functions, which keeps unit tests network-free while still exercising retry counts and usage propagation.
+- **Evaluator insight**: RLLM2 passed with all 7 ACs, all SDD scenarios, full regression, typecheck, build, no stage-module imports, and no type suppression.
+
+### Task RLLM3: AI SDK adapter — PASS
+- **Pattern**: Keep AI SDK imports isolated to `packages/memory/src/llm/adapters/ai-sdk.ts`; expose a `createAiSdkStructuredLLMClient` factory that returns the provider-agnostic `StructuredLLMClient`.
+- **Gotcha**: AI SDK v6 structured output returns the validated object on `result.output`; tests should mock `output`, not a legacy `object` field.
+- **Codebase note**: `StructuredLLMProvider.generateText` now receives the caller's Zod schema so adapters can pass stage-specific schemas into `Output.object({ schema })`.
+- **Evaluator insight**: RLLM3 passed with mocked `ai` exports, no network calls, dependency checks, full regression, typecheck, build, and no `generateObject` dependency.
+
+### Task RLLM4: GitHub Copilot experimental adapter — PASS
+- **Pattern**: Load the long-lived GitHub OAuth token from existing `auth.json`, exchange it with `Authorization: token ...`, then call Copilot chat completions with `Authorization: Bearer ...` and the required editor headers.
+- **Gotcha**: Token cache tests need both reuse and near-expiry refresh; serialize refresh with an in-flight promise so concurrent calls produce one token exchange.
+- **Codebase note**: The Copilot adapter stays isolated under `packages/memory/src/llm/copilot/` and `packages/memory/src/llm/adapters/github-copilot.ts`; it parses Copilot text JSON through the generic `StructuredLLMClient` rather than assuming an official AI SDK provider.
+- **Evaluator insight**: RLLM4 passed with mocked fetch tests, existing CLI model-picker tests, full regression, typecheck, build, no AI SDK Copilot import, and no second credential file.
+
+### Task RLLM5: Stage schemas, prompts, and semantic validators — PASS
+- **Pattern**: Keep stage schemas and semantic validators pure under `packages/memory/src/dreaming/pipeline/`, with prompt builders as deterministic string functions under `prompts/`.
+- **Gotcha**: Prompt tests should assert both required structured IDs/tags and absence of CJK characters to prevent accidental non-English instructions.
+- **Codebase note**: Stage semantic validators return `string | undefined`, matching the `StructuredLLMClient` semantic validation hook from RLLM2.
+- **Evaluator insight**: RLLM5 passed with pure validators, I/O-free prompts, scoped tests, full regression, typecheck, build, and no provider/network usage.
+
+### Task RLLM6: Batch records, watermark semantics, and closed-batch selection — PASS
+- **Pattern**: Reuse raw index ordering and closed-shard selection: exclude the newest hot shard unless its line count reaches `raw.shard_max_lines`, then cap by `dreaming.batch_max_lines`.
+- **Gotcha**: `failed_skipped` only advances watermark before live writes; once writes start, convert it to retry/stop behavior to avoid skipping partially-applied side effects.
+- **Codebase note**: Batch records live under `state/dreaming/batches/<first>..<last>.json` and use temp-file + rename atomic writes; watermark remains `state/watermark.json` with optional `batch_id`.
+- **Evaluator insight**: RLLM6 passed with integration tests for hot-shard exclusion, record paths, committed/failed_skipped/pending_retry/blocked watermark behavior, batch_id compatibility, full regression, typecheck, and build.
+
+### Task RLLM7: Tag parsing/rendering, aliases, and decayed weight recalculation — PASS
+- **Pattern**: Treat Markdown as source of truth: render/parse tag entries, recalculate current weight from source increments, then update `tag_stats` as a rebuildable cache.
+- **Gotcha**: Parsed/rendered sources must carry numeric `weight_increment`; otherwise TypeScript catches that decayed-weight recalculation may receive incomplete source rows.
+- **Codebase note**: `_aliases.json` resolves raw tags before invoking model normalization, and tests should spy that only unresolved tags are sent to the LLM path.
+- **Evaluator insight**: RLLM7 passed with tests for frontmatter, newest-first entries, updates, decay formula, actor/revision increments, alias pre-resolution, full regression, typecheck, and build.
+
+### Task RLLM8: Digest rendering with LLM narrative and algorithmic sections — PASS
+- **Pattern**: Keep digest rendering pure and deterministic: `renderDigestMarkdown` receives narrative text, while `buildDigest` owns client calls, previous-digest parsing, shift diffing, notable update aggregation, and weekly archive writes.
+- **Gotcha**: POSIX rename can overwrite an existing archive; use exclusive file creation (`flag: "wx"`) with numeric suffix fallback to satisfy no-overwrite archive semantics.
+- **Codebase note**: `digests/now.md` and `digests/YYYY-WNN[-N].md` remain the only digest outputs for this slice; no provider adapters are imported by digest renderer or builder.
+- **Evaluator insight**: RLLM8 passed with scoped digest tests, full regression, typecheck, build, AC/SDD checks, no stubs, and fake-provider-only narrative generation.
+
+### Task RLLM9: New runDreaming orchestrator and daemon/CLI integration — PASS
+- **Pattern**: Route all daemon dreaming through `packages/memory/src/dreaming/index.ts`; keep test-only fake clients explicitly gated by `MEMORYFORHUMAN_TEST_MODEL`, while production constructs real configured `StructuredLLMClient` adapters.
+- **Gotcha**: Returning `blocked` directly from `/api/dream` is insufficient; auth/config failures with raw work must flow through `runDreaming` so a blocked batch record is written and watermark remains unchanged.
+- **Codebase note**: `packages/cli/src/commands/daemon-child.ts` now imports `calculateNextDreamRun` from `packages/memory/src/schedule.ts`; active daemon/CLI code no longer imports `packages/summarizer/src/dreaming.ts`.
+- **Evaluator insight**: Initial RLLM9 evaluation failed for a production canned client and missing blocked batch records; after fixes, evaluator passed all AC/SDD scenarios with scoped tests, full regression, typecheck, build, and clean stub scan.
+
+### Task RLLM10: Legacy cleanup, exports, and docs — PASS
+- **Pattern**: Keep model picker/auth in `packages/summarizer` for now, but delete only the legacy dreaming/journal generation surface after daemon/CLI imports have moved to `packages/memory`.
+- **Gotcha**: Static cleanup tests should check both file deletion and active import absence; a type-only daemon import from deleted generation code still violates RLLM10.
+- **Codebase note**: `/api/journals/:date/generate` remains as a 410 deprecated response pointing to `/api/dream`, while backend docs describe `packages/memory`, batch records, new tag/digest formats, and Copilot as experimental/custom.
+- **Evaluator insight**: RLLM10 passed with legacy file deletion, docs/static tests, journal deprecation regression, full `pnpm test`, `pnpm typecheck`, `pnpm build`, and no forbidden official-Copilot-provider language.

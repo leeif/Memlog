@@ -1,6 +1,6 @@
 # Backend setup
 
-Memory for Human now uses a raw-memory journal plus dreaming pipeline. Hook adapters write raw memories first; classification and summaries are derived later by dreaming.
+Memory for Human now uses `packages/memory` for real-LLM dreaming. Hook adapters write raw memories first; `StructuredLLMClient` runs schema-validated extraction, normalization, update detection, tag writing, and digest generation later.
 
 ## configuration
 
@@ -21,6 +21,8 @@ To remove the OpenCode hook, delete the Memory for Human managed plugin registra
 
 Configure a summary model before production dreaming. Provider/model metadata can be stored in `settings.json`; plaintext credential values such as `OPENAI_API_KEY` stay in the environment and must not be returned by daemon APIs.
 
+`StructuredLLMClient` is the provider boundary used by `packages/memory`. OpenAI and Anthropic-compatible models go through the AI SDK adapter; the GitHub Copilot adapter is experimental and custom, not an official AI SDK provider.
+
 ## raw memory layout
 
 Raw memories are append-only JSONL shards under `raw/`, for example `raw/2026-05-20-001.jsonl`. Large memory content is stored under `raw/blobs/` as `sha256-<hash>.txt`, while JSONL rows keep a `content_ref`.
@@ -39,13 +41,15 @@ Concurrent writes use lock files under `locks/`:
 
 ## dreaming and tags
 
-Run `memoryforhuman dream` to trigger dreaming through the daemon. The command reports `completed`, `skipped_locked`, or a model/configuration error. The daemon also schedules dreaming internally from `config.json`; no system crontab is required.
+Run `memoryforhuman dream` to trigger dreaming through the daemon. The command reports `completed`, `skipped_no_input`, `skipped_locked`, `failed_skipped`, `pending_retry`, or `blocked`. The daemon also schedules dreaming internally from `config.json`; no system crontab is required.
 
-Dreaming reads only closed raw shards after the watermark, extracts free-form tags, applies `tags/_aliases.json`, and appends newest-first entries to `tags/*.md`. A tag file contains YAML frontmatter (`tag`, `created`, `last_updated`, `weight`, `mention_count`, `aliases`) plus timestamped Markdown entries with sources, summary, weight, and updates.
+Dreaming reads only closed raw shards after the watermark, extracts free-form tags, applies `tags/_aliases.json`, and appends newest-first entries to `tags/*.md`. Each run writes batch records under `state/dreaming/batches/`; `committed` and `failed_skipped` advance the watermark, while `pending_retry` and `blocked` preserve it for retry or operator action.
+
+A tag file contains YAML frontmatter (`canonical`, `created`, `last_mention`, `weight`, `source_count`, `aliases`) plus timestamped Markdown entries with sources, summaries, per-entry weight increments, and updates.
 
 ## digest windows
 
-Dreaming rewrites `digests/now.md` after each successful run. That digest contains active tags by decayed weight, emerging narrative, shifts from the previous window, and notable updates. When a weekly boundary is crossed, the previous `now.md` is archived as weekly snapshots such as `digests/2026-W20.md` without overwriting an existing archive.
+Dreaming rewrites `digests/now.md` after each successful run. That digest contains an Active table with `Tag`, `Weight`, `Sources`, and `Last`, plus an emerging narrative, shifts from the previous window, and notable updates. When a weekly boundary is crossed, the previous `now.md` is archived as weekly snapshots such as `digests/2026-W20.md` without overwriting an existing archive.
 
 Digests are time-window files only. The system does not create category digest files.
 
