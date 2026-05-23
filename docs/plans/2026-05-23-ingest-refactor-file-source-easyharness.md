@@ -100,7 +100,7 @@ packages/
 - Dependencies: Task 1, Task 2
 - Description: 按职责拆分，`index.ts` 仅作 barrel 与构造器组装。**对外 API 不破坏**——所有现存 import 路径仍可通过 barrel 解析。`blob.ts` 暴露 `putBlob(content): {ref, sha256}` 与 `getBlob(ref)`，为 file source 复用。
 
-### Task 4: 引入 Source registry（P1）
+### Task 4: ✅ DONE — 引入 Source registry（P1）
 - Files:
   - Create: `packages/core/src/source-registry.ts`
   - Modify: `packages/core/src/domain.ts`（`Source` 从 `z.enum([...])` 改为 `z.string()` + 运行时 registry 校验；导出 `SourceId` 类型为 string）

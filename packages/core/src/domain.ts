@@ -122,14 +122,7 @@ export const MemoryConfigSchema = z.object({
     .default({}),
 });
 
-export const SourceSchema = z.enum([
-  "claude-code",
-  "cursor",
-  "hermes",
-  "opencode",
-  "openclaw",
-  "codex-cli",
-]);
+export const SourceSchema = z.string().min(1);
 
 export const ActorRoleSchema = z.enum(["human", "agent", "system", "tool"]);
 

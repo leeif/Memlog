@@ -70,14 +70,14 @@ plan: 2026-05-23-ingest-refactor-file-source-easyharness.md
 
 ---
 
-## Task 4: Source registry
+## Task 4: ✅ DONE — Source registry
 
 ### Acceptance Criteria
-- [ ] AC-4.1: `packages/core/src/source-registry.ts` 导出 `registerSource`、`getSource`、`listSources`、`hasSource`、`clearRegistry`（仅测试用）。
-- [ ] AC-4.2: `registerSource` 同 id 重复注册抛 `Error("source already registered: <id>")`。
-- [ ] AC-4.3: `getSource(unknownId)` 返回 `undefined`（不抛）。
-- [ ] AC-4.4: `core/src/domain.ts` 的 `SourceSchema` 不再是 `z.enum([...])`；改为 `z.string().min(1)` 并提供 `SourceIdSchema` 的 `.refine` 校验调用 `hasSource`。
-- [ ] AC-4.5: 单测覆盖：注册成功、重复抛错、未知 source 校验失败。
+- [x] AC-4.1: `packages/core/src/source-registry.ts` 导出 `registerSource`、`getSource`、`listSources`、`hasSource`、`clearRegistry`（仅测试用）。
+- [x] AC-4.2: `registerSource` 同 id 重复注册抛 `Error("source already registered: <id>")`。
+- [x] AC-4.3: `getSource(unknownId)` 返回 `undefined`（不抛）。
+- [x] AC-4.4: `core/src/domain.ts` 的 `SourceSchema` 改为 `z.string().min(1)`；并提供 `SourceIdSchema = z.string().min(1).refine(hasSource, ...)` 用于已注册 source 校验。
+- [x] AC-4.5: 单测覆盖：注册成功、重复抛错、未知 source 校验失败（`packages/core/test/source-registry.test.ts`）。
 
 ### Architectural Constraints
 - registry 必须是模块单例，禁止暴露可变全局变量（仅通过函数 API 修改）。
