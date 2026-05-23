@@ -4,9 +4,9 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_MEMORY_CONFIG } from "../../core/src/settings.js";
-import type { MemoryConfig, RawMemory } from "../../core/src/index.js";
-import { createStorage } from "../../storage/src/index.js";
+import { DEFAULT_MEMORY_CONFIG } from "@memoryforhuman/core/settings.js";
+import type { MemoryConfig, RawMemory } from "@memoryforhuman/core";
+import { createStorage } from "@memoryforhuman/storage";
 import { finalizeBatchRecord, writeBatchRecord } from "../src/dreaming/pipeline/batch-record.js";
 import { selectClosedRawMemoryBatch } from "../src/dreaming/pipeline/batch.js";
 

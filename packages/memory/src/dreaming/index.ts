@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { MemoryConfig, RawMemory } from "../../../core/src/index.js";
-import type { LocalStorage } from "../../../storage/src/index.js";
-import { LLMStageError, type LLMStageErrorCode, type StructuredLLMClient } from "../../../llm/src/client.js";
+import type { MemoryConfig, RawMemory } from "@memoryforhuman/core";
+import type { LocalStorage } from "@memoryforhuman/storage";
+import { LLMStageError, type LLMStageErrorCode, type StructuredLLMClient } from "@memoryforhuman/llm/client.js";
 import { loadAliases, normalizeRawTagsWithAliases } from "./aliases.js";
 import { slugifyTag } from "./format/slug.js";
 import { selectClosedRawMemoryBatch } from "./pipeline/batch.js";

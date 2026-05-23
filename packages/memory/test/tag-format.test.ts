@@ -5,9 +5,9 @@ import { join } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { DEFAULT_MEMORY_CONFIG } from "../../core/src/index.js";
-import type { RawMemory } from "../../core/src/index.js";
-import { createStorage } from "../../storage/src/index.js";
+import { DEFAULT_MEMORY_CONFIG } from "@memoryforhuman/core";
+import type { RawMemory } from "@memoryforhuman/core";
+import { createStorage } from "@memoryforhuman/storage";
 import { loadAliases, normalizeRawTagsWithAliases } from "../src/dreaming/aliases.js";
 import { parseTagMarkdown } from "../src/dreaming/format/tag-parse.js";
 import { renderTagMarkdown } from "../src/dreaming/format/tag-render.js";

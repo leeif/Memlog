@@ -1,4 +1,4 @@
-import type { Source } from "../../core/src/domain.js";
+import type { Source } from "@memoryforhuman/core/domain.js";
 
 export interface RunManagedHookCommandOptions {
   source: Source;

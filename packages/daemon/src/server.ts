@@ -1,7 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 
-import type { Logger } from "../../core/src/logger.js";
-import type { LocalStorage } from "../../storage/src/index.js";
+import type { Logger } from "@memoryforhuman/core/logger.js";
+import type { LocalStorage } from "@memoryforhuman/storage";
 import { getModelsResponse } from "./routes/models.js";
 import { getSourcesResponse, recordHookSuccess } from "./routes/sources.js";
 import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";

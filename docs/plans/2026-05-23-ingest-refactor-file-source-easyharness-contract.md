@@ -28,15 +28,15 @@ plan: 2026-05-23-ingest-refactor-file-source-easyharness.md
 
 ---
 
-## Task 2: workspace package.json + 跨包 import 规范化
+## Task 2: ✅ DONE — workspace package.json + 跨包 import 规范化
 
 ### Acceptance Criteria
-- [ ] AC-2.1: `packages/{core,storage,llm,memory,adapters,daemon,cli}/package.json` 全部存在；前 6 个 `name` 为 `@memoryforhuman/<pkg>`。
-- [ ] AC-2.2: 每个 package.json 的 `main` 与 `types` 字段存在且指向真实文件。
-- [ ] AC-2.3: `grep -RnE "from ['\"]\\.\\./\\.\\./[a-z]+/src/" packages/ --include="*.ts"` 零命中。
-- [ ] AC-2.4: 所有跨包 import 形如 `from "@memoryforhuman/<pkg>"`，可通过 `grep -RnE "from ['\"]@memoryforhuman/" packages/ --include="*.ts"` 看到 ≥10 条。
-- [ ] AC-2.5: `pnpm install` 成功，`node_modules/@memoryforhuman/<pkg>` 为 workspace symlink。
-- [ ] AC-2.6: `pnpm typecheck` 与 `pnpm test` 退出码 0。
+- [x] AC-2.1: `packages/{core,storage,llm,memory,adapters,daemon,cli}/package.json` 全部存在；前 6 个 `name` 为 `@memoryforhuman/<pkg>`。
+- [x] AC-2.2: 每个 package.json 的 `main` 与 `types` 字段存在且指向真实文件。
+- [x] AC-2.3: `grep -RnE "from ['\"]\\.\\./\\.\\./[a-z]+/src/" packages/ --include="*.ts"` 零命中。
+- [x] AC-2.4: 所有跨包 import 形如 `from "@memoryforhuman/<pkg>"`，可通过 `grep -RnE "from ['\"]@memoryforhuman/" packages/ --include="*.ts"` 看到 ≥10 条。
+- [x] AC-2.5: `pnpm install` 成功，`node_modules/@memoryforhuman/<pkg>` 为 workspace symlink。
+- [x] AC-2.6: `pnpm typecheck` 与 `pnpm test` 退出码 0。
 
 ### Architectural Constraints
 - 不得使用 tsconfig `paths` 实现跨包别名（必须走真正的 workspace 解析）。

@@ -1,5 +1,5 @@
-import { createStorage } from "../../../storage/src/index.js";
-import { generateDreamResponse } from "../../../daemon/src/routes/dream.js";
+import { createStorage } from "@memoryforhuman/storage";
+import { generateDreamResponse } from "@memoryforhuman/daemon/routes/dream.js";
 import { daemonUrl } from "./daemon.js";
 
 export interface RunDreamCommandOptions {

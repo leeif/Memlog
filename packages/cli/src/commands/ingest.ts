@@ -1,8 +1,8 @@
 import type { Readable } from "node:stream";
 
-import { runManagedHookCommand } from "../../../adapters/src/hook-runner.js";
-import { isJsonRecord, parseSource } from "../../../daemon/src/routes/ingest.js";
-import { createStorage } from "../../../storage/src/index.js";
+import { runManagedHookCommand } from "@memoryforhuman/adapters/hook-runner.js";
+import { isJsonRecord, parseSource } from "@memoryforhuman/daemon/routes/ingest.js";
+import { createStorage } from "@memoryforhuman/storage";
 import { daemonUrl } from "./daemon.js";
 
 export interface RunIngestCommandOptions {

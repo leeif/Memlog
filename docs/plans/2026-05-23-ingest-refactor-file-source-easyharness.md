@@ -81,7 +81,7 @@ packages/
 - Dependencies: none
 - Description: 一次性删除从未被 ingest 路径填充的 schema、类型、storage API、daemon 路由与对应测试。保留 `RawMemorySchema`、`TagFrontmatterSchema`、`TagAliasFileSchema`、`DigestSchema`、`appendRawMemory`、`readClosedShards` 等 RawMemory 通路。所有引用必须删干净（grep 验证）。
 
-### Task 2: 为每个 package 添加 package.json + workspace 引用（P0）
+### Task 2: ✅ DONE — 为每个 package 添加 package.json + workspace 引用（P0）
 - Files:
   - Create: `packages/{core,storage,llm,memory,adapters,daemon}/package.json`，各自 name 为 `@memoryforhuman/<pkg>`
   - Modify: `packages/cli/package.json`（deps 改 `"@memoryforhuman/daemon": "workspace:*"` 等）

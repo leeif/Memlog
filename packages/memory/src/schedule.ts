@@ -1,4 +1,4 @@
-import type { DreamingSchedule } from "../../core/src/index.js";
+import type { DreamingSchedule } from "@memoryforhuman/core";
 
 export interface CalculateNextDreamRunOptions {
   schedule: DreamingSchedule;

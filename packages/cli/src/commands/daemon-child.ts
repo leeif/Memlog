@@ -1,12 +1,12 @@
 import { mkdirSync } from "node:fs";
 import process from "node:process";
 
-import { createLogger, loadMemoryConfig, loadSettings, type Logger } from "../../../core/src/index.js";
-import { startDaemonServer } from "../../../daemon/src/server.js";
-import { generateDreamResponse } from "../../../daemon/src/routes/dream.js";
-import { replaySpool } from "../../../daemon/src/spool.js";
-import { createStorage } from "../../../storage/src/index.js";
-import { calculateNextDreamRun } from "../../../memory/src/schedule.js";
+import { createLogger, loadMemoryConfig, loadSettings, type Logger } from "@memoryforhuman/core";
+import { startDaemonServer } from "@memoryforhuman/daemon/server.js";
+import { generateDreamResponse } from "@memoryforhuman/daemon/routes/dream.js";
+import { replaySpool } from "@memoryforhuman/daemon/spool.js";
+import { createStorage } from "@memoryforhuman/storage";
+import { calculateNextDreamRun } from "@memoryforhuman/memory/schedule.js";
 
 const appDir = process.argv[2];
 const port = Number.parseInt(process.argv[3] ?? "39397", 10);

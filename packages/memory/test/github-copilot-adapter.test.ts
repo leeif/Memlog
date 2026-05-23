@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { createGitHubCopilotStructuredLLMClient } from "../../llm/src/adapters/github-copilot.js";
+import { createGitHubCopilotStructuredLLMClient } from "@memoryforhuman/llm/adapters/github-copilot.js";
 
 const originalFetch = globalThis.fetch;
 

@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { createStorage } from "../../storage/src/index.js";
+import { createStorage } from "@memoryforhuman/storage";
 import { replaySpool } from "../src/spool.js";
 
 async function createTempAppDir(): Promise<string> {

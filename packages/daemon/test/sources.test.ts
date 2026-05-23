@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { createStorage } from "../../storage/src/index.js";
+import { createStorage } from "@memoryforhuman/storage";
 import { createDaemonServer } from "../src/server.js";
 import { recordHookSuccess, recordSourceHookTestResult } from "../src/routes/sources.js";
 

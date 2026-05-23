@@ -10,7 +10,7 @@ import {
   RawMemorySchema,
   type MemoryConfig,
   type RawMemory,
-} from "../../core/src/index.js";
+} from "@memoryforhuman/core";
 
 const migrationSql = `
 CREATE TABLE IF NOT EXISTS source_health (

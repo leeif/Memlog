@@ -4,7 +4,7 @@ import {
   RawMemorySchema,
   type RawMemory,
   type Source,
-} from "../../core/src/domain.js";
+} from "@memoryforhuman/core/domain.js";
 
 export function normalizeSourcePayload(source: Source, payload: Record<string, unknown>): RawMemory[] {
   if (source !== "opencode") {

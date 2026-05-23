@@ -1,5 +1,5 @@
 
-import { loadSettings, parseModelString, updateSettings } from "../../core/src/settings.js";
+import { loadSettings, parseModelString, updateSettings } from "@memoryforhuman/core/settings.js";
 
 import {
   getDefaultAuthRef,

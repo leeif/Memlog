@@ -1,7 +1,7 @@
 import * as clack from "@clack/prompts";
 
-import type { Source } from "../../../core/src/domain.js";
-import { getSupportedAdapters, installHooks } from "../../../adapters/src/index.js";
+import type { Source } from "@memoryforhuman/core/domain.js";
+import { getSupportedAdapters, installHooks } from "@memoryforhuman/adapters";
 
 export interface HooksInstallResult {
   ok: boolean;

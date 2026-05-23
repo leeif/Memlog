@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-import type { Source } from "../../core/src/domain.js";
+import type { Source } from "@memoryforhuman/core/domain.js";
 import { claudeCodeAdapter } from "./sources/claude-code.js";
 import { codexCliAdapter } from "./sources/codex-cli.js";
 import { cursorAdapter } from "./sources/cursor.js";

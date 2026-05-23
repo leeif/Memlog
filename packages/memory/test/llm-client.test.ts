@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { LLMStageError, StructuredLLMClient, type StructuredLLMProvider } from "../../llm/src/client.js";
+import { LLMStageError, StructuredLLMClient, type StructuredLLMProvider } from "@memoryforhuman/llm/client.js";
 
 function providerFromOutputs(outputs: Array<string | Error>): StructuredLLMProvider {
   let index = 0;

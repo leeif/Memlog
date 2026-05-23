@@ -1,7 +1,7 @@
-import { normalizeSourcePayload } from "../../../adapters/src/normalize.js";
-import type { RawMemory, Source } from "../../../core/src/index.js";
-import { SourceSchema } from "../../../core/src/index.js";
-import type { LocalStorage } from "../../../storage/src/index.js";
+import { normalizeSourcePayload } from "@memoryforhuman/adapters/normalize.js";
+import type { RawMemory, Source } from "@memoryforhuman/core";
+import { SourceSchema } from "@memoryforhuman/core";
+import type { LocalStorage } from "@memoryforhuman/storage";
 
 export interface IngestPayload {
   eventId?: string;

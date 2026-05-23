@@ -5,8 +5,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_MEMORY_CONFIG } from "../../core/src/settings.js";
-import type { MemoryConfig, RawMemory } from "../../core/src/index.js";
+import { DEFAULT_MEMORY_CONFIG } from "@memoryforhuman/core/settings.js";
+import type { MemoryConfig, RawMemory } from "@memoryforhuman/core";
 import { createStorage } from "../src/index.js";
 
 async function createTempAppDir(): Promise<string> {

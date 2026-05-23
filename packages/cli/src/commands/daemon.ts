@@ -4,8 +4,8 @@ import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createStorage } from "../../../storage/src/index.js";
-import { startDaemonServer } from "../../../daemon/src/server.js";
+import { createStorage } from "@memoryforhuman/storage";
+import { startDaemonServer } from "@memoryforhuman/daemon/server.js";
 
 export interface StartDaemonResult {
   ok: boolean;

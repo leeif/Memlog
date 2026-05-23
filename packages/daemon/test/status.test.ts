@@ -4,8 +4,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { createLogger } from "../../core/src/index.js";
-import { createStorage } from "../../storage/src/index.js";
+import { createLogger } from "@memoryforhuman/core";
+import { createStorage } from "@memoryforhuman/storage";
 import { createDaemonServer } from "../src/server.js";
 
 async function createTempAppDir(): Promise<string> {

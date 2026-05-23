@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { StructuredLLMClient, type StructuredLLMProvider } from "../../llm/src/client.js";
+import { StructuredLLMClient, type StructuredLLMProvider } from "@memoryforhuman/llm/client.js";
 import { buildDigest, computeDigestShifts, computeNotableUpdates } from "../src/dreaming/pipeline/build-digest.js";
 import { renderDigestMarkdown } from "../src/dreaming/format/digest-render.js";
 

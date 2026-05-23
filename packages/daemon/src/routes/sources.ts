@@ -1,7 +1,7 @@
-import { getSupportedAdapters } from "../../../adapters/src/index.js";
-import type { RunManagedHookCommandResult } from "../../../adapters/src/hook-runner.js";
-import type { Source } from "../../../core/src/domain.js";
-import type { LocalStorage } from "../../../storage/src/index.js";
+import { getSupportedAdapters } from "@memoryforhuman/adapters";
+import type { RunManagedHookCommandResult } from "@memoryforhuman/adapters/hook-runner.js";
+import type { Source } from "@memoryforhuman/core/domain.js";
+import type { LocalStorage } from "@memoryforhuman/storage";
 
 export function recordHookSuccess(options: { storage: LocalStorage; source: Source; occurredAt?: string }): void {
   const existing = options.storage.getSourceHealth(options.source);

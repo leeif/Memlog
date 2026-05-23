@@ -5,7 +5,7 @@ import { Readable } from "node:stream";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createStorage } from "../../storage/src/index.js";
+import { createStorage } from "@memoryforhuman/storage";
 import { runIngestCommand } from "../src/commands/ingest.js";
 import { main } from "../src/entry.js";
 

@@ -1,0 +1,11 @@
+export { LLMStageError, StructuredLLMClient } from "./client.js";
+export type { LLMStageErrorCode, LLMUsage, StageResult, StructuredLLMProvider, StructuredLLMProviderResult } from "./client.js";
+export { DEFAULT_RETRY_POLICY, normalizeRetryPolicy } from "./retry.js";
+export type { RetryPolicy } from "./retry.js";
+export { createAiSdkStructuredLLMClient } from "./adapters/ai-sdk.js";
+export type { AiSdkStructuredLLMClientOptions } from "./adapters/ai-sdk.js";
+export { createGitHubCopilotStructuredLLMClient } from "./adapters/github-copilot.js";
+export type { GitHubCopilotStructuredLLMClientOptions } from "./adapters/github-copilot.js";
+export { createAuthFailureClient, createMemoryStructuredLLMClient } from "./factory.js";
+export type { CreateMemoryStructuredLLMClientOptions, MemoryLLMModelStatus } from "./factory.js";
+export { assertCanGenerateSummary, configureSummaryModel } from "./model-config.js";

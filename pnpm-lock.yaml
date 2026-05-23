@@ -43,11 +43,38 @@ importers:
         specifier: ^4.0.0
         version: 4.1.6(@opentelemetry/api@1.9.1)(@types/node@20.19.41)(vite@8.0.13(@types/node@20.19.41)(jiti@2.7.0))
 
+  packages/adapters:
+    dependencies:
+      '@memoryforhuman/core':
+        specifier: workspace:*
+        version: link:../core
+      '@memoryforhuman/storage':
+        specifier: workspace:*
+        version: link:../storage
+
   packages/cli:
     dependencies:
       '@clack/prompts':
         specifier: ^0.11.0
         version: 0.11.0
+      '@memoryforhuman/adapters':
+        specifier: workspace:*
+        version: link:../adapters
+      '@memoryforhuman/core':
+        specifier: workspace:*
+        version: link:../core
+      '@memoryforhuman/daemon':
+        specifier: workspace:*
+        version: link:../daemon
+      '@memoryforhuman/llm':
+        specifier: workspace:*
+        version: link:../llm
+      '@memoryforhuman/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@memoryforhuman/storage':
+        specifier: workspace:*
+        version: link:../storage
       better-sqlite3:
         specifier: ^11.10.0
         version: 11.10.0
@@ -70,6 +97,50 @@ importers:
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
+
+  packages/core: {}
+
+  packages/daemon:
+    dependencies:
+      '@memoryforhuman/adapters':
+        specifier: workspace:*
+        version: link:../adapters
+      '@memoryforhuman/core':
+        specifier: workspace:*
+        version: link:../core
+      '@memoryforhuman/llm':
+        specifier: workspace:*
+        version: link:../llm
+      '@memoryforhuman/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@memoryforhuman/storage':
+        specifier: workspace:*
+        version: link:../storage
+
+  packages/llm:
+    dependencies:
+      '@memoryforhuman/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/memory:
+    dependencies:
+      '@memoryforhuman/core':
+        specifier: workspace:*
+        version: link:../core
+      '@memoryforhuman/llm':
+        specifier: workspace:*
+        version: link:../llm
+      '@memoryforhuman/storage':
+        specifier: workspace:*
+        version: link:../storage
+
+  packages/storage:
+    dependencies:
+      '@memoryforhuman/core':
+        specifier: workspace:*
+        version: link:../core
 
 packages:
 

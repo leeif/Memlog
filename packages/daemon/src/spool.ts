@@ -1,5 +1,5 @@
 import { ingestPayload, parseSource } from "./routes/ingest.js";
-import type { LocalStorage } from "../../storage/src/index.js";
+import type { LocalStorage } from "@memoryforhuman/storage";
 
 export interface ReplaySpoolResult {
   replayed: number;

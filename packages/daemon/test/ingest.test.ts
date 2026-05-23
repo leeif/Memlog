@@ -4,9 +4,9 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { createStorage } from "../../storage/src/index.js";
+import { createStorage } from "@memoryforhuman/storage";
 import { createDaemonServer } from "../src/server.js";
-import type { Logger } from "../../core/src/index.js";
+import type { Logger } from "@memoryforhuman/core";
 
 async function createTempAppDir(): Promise<string> {
   return mkdtemp(join(tmpdir(), "memoryforhuman-daemon-"));
