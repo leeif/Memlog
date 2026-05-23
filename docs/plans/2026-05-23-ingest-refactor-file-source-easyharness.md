@@ -91,7 +91,7 @@ packages/
 - Dependencies: none（可与 Task 1 并行）
 - Description: 建立真正的 workspace 边界。每个 package.json 的 `main`/`types` 指向 `src/index.ts`，由 vitest/tsc 通过 workspace 解析。`pnpm install` 后 `pnpm test` 全绿。
 
-### Task 3: 拆分 storage god module（P0）
+### Task 3: ✅ DONE — 拆分 storage god module（P0）
 - Files:
   - Create: `packages/storage/src/raw.ts`、`sqlite.ts`、`spool.ts`、`tags.ts`、`blob.ts`
   - Modify: `packages/storage/src/index.ts`（缩减为 re-export barrel，<100 行）

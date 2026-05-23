@@ -20,4 +20,5 @@ export default defineConfig({
     "fastify",
     "zod",
   ],
+  noExternal: [/^@memoryforhuman\//],
 });

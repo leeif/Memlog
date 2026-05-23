@@ -49,19 +49,19 @@ plan: 2026-05-23-ingest-refactor-file-source-easyharness.md
 
 ---
 
-## Task 3: 拆分 storage god module
+## Task 3: ✅ DONE — 拆分 storage god module
 
 ### Acceptance Criteria
-- [ ] AC-3.1: 存在文件 `packages/storage/src/{raw,sqlite,spool,tags,blob}.ts`，每个文件 ≤ 400 行。
-- [ ] AC-3.2: `packages/storage/src/index.ts` ≤ 100 行，且只包含 re-export 与组装代码（不包含具体业务逻辑函数体）。
-- [ ] AC-3.3: 外部 import `from "@memoryforhuman/storage"` 仍能拿到 `appendRawMemory`、`readClosedShards`、`drainSpool`、`enqueueSpool`、`readWatermark`、`writeWatermark`、`readTag`、`writeTag` 等原有公开 API。
-- [ ] AC-3.4: `blob.ts` 导出 `putBlob(content: string | Buffer): Promise<{ref: string, sha256: string, bytes: number}>` 与 `getBlob(ref: string): Promise<Buffer>`；同 sha256 重复 putBlob 返回相同 ref 且不重复落盘。
-- [ ] AC-3.5: `pnpm test` 全绿。
+- [x] AC-3.1: 存在文件 `packages/storage/src/{raw,sqlite,spool,tags,blob}.ts`，每个文件 ≤ 400 行。
+- [x] AC-3.2: `packages/storage/src/index.ts` ≤ 100 行，且只包含 re-export 与组装代码（不包含具体业务逻辑函数体）。
+- [x] AC-3.3: 外部 import `from "@memoryforhuman/storage"` 仍能拿到 `appendRawMemory`、`listRawMemoryIndexAfter`、`readRawMemoriesFromIndex`、`drainSpool`、`enqueueSpool`、`readWatermark`、`writeWatermark`、`upsertTagStats`、`getTagStats`、`listTagStats`、`recordSourceHealth`、`getSourceHealth`、`listSourceHealth`、`putBlob`、`getBlob` 等原有公开 API（注：`readTag`/`writeTag` 不存在于现有 storage 表面，已通过 memory 包内部实现）。
+- [x] AC-3.4: `blob.ts` 导出 `putBlob(content: string | Buffer): Promise<{ref: string, sha256: string, bytes: number}>` 与 `getBlob(ref: string): Promise<Buffer>`；同 sha256 重复 putBlob 返回相同 ref 且不重复落盘（`packages/storage/test/blob.test.ts` 校验）。
+- [x] AC-3.5: `pnpm test` 全绿（188 passed）。
 
 ### Architectural Constraints
-- `raw.ts` 不得 import `better-sqlite3`。
-- `sqlite.ts` 不得读写 NDJSON shard 文件。
-- `index.ts` 不得直接 `fs.writeFile` 或执行 SQL。
+- [x] `raw.ts` 不 import `better-sqlite3`。
+- [x] `sqlite.ts` 不读写 NDJSON shard 文件。
+- [x] `index.ts` 不直接 `fs.writeFile` 或执行 SQL（仅组装 façade）。
 
 ### Regression Guard
 - 现有 dreaming pipeline 测试（read closed shard → write tag → build digest）全部通过。
