@@ -1,2 +1,0 @@
-models requires an interactive TTY
-exit=0

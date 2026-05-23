@@ -1,5 +1,0 @@
-started pid=35137
-✓ PID FILE EXISTS
-running pid=35137 port=39397
-{"status":"ok"}stopped
-✓ PID CLEANED

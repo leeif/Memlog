@@ -1,2 +1,0 @@
-hooks install requires an interactive TTY. Run from a terminal directly.
-exit=0
