@@ -6,16 +6,16 @@ plan: 2026-05-23-ingest-refactor-file-source-easyharness.md
 
 # Contract
 
-## Task 1: 删除未使用的 SQLite memory model
+## Task 1: ✅ DONE — 删除未使用的 SQLite memory model
 
 ### Acceptance Criteria
-- [ ] AC-1.1: `grep -RnE "RawEventSchema|MessageSchema|ConversationSchema|ProvenanceLinkSchema|SessionDigestSchema|JournalEntrySchema" packages/` 零命中。
-- [ ] AC-1.2: `grep -RnE "\\b(RawEvent|ProvenanceLink|SessionDigest|JournalEntry|storeRawEvent|getProvenanceLink)\\b" packages/ --include="*.ts"` 零命中。
-- [ ] AC-1.3: `packages/core/src/domain.ts` 仍导出 `RawMemorySchema`、`TagFrontmatterSchema`、`TagAliasFileSchema`、`DigestSchema` 与对应 type。
-- [ ] AC-1.4: 文件 `packages/adapters/src/open-source.ts`、`packages/daemon/src/routes/open.ts`、`packages/daemon/src/routes/journals.ts`、`packages/daemon/test/open.test.ts`、`packages/daemon/test/journals.test.ts` 不存在。
-- [ ] AC-1.5: `packages/daemon/src/server.ts` 不包含 `/api/provenance/` 与 `/api/journals/` 路径字面量。
-- [ ] AC-1.6: `pnpm typecheck` 退出码为 0。
-- [ ] AC-1.7: `pnpm test` 全绿，无 skipped 用例增加。
+- [x] AC-1.1: `grep -RnE "RawEventSchema|MessageSchema|ConversationSchema|ProvenanceLinkSchema|SessionDigestSchema|JournalEntrySchema" packages/` 零命中。
+- [x] AC-1.2: `grep -RnE "\\b(RawEvent|ProvenanceLink|SessionDigest|JournalEntry|storeRawEvent|getProvenanceLink)\\b" packages/ --include="*.ts"` 零命中。
+- [x] AC-1.3: `packages/core/src/domain.ts` 仍导出 `RawMemorySchema`、`TagFrontmatterSchema`、`TagAliasFileSchema`、`DigestSchema` 与对应 type。
+- [x] AC-1.4: 文件 `packages/adapters/src/open-source.ts`、`packages/daemon/src/routes/open.ts`、`packages/daemon/src/routes/journals.ts`、`packages/daemon/test/open.test.ts`、`packages/daemon/test/journals.test.ts` 不存在。
+- [x] AC-1.5: `packages/daemon/src/server.ts` 不包含 `/api/provenance/` 与 `/api/journals/` 路径字面量。
+- [x] AC-1.6: `pnpm typecheck` 退出码为 0。
+- [x] AC-1.7: `pnpm test` 全绿，无 skipped 用例增加。
 
 ### Architectural Constraints
 - 不得用 `// @deprecated` 等方式留存被删除 schema；必须物理删除。

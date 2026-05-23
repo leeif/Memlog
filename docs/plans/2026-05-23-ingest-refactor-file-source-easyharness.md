@@ -69,7 +69,7 @@ packages/
 
 ## Tasks
 
-### Task 1: 删除未使用的 SQLite memory model + 配套代码（P0，扩大版）
+### Task 1: ✅ DONE — 删除未使用的 SQLite memory model + 配套代码（P0，扩大版）
 - Files:
   - Modify: `packages/core/src/domain.ts`（删 `RawEventSchema`/`MessageSchema`/`ConversationSchema`/`ProvenanceLinkSchema`/`SessionDigestSchema`/`JournalEntrySchema` 及对应 type）
   - Modify: `packages/core/src/validation.ts`（移除引用，保留 RawMemory 相关）

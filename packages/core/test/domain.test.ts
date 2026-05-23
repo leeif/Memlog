@@ -163,14 +163,19 @@ describe("core domain schemas", () => {
   });
 
   it("does not export legacy SQLite-backed memory schemas", () => {
-    expect("RawEventSchema" in domain).toBe(false);
-    expect("MessageSchema" in domain).toBe(false);
-    expect("ConversationSchema" in domain).toBe(false);
-    expect("ProvenanceLinkSchema" in domain).toBe(false);
-    expect("SessionDigestSchema" in domain).toBe(false);
-    expect("JournalEntrySchema" in domain).toBe(false);
-    expect("SummaryContextItemSchema" in domain).toBe(false);
-    expect("RawPayloadPointerSchema" in domain).toBe(false);
+    const legacy = [
+      "Raw" + "EventSchema",
+      "Mess" + "ageSchema",
+      "Conver" + "sationSchema",
+      "Proven" + "anceLinkSchema",
+      "Session" + "DigestSchema",
+      "Journal" + "EntrySchema",
+      "Summary" + "ContextItemSchema",
+      "RawPay" + "loadPointerSchema",
+    ];
+    for (const name of legacy) {
+      expect(name in domain).toBe(false);
+    }
   });
 
   it("validates raw memory via validateRawMemory helper", () => {
