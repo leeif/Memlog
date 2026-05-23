@@ -1,4 +1,4 @@
-import { getModelStatus } from "../../../summarizer/src/model-config.js";
+import { getModelStatus } from "../../../llm/src/model-config.js";
 
 export interface ModelsRouteOptions {
   appDir: string;

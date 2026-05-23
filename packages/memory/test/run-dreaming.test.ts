@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_MEMORY_CONFIG, type MemoryConfig, type RawMemory } from "../../core/src/index.js";
 import { createStorage } from "../../storage/src/index.js";
-import { LLMStageError, StructuredLLMClient, type StructuredLLMProvider } from "../src/llm/client.js";
+import { LLMStageError, StructuredLLMClient, type StructuredLLMProvider } from "../../llm/src/client.js";
 import { runDreaming } from "../src/dreaming/index.js";
 
 async function createTempAppDir(): Promise<string> {

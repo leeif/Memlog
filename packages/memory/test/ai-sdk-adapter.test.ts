@@ -31,7 +31,7 @@ describe("AI SDK adapter", () => {
   });
 
   it("uses generateText with Output.object structured output", async () => {
-    const { createAiSdkStructuredLLMClient } = await import("../src/llm/adapters/ai-sdk.js");
+    const { createAiSdkStructuredLLMClient } = await import("../../llm/src/adapters/ai-sdk.js");
     const client = createAiSdkStructuredLLMClient({ model: "openai/gpt-4o-mini" });
     const schema = z.object({ tag: z.string() });
     generateText.mockResolvedValue({ output: { tag: "opencode" }, usage: { promptTokens: 10, completionTokens: 5 } });
@@ -50,7 +50,7 @@ describe("AI SDK adapter", () => {
   });
 
   it("maps AI SDK object validation failures to schema errors", async () => {
-    const { createAiSdkStructuredLLMClient } = await import("../src/llm/adapters/ai-sdk.js");
+    const { createAiSdkStructuredLLMClient } = await import("../../llm/src/adapters/ai-sdk.js");
     const client = createAiSdkStructuredLLMClient({ model: "openai/gpt-4o-mini", retry: { maxAttempts: 1 } });
     generateText.mockRejectedValue(new Error("NoObjectGeneratedError: schema validation failed"));
 
@@ -64,7 +64,7 @@ describe("AI SDK adapter", () => {
   });
 
   it("maps invalid object payloads to schema errors", async () => {
-    const { createAiSdkStructuredLLMClient } = await import("../src/llm/adapters/ai-sdk.js");
+    const { createAiSdkStructuredLLMClient } = await import("../../llm/src/adapters/ai-sdk.js");
     const client = createAiSdkStructuredLLMClient({ model: "openai/gpt-4o-mini", retry: { maxAttempts: 1 } });
     generateText.mockResolvedValue({ output: { count: "not-number" } });
 
@@ -78,7 +78,7 @@ describe("AI SDK adapter", () => {
   });
 
   it("propagates model retry timeout and usage", async () => {
-    const { createAiSdkStructuredLLMClient } = await import("../src/llm/adapters/ai-sdk.js");
+    const { createAiSdkStructuredLLMClient } = await import("../../llm/src/adapters/ai-sdk.js");
     const client = createAiSdkStructuredLLMClient({
       model: "openai/gpt-4o-mini",
       retry: { maxAttempts: 5 },
@@ -102,7 +102,7 @@ describe("AI SDK adapter", () => {
 
   it("does not perform live network calls in unit tests", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("network forbidden"));
-    const { createAiSdkStructuredLLMClient } = await import("../src/llm/adapters/ai-sdk.js");
+    const { createAiSdkStructuredLLMClient } = await import("../../llm/src/adapters/ai-sdk.js");
     const client = createAiSdkStructuredLLMClient({ model: "openai/gpt-4o-mini" });
     generateText.mockResolvedValue({ output: { tag: "opencode" } });
 

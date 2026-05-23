@@ -1,6 +1,6 @@
 import * as clack from "@clack/prompts";
 
-import { configureSummaryModel } from "../../../summarizer/src/model-config.js";
+import { configureSummaryModel } from "../../../llm/src/model-config.js";
 import { saveAuth } from "./auth.js";
 import {
   CopilotModelsError,

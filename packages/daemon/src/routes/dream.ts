@@ -2,9 +2,9 @@ import { loadMemoryConfig } from "../../../core/src/index.js";
 import type { LocalStorage } from "../../../storage/src/index.js";
 import { runDreaming } from "../../../memory/src/dreaming/index.js";
 import { tryAcquireDreamLock } from "../../../memory/src/dreaming/locks.js";
-import { createAuthFailureClient, createMemoryStructuredLLMClient } from "../../../memory/src/llm/factory.js";
-import { StructuredLLMClient, type StructuredLLMProvider } from "../../../memory/src/llm/client.js";
-import { getModelStatus } from "../../../summarizer/src/model-config.js";
+import { createAuthFailureClient, createMemoryStructuredLLMClient } from "../../../llm/src/factory.js";
+import { StructuredLLMClient, type StructuredLLMProvider } from "../../../llm/src/client.js";
+import { getModelStatus } from "../../../llm/src/model-config.js";
 
 export interface DreamResponseOptions {
   appDir: string;

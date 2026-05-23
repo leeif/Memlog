@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import type { DigestTagSummary } from "../../../../core/src/domain.js";
 
-import type { StructuredLLMClient } from "../../llm/client.js";
+import type { StructuredLLMClient } from "../../../../llm/src/client.js";
 import { DigestNarrativeStageOutputSchema, buildDigestNarrativePrompt } from "../prompts/digest-narrative.js";
 import { renderDigestMarkdown } from "../format/digest-render.js";
 
