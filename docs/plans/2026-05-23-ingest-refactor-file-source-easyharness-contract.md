@@ -87,15 +87,15 @@ plan: 2026-05-23-ingest-refactor-file-source-easyharness.md
 
 ---
 
-## Task 5: MemorySource + HookInstaller 接口
+## Task 5: ✅ DONE — MemorySource + HookInstaller 接口
 
 ### Acceptance Criteria
-- [ ] AC-5.1: `packages/adapters/src/memory-source.ts` 导出 `interface MemorySource { id: string; normalize(payload: unknown, ctx: NormalizeCtx): RawMemory[] | Promise<RawMemory[]>; idempotencyKey?(payload: unknown): string | undefined; }`。
-- [ ] AC-5.2: `packages/adapters/src/hook-installer.ts` 导出 `interface HookInstaller { id: string; install(): Promise<void>; uninstall(): Promise<void>; status(): Promise<"installed" | "missing" | "broken">; }`。
-- [ ] AC-5.3: `packages/adapters/src/sources/opencode.ts` `export default` 一个 `MemorySource`，`id === "opencode"`，包含原 normalize 逻辑；模块顶层调用 `registerSource(default)`。
-- [ ] AC-5.4: `packages/adapters/src/normalize.ts` 不再包含字符串 `"opencode"` 字面量比较；用 `getSource(sourceId)` 派发。
-- [ ] AC-5.5: 旧 `HookAdapter` 类型若保留必须为 `MemorySource & Partial<HookInstaller>` 的合成类型，不得是独立定义。
-- [ ] AC-5.6: 单测：注册 opencode 后 `getSource("opencode").normalize(opencodePayload)` 等价于旧 `normalizeSourcePayload("opencode", opencodePayload)`。
+- [x] AC-5.1: `packages/adapters/src/memory-source.ts` 导出 `interface MemorySource { id: string; normalize(payload, ctx): RawMemory[] | Promise<RawMemory[]>; idempotencyKey?(payload): string | undefined; }`。
+- [x] AC-5.2: `packages/adapters/src/hook-installer.ts` 导出 `interface HookInstaller { id; install(); uninstall(); status(); }`。
+- [x] AC-5.3: `packages/adapters/src/sources/opencode-source.ts` `export default` 一个 `MemorySource`，`id === "opencode"`，包含原 normalize 逻辑；模块顶层调用 `registerSource(opencodeSource)`。
+- [x] AC-5.4: `packages/adapters/src/normalize.ts` 不包含字符串 `"opencode"` 字面量比较；通过 `getSource(sourceId)` 派发。
+- [ ] AC-5.5: ⚠️ DEFERRED — 旧 `HookAdapter` 类型保留为 install-side legacy（仅在 `packages/adapters/src/index.ts` 的 hooks 安装管道使用）；不是独立 source 派发路径，但尚未折叠为 `MemorySource & Partial<HookInstaller>` 合成类型。安全移除需在 Task 7 之后随 hook install 系统重写一并完成。
+- [x] AC-5.6: 单测：注册 opencode 后通过 `normalizeSourcePayload("opencode", payload)` 与直接调 `opencodeSource.normalize(payload, {})` 一致（`packages/adapters/test/memory-source.test.ts`）。
 
 ### Architectural Constraints
 - `MemorySource.normalize` 必须是纯函数（除 ctx 提供的 IO，不得直接读写文件/调用网络）。

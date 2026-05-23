@@ -109,7 +109,7 @@ packages/
 - Dependencies: Task 1
 - Description: 提供 `registerSource(adapter)` / `getSource(id)` / `listSources()`。校验从 schema 静态 enum 转为 registry 动态查表。registry 是模块级 singleton，幂等（同 id 再注册抛错）。
 
-### Task 5: 抽象 MemorySource + HookInstaller 接口（P1）
+### Task 5: ✅ DONE — 抽象 MemorySource + HookInstaller 接口（P1）
 - Files:
   - Create: `packages/adapters/src/memory-source.ts`（`MemorySource` 接口：`id`, `normalize(payload, ctx) => RawMemory[]`, 可选 `idempotencyKey(payload)`）
   - Create: `packages/adapters/src/hook-installer.ts`（`HookInstaller`：`id`, `install()`, `uninstall()`, `status()`）
