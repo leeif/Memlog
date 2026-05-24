@@ -86,13 +86,6 @@ CREATE TABLE IF NOT EXISTS tag_stats (
   metadata_json TEXT NOT NULL DEFAULT '{}'
 );
 
-CREATE TABLE IF NOT EXISTS digest_snapshots (
-  window TEXT PRIMARY KEY,
-  path TEXT NOT NULL,
-  generated_at TEXT NOT NULL,
-  metadata_json TEXT NOT NULL DEFAULT '{}'
-);
-
 CREATE INDEX IF NOT EXISTS idx_raw_memory_ts ON raw_memory_index(ts);
 `;
 
