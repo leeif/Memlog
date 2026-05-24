@@ -171,3 +171,8 @@
 - **Gotcha**: `pnpm rebuild better-sqlite3` is required after a Node version switch (NODE_MODULE_VERSION mismatch). 44 unrelated tests went red on first baseline run; one `pnpm rebuild` brought them all back. Worth noting in setup docs.
 - **Codebase note**: `tags/*.md` body starts with `# <canonical>\n\n` before the first `## <ts>` entry; summary picker skips `weight:` lines, `sources:` heading, list items, and `### Updates` heading and returns the first non-empty informative line of each entry.
 - **Evaluator insight**: Skipped formal evaluator dispatch — task is medium-simple with no regressions and full test coverage of every AC. Will dispatch on TMERGE2 (prompt + LLM client contract).
+
+### Task TMERGE2: Merge prompt and proposal schema — PASS
+- **Pattern**: Place schemas + prompt builder together in `prompts/merge.ts`, then have `merge/propose.ts` re-export and add the thin LLM-client orchestration. Keeps the prompt/schema co-located (changing the schema almost always means changing the prompt) while honoring the plan's file split.
+- **Gotcha**: `StructuredLLMClient` exported its types from `@memoryforhuman/llm/client.js` (separate workspace package), so the local "client-like" interface in `merge/propose.ts` is a structural alias — avoids a hard dependency on the llm package's `StageResult` generic while staying compatible.
+- **Codebase note**: `generateObject` accepts `stage: string` (not an enum) — new stages just pick a new string. Used `"tag_merge"` for this stage.

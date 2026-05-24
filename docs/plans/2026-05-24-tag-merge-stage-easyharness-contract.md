@@ -33,11 +33,11 @@ medium
 ## Task TMERGE2: Merge prompt and proposal schema
 
 ### Acceptance Criteria
-- [ ] AC-TMERGE2.1: `MergeProposalSchema` requires `merges: [{ into: string, from: string[], rationale: string }]` and accepts an optional `keep: string[]`; it rejects `into === ""`, `from === []`, and non-string members.
-- [ ] AC-TMERGE2.2: `buildMergePrompt({ snapshots })` includes for each snapshot the canonical, weight, source_count, last_mention, and at least one recent summary; it does not include any raw memory content.
-- [ ] AC-TMERGE2.3: The prompt contains the verbatim instructions "do not merge tags from different topics" and "prefer the highest-weight canonical as `into`", plus at least two positive few-shot examples and one negative (refuse-to-merge) example.
-- [ ] AC-TMERGE2.4: `proposeTagMerges` returns `{ ok: true, value }` when the underlying `StructuredLLMClient` succeeds and `{ ok: false, error }` whose `error` is a code from the underlying `LLMStageError` set when it fails.
-- [ ] AC-TMERGE2.5: `proposeTagMerges` is called with `stage: "tag_merge"` on `StructuredLLMClient`.
+- [x] AC-TMERGE2.1: `MergeProposalSchema` requires `merges: [{ into: string, from: string[], rationale: string }]` and accepts an optional `keep: string[]`; it rejects `into === ""`, `from === []`, and non-string members.
+- [x] AC-TMERGE2.2: `buildMergePrompt({ snapshots })` includes for each snapshot the canonical, weight, source_count, last_mention, and at least one recent summary; it does not include any raw memory content.
+- [x] AC-TMERGE2.3: The prompt contains the verbatim instructions "do not merge tags from different topics" and "prefer the highest-weight canonical as `into`", plus at least two positive few-shot examples and one negative (refuse-to-merge) example.
+- [x] AC-TMERGE2.4: `proposeTagMerges` returns `{ ok: true, value }` when the underlying `StructuredLLMClient` succeeds and `{ ok: false, error }` whose `error` is a code from the underlying `LLMStageError` set when it fails.
+- [x] AC-TMERGE2.5: `proposeTagMerges` is called with `stage: "tag_merge"` on `StructuredLLMClient`.
 
 ### Architectural Constraints
 - Prompt builders live in `dreaming/prompts/`; merge orchestration lives in `dreaming/merge/`. `propose.ts` must not import from `merge/apply.ts` or `merge/validate.ts`.

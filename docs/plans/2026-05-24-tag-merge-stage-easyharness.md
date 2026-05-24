@@ -114,7 +114,7 @@ provided, snapshots are truncated by descending weight.
 
 **Verification:** `pnpm test -- packages/memory/test/merge-snapshot.test.ts && pnpm typecheck`
 
-### Task TMERGE2: Merge prompt and proposal schema
+### Task TMERGE2: ✅ DONE Merge prompt and proposal schema
 
 **Files:**
 - Create: `packages/memory/src/dreaming/prompts/merge.ts`
