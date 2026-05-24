@@ -29,7 +29,7 @@ Usage:
 Commands:
   daemon start|stop|status          Manage the local daemon HTTP server
   ingest --source <s> --event-json -  Ingest a JSON event from stdin
-  dream [--local] [--dry-run]       Run memory dreaming now (--dry-run reports what would be consumed)
+  dream [--dry-run]                 Run memory dreaming now (--dry-run reports what would be consumed)
   models                            Configure AI provider credentials
   hooks install                     Install hook adapters for supported sources
 
@@ -191,8 +191,9 @@ export async function main(rawArgv: string[], options: MainOptions = {}): Promis
 
     case "dream": {
       const result = await runDreamCommand({ appDir, argv: rest, env });
-      stdout.write(`${JSON.stringify(result)}\n`);
-      return result.ok ? 0 : 1;
+      if (result.stdout) stdout.write(result.stdout);
+      if (result.stderr) stderr.write(result.stderr);
+      return result.exitCode;
     }
 
     case "models": {
