@@ -71,6 +71,10 @@ export class LocalStorage {
   drainSpool(): Promise<SpoolRecord[]> { return this.spool.drain(); }
 
   upsertTagStats(record: TagStatsRecord): void { this.tags.upsert(record); }
+  deleteTagStats(tags: string[]): void { this.tags.delete(tags); }
+  applyTagStatsTransaction(input: { deletes: string[]; upserts: TagStatsRecord[] }): void {
+    this.tags.applyTransaction(input);
+  }
   getTagStats(tag: string): TagStatsRecord | undefined { return this.tags.get(tag); }
   listTagStats(): TagStatsRecord[] { return this.tags.list(); }
 

@@ -177,4 +177,40 @@ describe("raw memory storage", () => {
     ]);
     expect(drainedAgain).toEqual([]);
   });
+
+  it("deleteTagStats removes the listed tags", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    storage.upsertTagStats({ tag: "a", weight: 1, mentionCount: 1, metadata: {} });
+    storage.upsertTagStats({ tag: "b", weight: 2, mentionCount: 1, metadata: {} });
+    storage.upsertTagStats({ tag: "c", weight: 3, mentionCount: 1, metadata: {} });
+
+    storage.deleteTagStats(["a", "b"]);
+
+    expect(storage.listTagStats().map((row) => row.tag)).toEqual(["c"]);
+  });
+
+  it("deleteTagStats with empty list is a no-op", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    storage.upsertTagStats({ tag: "a", weight: 1, mentionCount: 1, metadata: {} });
+    storage.deleteTagStats([]);
+    expect(storage.listTagStats().map((row) => row.tag)).toEqual(["a"]);
+  });
+
+  it("applyTagStatsTransaction deletes and upserts atomically", async () => {
+    const appDir = await createTempAppDir();
+    const storage = createStorage({ appDir });
+    storage.upsertTagStats({ tag: "a", weight: 1, mentionCount: 1, metadata: {} });
+    storage.upsertTagStats({ tag: "b", weight: 2, mentionCount: 1, metadata: {} });
+
+    storage.applyTagStatsTransaction({
+      deletes: ["a", "b"],
+      upserts: [{ tag: "merged", weight: 5, mentionCount: 2, metadata: {} }],
+    });
+
+    const tags = storage.listTagStats();
+    expect(tags.map((row) => row.tag)).toEqual(["merged"]);
+    expect(tags[0]?.weight).toBe(5);
+  });
 });

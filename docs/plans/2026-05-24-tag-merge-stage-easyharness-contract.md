@@ -79,14 +79,14 @@ medium
 ## Task TMERGE4: Atomic merge apply with staging and lock
 
 ### Acceptance Criteria
-- [ ] AC-TMERGE4.1: `withTagMergeLock(appDir, fn)` acquires `locks/tag-merge.lock`; a second concurrent call without releasing returns the `acquired: false` branch.
-- [ ] AC-TMERGE4.2: All filesystem writes happen first under `appDir/.merge-staging-<ts>/`; after a successful rename phase the staging directory is removed; on any failure before rename the staging directory is removed and no `tags/*.md`, `tags/_aliases.json`, `tags/.merged/`, or `tag_stats` row is mutated.
-- [ ] AC-TMERGE4.3: Merged tag markdown has `canonical = into`, `weight = sum(from_weights, into_weight)`, `source_count = sum(from_source_counts, into_source_count)`, `last_mention = max(...)`, and `aliases = sorted union(previous aliases of into, all `from` names, previous aliases of each `from`)`.
-- [ ] AC-TMERGE4.4: Merged tag entries are the concatenation of the source files' entries, sorted by entry timestamp ascending, with duplicates by source raw id removed (keeping the first occurrence by timestamp).
-- [ ] AC-TMERGE4.5: For each `from` canonical the original `tags/<slug>.md` is moved to `tags/.merged/<slug>-<applied_at>.md`, not deleted.
-- [ ] AC-TMERGE4.6: `tags/_aliases.json` is written with `version: 1`, an `aliases` map containing the union of pre-existing aliases and `{ each from: into }`, a `canonical_tags` array reflecting the post-merge canonical set, and the pre-existing `locked_canonicals` preserved.
-- [ ] AC-TMERGE4.7: SQLite `tag_stats` is updated in a single transaction that deletes every `from` row and upserts the new `into` row; aborting that transaction leaves the table in its pre-merge state.
-- [ ] AC-TMERGE4.8: `storage.deleteTagStats(tags)` and the batching `upsertTagStats` helpers used by apply are exported from `packages/storage/src/tags.ts` and covered by unit tests.
+- [x] AC-TMERGE4.1: `withTagMergeLock(appDir, fn)` acquires `locks/tag-merge.lock`; a second concurrent call without releasing returns the `acquired: false` branch.
+- [x] AC-TMERGE4.2: All filesystem writes happen first under `appDir/.merge-staging-<ts>/`; after a successful rename phase the staging directory is removed; on any failure before rename the staging directory is removed and no `tags/*.md`, `tags/_aliases.json`, `tags/.merged/`, or `tag_stats` row is mutated.
+- [x] AC-TMERGE4.3: Merged tag markdown has `canonical = into`, `weight = sum(from_weights, into_weight)`, `source_count = sum(from_source_counts, into_source_count)`, `last_mention = max(...)`, and `aliases = sorted union(previous aliases of into, all `from` names, previous aliases of each `from`)`.
+- [x] AC-TMERGE4.4: Merged tag entries are the concatenation of the source files' entries, sorted by entry timestamp ascending, with duplicates by source raw id removed (keeping the first occurrence by timestamp).
+- [x] AC-TMERGE4.5: For each `from` canonical the original `tags/<slug>.md` is moved to `tags/.merged/<slug>-<applied_at>.md`, not deleted.
+- [x] AC-TMERGE4.6: `tags/_aliases.json` is written with `version: 1`, an `aliases` map containing the union of pre-existing aliases and `{ each from: into }`, a `canonical_tags` array reflecting the post-merge canonical set, and the pre-existing `locked_canonicals` preserved.
+- [x] AC-TMERGE4.7: SQLite `tag_stats` is updated in a single transaction that deletes every `from` row and upserts the new `into` row; aborting that transaction leaves the table in its pre-merge state.
+- [x] AC-TMERGE4.8: `storage.deleteTagStats(tags)` and the batching `upsertTagStats` helpers used by apply are exported from `packages/storage/src/tags.ts` and covered by unit tests.
 
 ### Architectural Constraints
 - Staging directory must live under `appDir/.merge-staging-<ts>/`; never under `tags/`.

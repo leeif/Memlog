@@ -152,6 +152,35 @@ export class SqliteIndex {
     return row ? toTagStatsRecord(row) : undefined;
   }
 
+  deleteTagStats(tags: string[]): void {
+    if (tags.length === 0) return;
+    const stmt = this.database.prepare("DELETE FROM tag_stats WHERE tag = ?");
+    const tx = this.database.transaction((rows: string[]) => {
+      for (const tag of rows) stmt.run(tag);
+    });
+    tx(tags);
+  }
+
+  applyTagStatsTransaction(input: { deletes: string[]; upserts: TagStatsRecord[] }): void {
+    const del = this.database.prepare("DELETE FROM tag_stats WHERE tag = ?");
+    const ups = this.database.prepare(
+      `INSERT INTO tag_stats (tag, weight, mention_count, last_updated, metadata_json)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(tag) DO UPDATE SET
+         weight = excluded.weight,
+         mention_count = excluded.mention_count,
+         last_updated = excluded.last_updated,
+         metadata_json = excluded.metadata_json`,
+    );
+    const tx = this.database.transaction((payload: { deletes: string[]; upserts: TagStatsRecord[] }) => {
+      for (const tag of payload.deletes) del.run(tag);
+      for (const record of payload.upserts) {
+        ups.run(record.tag, record.weight, record.mentionCount, record.lastUpdated ?? null, JSON.stringify(record.metadata));
+      }
+    });
+    tx(input);
+  }
+
   listTagStats(): TagStatsRecord[] {
     const rows = this.database
       .prepare("SELECT tag, weight, mention_count, last_updated, metadata_json FROM tag_stats ORDER BY weight DESC, tag")

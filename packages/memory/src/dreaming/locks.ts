@@ -9,6 +9,26 @@ export async function tryAcquireDreamLock(appDir: string): Promise<{ acquired: t
   return tryAcquireLock(join(appDir, "locks", "dreaming.lock"), true);
 }
 
+export async function tryAcquireTagMergeLock(
+  appDir: string,
+): Promise<{ acquired: true; lock: DreamLock } | { acquired: false }> {
+  return tryAcquireLock(join(appDir, "locks", "tag-merge.lock"), true);
+}
+
+export async function withTagMergeLock<T>(
+  appDir: string,
+  action: () => Promise<T>,
+): Promise<{ acquired: true; value: T } | { acquired: false }> {
+  const result = await tryAcquireTagMergeLock(appDir);
+  if (!result.acquired) return { acquired: false };
+  try {
+    const value = await action();
+    return { acquired: true, value };
+  } finally {
+    await result.lock.release();
+  }
+}
+
 export async function withTagLock<T>(appDir: string, tag: string, action: () => Promise<T>): Promise<T> {
   const acquired = await tryAcquireLock(join(appDir, "locks", "tags", `${tag}.lock`), false);
   if (!acquired.acquired) throw new Error(`Could not acquire tag lock: ${tag}`);

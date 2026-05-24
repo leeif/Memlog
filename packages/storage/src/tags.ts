@@ -12,6 +12,14 @@ export class TagsStore {
     this.sqlite.upsertTagStats(record);
   }
 
+  delete(tags: string[]): void {
+    this.sqlite.deleteTagStats(tags);
+  }
+
+  applyTransaction(input: { deletes: string[]; upserts: TagStatsRecord[] }): void {
+    this.sqlite.applyTagStatsTransaction(input);
+  }
+
   get(tag: string): TagStatsRecord | undefined {
     return this.sqlite.getTagStats(tag);
   }

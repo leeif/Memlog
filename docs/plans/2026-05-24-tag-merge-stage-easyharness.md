@@ -160,7 +160,7 @@ records a `rewrites` array on the result.
 
 **Verification:** `pnpm test -- packages/memory/test/merge-validate.test.ts && pnpm typecheck`
 
-### Task TMERGE4: Atomic merge apply with staging and lock
+### Task TMERGE4: ✅ DONE Atomic merge apply with staging and lock
 
 **Files:**
 - Create: `packages/memory/src/dreaming/merge/apply.ts`
