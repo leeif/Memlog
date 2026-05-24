@@ -225,7 +225,7 @@ maxMerges?, now?, logger? })` returning
 
 **Verification:** `pnpm test -- packages/memory/test/merge-run.test.ts && pnpm typecheck`
 
-### Task TMERGE6: CLI `dream merge` subcommand
+### Task TMERGE6: ✅ DONE CLI `dream merge` subcommand
 
 **Files:**
 - Create: `packages/cli/src/commands/dream-merge.ts`

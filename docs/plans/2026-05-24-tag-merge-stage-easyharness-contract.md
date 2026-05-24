@@ -131,13 +131,13 @@ medium
 ## Task TMERGE6: CLI `dream merge` subcommand
 
 ### Acceptance Criteria
-- [ ] AC-TMERGE6.1: `memoryforhuman dream merge` with no further flags performs a dry run, prints the merge report, and exits 0.
-- [ ] AC-TMERGE6.2: `memoryforhuman dream merge --apply` without `--yes` prints a refusal message naming both required flags and exits 2 without calling `runTagMerge`.
-- [ ] AC-TMERGE6.3: `memoryforhuman dream merge --apply --yes` calls `runTagMerge` with `dryRun: false` and, on `applied`, prints a friendly summary and exits 0.
-- [ ] AC-TMERGE6.4: `--max-tags` and `--max-merges` are parsed as positive integers and forwarded to `runTagMerge`; invalid values exit 2 with a parse error.
-- [ ] AC-TMERGE6.5: `memoryforhuman dream merge -h` prints help that mentions dry-run-default, the `tags/.merged/` backup directory, and that the SQLite cache is rebuildable.
-- [ ] AC-TMERGE6.6: `memoryforhuman dream` (no subcommand) help output mentions the new `merge` subcommand and its dry-run-default behaviour.
-- [ ] AC-TMERGE6.7: Status mapping: `dry_run`/`applied`/`skipped_no_input`/`skipped_locked` exit 0; `failed` exits 1; refusal exits 2.
+- [x] AC-TMERGE6.1: `memoryforhuman dream merge` with no further flags performs a dry run, prints the merge report, and exits 0.
+- [x] AC-TMERGE6.2: `memoryforhuman dream merge --apply` without `--yes` prints a refusal message naming both required flags and exits 2 without calling `runTagMerge`.
+- [x] AC-TMERGE6.3: `memoryforhuman dream merge --apply --yes` calls `runTagMerge` with `dryRun: false` and, on `applied`, prints a friendly summary and exits 0.
+- [x] AC-TMERGE6.4: `--max-tags` and `--max-merges` are parsed as positive integers and forwarded to `runTagMerge`; invalid values exit 2 with a parse error.
+- [x] AC-TMERGE6.5: `memoryforhuman dream merge -h` prints help that mentions dry-run-default, the `tags/.merged/` backup directory, and that the SQLite cache is rebuildable.
+- [x] AC-TMERGE6.6: `memoryforhuman dream` (no subcommand) help output mentions the new `merge` subcommand and its dry-run-default behaviour.
+- [x] AC-TMERGE6.7: Status mapping: `dry_run`/`applied`/`skipped_no_input`/`skipped_locked` exit 0; `failed` exits 1; refusal exits 2.
 
 ### Architectural Constraints
 - The CLI must obtain its `StructuredLLMClient` through the same factory used by `dream` (no parallel construction path).

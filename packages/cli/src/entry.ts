@@ -13,6 +13,7 @@ import {
   runIngestCommand,
   runIngestFileCommand,
   runDreamCommand,
+  runDreamMergeCommand,
   formatDaemonStateLine,
   formatDaemonStatusOutput,
   startDaemon,
@@ -30,6 +31,7 @@ Commands:
   daemon start|stop|status          Manage the local daemon HTTP server
   ingest --source <s> --event-json -  Ingest a JSON event from stdin
   dream [--dry-run]                 Run memory dreaming now (--dry-run reports what would be consumed)
+  dream merge [--apply --yes]       Propose/apply tag merges (dry-run by default; see \`dream merge -h\`)
   models                            Configure AI provider credentials
   hooks install                     Install hook adapters for supported sources
 
@@ -190,6 +192,12 @@ export async function main(rawArgv: string[], options: MainOptions = {}): Promis
     }
 
     case "dream": {
+      if (rest[0] === "merge") {
+        const result = await runDreamMergeCommand({ appDir, argv: rest.slice(1), env });
+        if (result.stdout) stdout.write(result.stdout);
+        if (result.stderr) stderr.write(result.stderr);
+        return result.exitCode;
+      }
       const result = await runDreamCommand({ appDir, argv: rest, env });
       if (result.stdout) stdout.write(result.stdout);
       if (result.stderr) stderr.write(result.stderr);

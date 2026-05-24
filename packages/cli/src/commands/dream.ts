@@ -18,6 +18,10 @@ export const DREAM_HELP_TEXT = `memoryforhuman dream — run the memory dreaming
 
 Usage:
   memoryforhuman dream [--dry-run] [-h|--help]
+  memoryforhuman dream merge [...]   See \`memoryforhuman dream merge -h\`
+
+Subcommands:
+  merge         Propose (and optionally apply) tag merges. Dry-run by default.
 
 Options:
   --dry-run     Report which raw memories would be consumed, but do not write
