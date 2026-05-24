@@ -51,9 +51,13 @@ A tag file contains YAML frontmatter (`canonical`, `created`, `last_mention`, `w
 
 Over time tags can become over-split (for example `evaluation-rllm9-pass`, `evaluation-rllm9-fail`, and `rllm-verdict-pass` for the same topic). The `--merge` flag on `dream` runs an extra tag-merge stage after dreaming to collapse them.
 
-`memoryforhuman dream --merge` always runs the full dream pipeline first, which mutates `tags/*.md`, `digests/now.md`, the `tag_stats` SQLite table, and advances the dream watermark exactly like a plain `dream` run. There is **no zero-touch preview** of the merge stage: `--dry-run` and `--merge` are independent — `--dry-run` skips the merge stage entirely, and `--merge` always implies a real dream run.
+`--merge` is **not** a preview flag for the dream stage. When passed by itself, `memoryforhuman dream --merge` runs the full dream pipeline first — mutating `tags/*.md`, `digests/now.md`, the `tag_stats` SQLite table, and the dream watermark exactly like a plain `dream` run — and then runs the tag-merge stage on the freshly written tags. `--dry-run` and `--merge` interact as follows:
 
-What `--merge` adds on top is the tag-merge stage itself. That stage is dry-run by default: it prints a report of proposed merges and does not touch `tags/_aliases.json`, `tags/.merged/`, or rewrite merged-tag Markdown files. To actually apply merges, pass `--merge --apply --yes`. `--apply` requires both `--merge` and `--yes`, otherwise the CLI exits with code 2.
+- `dream` — dream stage runs (mutates), no merge stage.
+- `dream --dry-run` — dream stage is preview only (no mutation); merge stage is skipped entirely.
+- `dream --merge` — dream stage runs (mutates), then merge stage runs in its own dry-run mode (prints a report; does not write `tags/_aliases.json`, `tags/.merged/`, or rewrite merged-tag Markdown).
+- `dream --merge --apply --yes` — dream stage runs (mutates), then merge stage applies merges destructively. `--apply` requires both `--merge` and `--yes`, otherwise the CLI exits with code 2.
+- `dream --dry-run --merge` — dream stage is preview only; merge stage is skipped because no fresh canonicals have been written. There is no zero-touch preview of the merge stage itself.
 
 Useful flags: `--max-tags <n>` to limit how many top-weighted tags are sent to the LLM, `--max-merges <n>` to cap merges per run, `-h`/`--help` for the full list.
 
