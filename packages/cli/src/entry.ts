@@ -29,7 +29,7 @@ Usage:
 Commands:
   daemon start|stop|status          Manage the local daemon HTTP server
   ingest --source <s> --event-json -  Ingest a JSON event from stdin
-  dream [--dry-run] [--merge [--apply --yes]]  Run memory dreaming now (see \`dream -h\` for full options)
+  dream [--dry-run] [--no-merge]    Run memory dreaming now (merges tags by default; see \`dream -h\`)
   models                            Configure AI provider credentials
   hooks install                     Install hook adapters for supported sources
 
