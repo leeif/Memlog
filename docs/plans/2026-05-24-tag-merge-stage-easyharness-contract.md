@@ -105,15 +105,15 @@ complex
 ## Task TMERGE5: Report renderer and runTagMerge entry
 
 ### Acceptance Criteria
-- [ ] AC-TMERGE5.1: `renderMergeReport` output begins with a header line of the form `Proposed: <N> tags → <M> tags (-<K>)`.
-- [ ] AC-TMERGE5.2: Each merge appears as a numbered block listing `into  ←  from1, from2, ...`, the rationale, and (when present) a rewrite annotation `into was rewritten from <original_into> by validator`.
-- [ ] AC-TMERGE5.3: When the validator emits warnings or proposal-level errors, the report includes a final `Warnings:` section enumerating them; when there are no warnings the section is omitted.
-- [ ] AC-TMERGE5.4: `runTagMerge` returns `status: "skipped_locked"` when the merge lock is held by another process and does not call the LLM client.
-- [ ] AC-TMERGE5.5: `runTagMerge` returns `status: "skipped_no_input"` when there are zero snapshots and does not call the LLM client.
-- [ ] AC-TMERGE5.6: With `dryRun: true` (the default), `runTagMerge` does not call `applyTagMerges` and does not mutate the filesystem or SQLite, but does call the LLM proposal.
-- [ ] AC-TMERGE5.7: With `dryRun: false`, `runTagMerge` calls `applyTagMerges` and returns `status: "applied"` on success; on apply failure it returns `status: "failed"` with the captured `error`.
-- [ ] AC-TMERGE5.8: `runTagMerge` is exported from `packages/memory/src/index.ts`.
-- [ ] AC-TMERGE5.9: When provided, `logger.warn` is called with structured records only; no record contains prompt bodies, snapshot summaries, or LLM completion bodies.
+- [x] AC-TMERGE5.1: `renderMergeReport` output begins with a header line of the form `Proposed: <N> tags → <M> tags (-<K>)`.
+- [x] AC-TMERGE5.2: Each merge appears as a numbered block listing `into  ←  from1, from2, ...`, the rationale, and (when present) a rewrite annotation `into was rewritten from <original_into> by validator`.
+- [x] AC-TMERGE5.3: When the validator emits warnings or proposal-level errors, the report includes a final `Warnings:` section enumerating them; when there are no warnings the section is omitted.
+- [x] AC-TMERGE5.4: `runTagMerge` returns `status: "skipped_locked"` when the merge lock is held by another process and does not call the LLM client.
+- [x] AC-TMERGE5.5: `runTagMerge` returns `status: "skipped_no_input"` when there are zero snapshots and does not call the LLM client.
+- [x] AC-TMERGE5.6: With `dryRun: true` (the default), `runTagMerge` does not call `applyTagMerges` and does not mutate the filesystem or SQLite, but does call the LLM proposal.
+- [x] AC-TMERGE5.7: With `dryRun: false`, `runTagMerge` calls `applyTagMerges` and returns `status: "applied"` on success; on apply failure it returns `status: "failed"` with the captured `error`.
+- [x] AC-TMERGE5.8: `runTagMerge` is exported from `packages/memory/src/index.ts`.
+- [x] AC-TMERGE5.9: When provided, `logger.warn` is called with structured records only; no record contains prompt bodies, snapshot summaries, or LLM completion bodies.
 
 ### Architectural Constraints
 - `merge/index.ts` is the only module CLI/daemon code may call; CLI/daemon code must not import `snapshot.ts`/`propose.ts`/`validate.ts`/`apply.ts` directly.

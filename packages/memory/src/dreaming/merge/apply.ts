@@ -58,6 +58,13 @@ export async function applyTagMerges(options: ApplyTagMergesOptions): Promise<Ap
   return { acquired: true, ...wrapped.value };
 }
 
+/** Apply merges without acquiring the merge lock. Caller must hold the lock. */
+export async function applyTagMergesUnlocked(
+  options: ApplyTagMergesOptions,
+): Promise<{ ok: true; result: ApplyTagMergesResult } | { ok: false; error: string }> {
+  return doApply(options);
+}
+
 async function doApply(
   options: ApplyTagMergesOptions,
 ): Promise<{ ok: true; result: ApplyTagMergesResult } | { ok: false; error: string }> {

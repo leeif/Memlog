@@ -11,4 +11,6 @@ export { createAuthFailureClient, createMemoryStructuredLLMClient } from "@memor
 export type { CreateMemoryStructuredLLMClientOptions, MemoryLLMModelStatus } from "@memoryforhuman/llm/factory.js";
 export { runDreaming } from "./dreaming/index.js";
 export type { DreamingRunStatus, RunDreamingOptions, RunDreamingResult } from "./dreaming/index.js";
+export { runTagMerge, renderMergeReport } from "./dreaming/merge/index.js";
+export type { RunTagMergeOptions, RunTagMergeResult, RunTagMergeStatus } from "./dreaming/merge/index.js";
 export { calculateNextDreamRun } from "./schedule.js";

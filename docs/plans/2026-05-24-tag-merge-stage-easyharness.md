@@ -195,7 +195,7 @@ mutated. Add `deleteTagStats(tags: string[])` and a batching
 
 **Verification:** `pnpm test -- packages/memory/test/merge-apply.test.ts packages/storage/test/raw-memory.test.ts && pnpm typecheck`
 
-### Task TMERGE5: Report renderer and runTagMerge entry
+### Task TMERGE5: ✅ DONE Report renderer and runTagMerge entry
 
 **Files:**
 - Create: `packages/memory/src/dreaming/merge/report.ts`
