@@ -62,22 +62,49 @@ class GitHubCopilotProvider implements StructuredLLMProvider {
   }
 
   async generateText(request: { prompt: string; stage: string; signal?: AbortSignal }) {
+    const logger = this.options.logger;
     const session = await this.tokenManager.getSessionToken();
     const apiBase = session.apiEndpoint ?? DEFAULT_COPILOT_API_ENDPOINT;
     const url = `${apiBase.replace(/\/$/, "")}/chat/completions`;
-    const response = await this.fetchImpl(url, {
-      method: "POST",
-      headers: {
-        ...COPILOT_EDITOR_HEADERS,
-        Authorization: `Bearer ${session.token}`,
-      },
-      body: JSON.stringify({
-        model: this.options.model,
-        messages: [{ role: "user", content: request.prompt }],
-        temperature: 0,
-      }),
-      signal: request.signal,
-    });
+
+    const timeoutMs = 60_000;
+    const timeoutController = new AbortController();
+    const timeoutHandle = setTimeout(() => timeoutController.abort(), timeoutMs);
+    const signal = request.signal
+      ? anySignal([request.signal, timeoutController.signal])
+      : timeoutController.signal;
+
+    const startedAt = Date.now();
+    logger?.warn("copilot_request_start", { stage: request.stage, model: this.options.model, url, promptChars: request.prompt.length });
+
+    let response: Response;
+    try {
+      response = await this.fetchImpl(url, {
+        method: "POST",
+        headers: {
+          ...COPILOT_EDITOR_HEADERS,
+          Authorization: `Bearer ${session.token}`,
+        },
+        body: JSON.stringify({
+          model: this.options.model,
+          messages: [{ role: "user", content: request.prompt }],
+          temperature: 0,
+        }),
+        signal,
+      });
+    } catch (error) {
+      clearTimeout(timeoutHandle);
+      const elapsed = Date.now() - startedAt;
+      logger?.warn("copilot_request_failed", { stage: request.stage, elapsedMs: elapsed, error: error instanceof Error ? error.message : String(error) });
+      if (timeoutController.signal.aborted) {
+        throw new LLMStageError("llm_timeout", `Copilot request timed out after ${timeoutMs}ms`);
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeoutHandle);
+    }
+
+    logger?.warn("copilot_response", { stage: request.stage, status: response.status, elapsedMs: Date.now() - startedAt });
 
     if (!response.ok) {
       const bodyText = await response.text().catch(() => "");
@@ -96,6 +123,18 @@ class GitHubCopilotProvider implements StructuredLLMProvider {
       throw new LLMStageError("llm_invalid_json", "Copilot response body was malformed");
     }
   }
+}
+
+function anySignal(signals: AbortSignal[]): AbortSignal {
+  const controller = new AbortController();
+  for (const signal of signals) {
+    if (signal.aborted) {
+      controller.abort();
+      break;
+    }
+    signal.addEventListener("abort", () => controller.abort(), { once: true });
+  }
+  return controller.signal;
 }
 
 function mapCopilotUsage(usage: z.infer<typeof CopilotChatResponseSchema>["usage"]): LLMUsage | undefined {

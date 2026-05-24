@@ -29,6 +29,7 @@ export interface RunDreamingOptions {
   digestTagLimit?: number;
   writeTagBatch?: (options: WriteTagBatchOptions) => Promise<string>;
   buildDigest?: typeof buildDigest;
+  logger?: { warn(message: string, metadata?: Record<string, unknown>): void };
 }
 
 export interface RunDreamingResult {
@@ -58,6 +59,7 @@ export async function runDreaming(options: RunDreamingOptions): Promise<RunDream
 
   while (true) {
     const batch = selectClosedRawMemoryBatch(options.storage, { config: options.config, lastConsumedId });
+    options.logger?.warn("dream_batch_selected", { batchSize: batch.length, lastConsumedId });
     if (batch.length === 0) {
       return {
         status: consumedRawMemoryIds.length > 0 ? "completed" : "skipped_no_input",
@@ -78,7 +80,9 @@ export async function runDreaming(options: RunDreamingOptions): Promise<RunDream
     }
 
     const memories = await options.storage.readRawMemoriesFromIndex(batch);
+    options.logger?.warn("dream_stage_start", { stage: "extract", batchId, memories: memories.length });
     const extracted = await extractMemories(options.client, memories, stageCalls);
+    options.logger?.warn("dream_stage_end", { stage: "extract", batchId, ok: extracted.ok, error: extracted.ok ? undefined : extracted.error });
     if (!extracted.ok) {
       const status = classifyFailure(extracted.error, false);
       const finalized = await finalize(options, { batchId, rawIds, status, lastConsumedId, watermarkAfter, writeStarted: false });
@@ -100,6 +104,7 @@ export async function runDreaming(options: RunDreamingOptions): Promise<RunDream
     }
 
     const normalized = await normalizeTags(options, extracted.value, stageCalls);
+    options.logger?.warn("dream_stage_end", { stage: "normalize", batchId, ok: normalized.ok, error: normalized.ok ? undefined : normalized.error });
     if (!normalized.ok) {
       const status = classifyFailure(normalized.error, false);
       const finalized = await finalize(options, { batchId, rawIds, status, lastConsumedId, watermarkAfter, writeStarted: false });
@@ -120,6 +125,7 @@ export async function runDreaming(options: RunDreamingOptions): Promise<RunDream
     })).filter((entry): entry is ExtractedTagEntry => entry.memory !== undefined);
 
     const updates = await detectUpdates(options, entries, stageCalls);
+    options.logger?.warn("dream_stage_end", { stage: "detect_update", batchId, ok: updates.ok, error: updates.ok ? undefined : updates.error });
     if (!updates.ok) {
       const status = classifyFailure(updates.error, false);
       const finalized = await finalize(options, { batchId, rawIds, status, lastConsumedId, watermarkAfter, writeStarted: false });

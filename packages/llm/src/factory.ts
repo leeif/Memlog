@@ -11,6 +11,7 @@ export interface MemoryLLMModelStatus {
 export interface CreateMemoryStructuredLLMClientOptions {
   appDir: string;
   modelStatus: MemoryLLMModelStatus;
+  logger?: { warn(message: string, metadata?: Record<string, unknown>): void };
 }
 
 export function createMemoryStructuredLLMClient(options: CreateMemoryStructuredLLMClientOptions): StructuredLLMClient {
@@ -19,7 +20,7 @@ export function createMemoryStructuredLLMClient(options: CreateMemoryStructuredL
   }
 
   if (options.modelStatus.providerId === "github-copilot") {
-    return createGitHubCopilotStructuredLLMClient({ appDir: options.appDir, model: options.modelStatus.modelId });
+    return createGitHubCopilotStructuredLLMClient({ appDir: options.appDir, model: options.modelStatus.modelId, logger: options.logger });
   }
 
   return createAiSdkStructuredLLMClient({ model: `${options.modelStatus.providerId}/${options.modelStatus.modelId}` });

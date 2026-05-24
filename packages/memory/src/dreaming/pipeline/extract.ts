@@ -4,7 +4,7 @@ export const ExtractStageEntrySchema = z.object({
   memory_id: z.string().min(1),
   action: z.enum(["extract", "skip"]),
   tag: z.string().min(1),
-  summary: z.string().min(1).max(200),
+  summary: z.string().min(1),
 });
 
 export const ExtractStageOutputSchema = z.object({

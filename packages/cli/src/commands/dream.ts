@@ -92,6 +92,17 @@ export async function runDreamCommand(options: RunDreamCommandOptions): Promise<
   }
 
   const dryRun = options.argv.includes("--dry-run");
+  const quiet = options.argv.includes("--quiet") || options.argv.includes("-q");
+  let stderrBuf = "";
+  const logger = {
+    warn(message: string, metadata?: Record<string, unknown>) {
+      const line = metadata ? `[dream] ${message} ${JSON.stringify(metadata)}\n` : `[dream] ${message}\n`;
+      stderrBuf += line;
+      if (!quiet) process.stderr.write(line);
+    },
+  };
+
+  logger.warn("dream_start", { appDir: options.appDir, dryRun });
 
   let response: DreamResponseShape;
   try {
@@ -100,6 +111,7 @@ export async function runDreamCommand(options: RunDreamCommandOptions): Promise<
       storage: createStorage({ appDir: options.appDir }),
       env: options.env ?? process.env,
       dryRun,
+      logger,
     })) as unknown as DreamResponseShape;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -107,9 +119,11 @@ export async function runDreamCommand(options: RunDreamCommandOptions): Promise<
       ok: false,
       exitCode: 1,
       stdout: "",
-      stderr: `❌ Dream failed to start: ${message}\n`,
+      stderr: `${stderrBuf}❌ Dream failed to start: ${message}\n`,
     };
   }
+
+  logger.warn("dream_done", { status: response.status, error: response.error ?? response.result?.error });
 
   const status = response.status;
   const errorCode = response.error ?? response.result?.error;
@@ -125,5 +139,6 @@ export async function runDreamCommand(options: RunDreamCommandOptions): Promise<
     ok: response.ok === true,
     exitCode: response.ok === true ? 0 : 1,
     stdout: `${friendly}\n`,
+    stderr: quiet ? stderrBuf : undefined,
   };
 }

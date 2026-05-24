@@ -3,7 +3,7 @@ import { z } from "zod";
 export const DetectUpdateEntrySchema = z.object({
   canonical_tag: z.string().min(1),
   revised_source_id: z.string().min(1),
-  summary: z.string().min(1).max(200),
+  summary: z.string().min(1),
 });
 
 export const DetectUpdateStageOutputSchema = z.object({

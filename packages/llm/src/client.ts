@@ -76,7 +76,9 @@ export class StructuredLLMClient {
         const parsedSchema = options.schema.safeParse(parsedJson);
 
         if (!parsedSchema.success) {
-          throw new LLMStageError("llm_schema_invalid", "LLM output did not match the expected schema");
+          const snippet = generated.text.length > 300 ? `${generated.text.slice(0, 300)}…` : generated.text;
+          this.options.logger?.warn("llm_schema_invalid_detail", { stage: options.stage, issues: parsedSchema.error.issues.slice(0, 3), bodySnippet: snippet });
+          throw new LLMStageError("llm_schema_invalid", `LLM output did not match the expected schema: ${parsedSchema.error.issues[0]?.message ?? "unknown"}`);
         }
 
         const semanticError = options.validate?.(parsedSchema.data);

@@ -13,6 +13,7 @@ export interface DreamResponseOptions {
   now?: string;
   client?: StructuredLLMClient;
   dryRun?: boolean;
+  logger?: { warn(message: string, metadata?: Record<string, unknown>): void };
 }
 
 export async function generateDreamResponse(options: DreamResponseOptions): Promise<Record<string, unknown>> {
@@ -25,6 +26,7 @@ export async function generateDreamResponse(options: DreamResponseOptions): Prom
       client: options.client ?? createAuthFailureClient(),
       now: options.now,
       dryRun: true,
+      logger: options.logger,
     });
     return {
       ok: true,
@@ -35,7 +37,7 @@ export async function generateDreamResponse(options: DreamResponseOptions): Prom
   }
 
   const modelStatus = await getModelStatus({ appDir: options.appDir, env: options.env });
-  const client = options.client ?? (options.env.MEMORYFORHUMAN_TEST_MODEL === "enabled" ? testDreamingClient() : createMemoryStructuredLLMClient({ appDir: options.appDir, modelStatus }));
+  const client = options.client ?? (options.env.MEMORYFORHUMAN_TEST_MODEL === "enabled" ? testDreamingClient() : createMemoryStructuredLLMClient({ appDir: options.appDir, modelStatus, logger: options.logger }));
 
   const acquired = await tryAcquireDreamLock(options.appDir);
   if (!acquired.acquired) {
@@ -50,6 +52,7 @@ export async function generateDreamResponse(options: DreamResponseOptions): Prom
       config,
       client,
       now: options.now,
+      logger: options.logger,
     });
     const ok = result.status === "completed" || result.status === "skipped_no_input";
     return { ok, status: result.status, ...(result.error ? { error: result.error } : {}), result };
