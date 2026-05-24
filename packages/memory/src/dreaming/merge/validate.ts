@@ -71,8 +71,6 @@ export function validateMergeProposal(options: ValidateMergeProposalOptions): Va
     }
   }
 
-  if (errors.length > 0) return { ok: false, errors };
-
   // Rewrite `into` to highest-weight `from` member when strictly higher.
   const rewrites: MergeRewrite[] = [];
   const merges: ValidatedMerge[] = options.proposal.merges.map((merge) => {
@@ -88,6 +86,12 @@ export function validateMergeProposal(options: ValidateMergeProposalOptions): Va
     }
 
     if (bestCanonical !== merge.into) {
+      // Refuse to fold a locked original `into` back into `from` — that would
+      // merge the locked canonical away through the rewrite path.
+      if (lockedSet.has(merge.into)) {
+        errors.push(`merge: cannot rewrite into=${merge.into} (locked) to ${bestCanonical}`);
+        return merge;
+      }
       rewrites.push({ original_into: merge.into, new_into: bestCanonical });
       const newFrom = merge.from.filter((value) => value !== bestCanonical).concat(merge.into);
       return { into: bestCanonical, from: newFrom, rationale: merge.rationale };
@@ -95,5 +99,6 @@ export function validateMergeProposal(options: ValidateMergeProposalOptions): Va
     return merge;
   });
 
+  if (errors.length > 0) return { ok: false, errors };
   return { ok: true, merges, rewrites };
 }

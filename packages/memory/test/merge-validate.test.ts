@@ -132,6 +132,17 @@ describe("validateMergeProposal", () => {
     expect(result.errors.some((message) => /cycle|conflict|both/i.test(message))).toBe(true);
   });
 
+  it("refuses to rewrite when the original into is locked", () => {
+    const result = validateMergeProposal({
+      proposal: { merges: [{ into: "a", from: ["b"], rationale: "r" }] },
+      snapshots: [snapshot("a", 1), snapshot("b", 5)],
+      lockedCanonicals: ["a"],
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors.some((message) => message.includes("a") && /lock|rewrite/i.test(message))).toBe(true);
+  });
+
   it("reports multiple errors at once", () => {
     const result = validateMergeProposal({
       proposal: {
