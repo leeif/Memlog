@@ -49,7 +49,11 @@ A tag file contains YAML frontmatter (`canonical`, `created`, `last_mention`, `w
 
 ## tag merge
 
-Over time tags can become over-split (for example `evaluation-rllm9-pass`, `evaluation-rllm9-fail`, and `rllm-verdict-pass` for the same topic). Run `memoryforhuman dream --merge` to collapse them. With just `--merge` the merge stage is **dry-run by default** and prints a report of proposed merges — no files or SQLite state are touched. To execute, re-run with `--merge --apply --yes`; `--apply` requires both `--merge` and `--yes`, otherwise the CLI exits with code 2.
+Over time tags can become over-split (for example `evaluation-rllm9-pass`, `evaluation-rllm9-fail`, and `rllm-verdict-pass` for the same topic). The `--merge` flag on `dream` runs an extra tag-merge stage after dreaming to collapse them.
+
+Note that `memoryforhuman dream --merge` still runs the full dream pipeline first, which **does** mutate `tags/*.md`, `digests/now.md`, the `tag_stats` SQLite table, and the dream watermark just like a plain `dream` run. What `--merge` adds on top is the tag-merge stage. The merge stage itself is **dry-run by default** when invoked as `--merge`: it prints a report of proposed merges and does not touch `tags/_aliases.json`, `tags/.merged/`, or the merged-tag Markdown files. To actually apply merges, pass `--merge --apply --yes`. `--apply` requires both `--merge` and `--yes`, otherwise the CLI exits with code 2.
+
+If you want to see what merges would happen without touching anything at all, run `dream --dry-run` first (which leaves both raw shards and tags untouched), then invoke `dream --merge` only after you are ready to write new tag entries.
 
 Useful flags: `--max-tags <n>` to limit how many top-weighted tags are sent to the LLM, `--max-merges <n>` to cap merges per run, `-h`/`--help` for the full list.
 
