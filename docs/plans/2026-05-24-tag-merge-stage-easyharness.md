@@ -137,7 +137,7 @@ underlying `StructuredLLMClient` errors.
 
 **Verification:** `pnpm test -- packages/memory/test/merge-propose.test.ts && pnpm typecheck`
 
-### Task TMERGE3: Proposal validator
+### Task TMERGE3: ✅ DONE Proposal validator
 
 **Files:**
 - Create: `packages/memory/src/dreaming/merge/validate.ts`

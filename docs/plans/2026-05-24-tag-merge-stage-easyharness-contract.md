@@ -55,13 +55,13 @@ medium
 ## Task TMERGE3: Proposal validator
 
 ### Acceptance Criteria
-- [ ] AC-TMERGE3.1: A valid proposal whose `from` and `into` all exist in snapshots returns `{ ok: true, merges }` with the original merges in the same order.
-- [ ] AC-TMERGE3.2: A proposal containing an `into` value that also appears in any `from` returns `{ ok: false }` with an error describing the offending canonical.
-- [ ] AC-TMERGE3.3: A proposal where the same `from` canonical appears in two merges returns `{ ok: false }` with a duplicate-from error.
-- [ ] AC-TMERGE3.4: A proposal that references a canonical not present in snapshots returns `{ ok: false }` with an unknown-canonical error.
-- [ ] AC-TMERGE3.5: A proposal whose `from` includes a canonical in `lockedCanonicals` returns `{ ok: false }` with a locked-canonical error.
-- [ ] AC-TMERGE3.6: When a merge's `into` has strictly lower weight than the highest-weight canonical in `from`, validation rewrites `into` to that highest-weight canonical and the returned result includes a `rewrites: [{ original_into, new_into }]` array; the merge still validates as `ok: true`.
-- [ ] AC-TMERGE3.7: A merge with `from: []` returns `{ ok: false }` with an empty-from error.
+- [x] AC-TMERGE3.1: A valid proposal whose `from` and `into` all exist in snapshots returns `{ ok: true, merges }` with the original merges in the same order.
+- [x] AC-TMERGE3.2: A proposal containing an `into` value that also appears in any `from` returns `{ ok: false }` with an error describing the offending canonical.
+- [x] AC-TMERGE3.3: A proposal where the same `from` canonical appears in two merges returns `{ ok: false }` with a duplicate-from error.
+- [x] AC-TMERGE3.4: A proposal that references a canonical not present in snapshots returns `{ ok: false }` with an unknown-canonical error.
+- [x] AC-TMERGE3.5: A proposal whose `from` includes a canonical in `lockedCanonicals` returns `{ ok: false }` with a locked-canonical error.
+- [x] AC-TMERGE3.6: When a merge's `into` has strictly lower weight than the highest-weight canonical in `from`, validation rewrites `into` to that highest-weight canonical and the returned result includes a `rewrites: [{ original_into, new_into }]` array; the merge still validates as `ok: true`.
+- [x] AC-TMERGE3.7: A merge with `from: []` returns `{ ok: false }` with an empty-from error.
 
 ### Architectural Constraints
 - `merge/validate.ts` must be pure (no filesystem, no network, no SQLite) and depend only on `merge/snapshot.ts` types and proposal types.

@@ -176,3 +176,8 @@
 - **Pattern**: Place schemas + prompt builder together in `prompts/merge.ts`, then have `merge/propose.ts` re-export and add the thin LLM-client orchestration. Keeps the prompt/schema co-located (changing the schema almost always means changing the prompt) while honoring the plan's file split.
 - **Gotcha**: `StructuredLLMClient` exported its types from `@memoryforhuman/llm/client.js` (separate workspace package), so the local "client-like" interface in `merge/propose.ts` is a structural alias — avoids a hard dependency on the llm package's `StageResult` generic while staying compatible.
 - **Codebase note**: `generateObject` accepts `stage: string` (not an enum) — new stages just pick a new string. Used `"tag_merge"` for this stage.
+
+### Task TMERGE3: Proposal validator — PASS
+- **Pattern**: Validator must do cross-merge cycle detection (canonical appearing as both `into` and `from` across different merges), not just per-merge `into !== from`. Caught with a dedicated test.
+- **Gotcha**: When rewriting `into` to the highest-weight `from` member, the original `into` must be folded back into `from` (otherwise the lower-weight original tag gets orphaned). Initial test asserted the wrong shape; fixed by including original into in the resulting `from`.
+- **Codebase note**: Pure functional module — no fs, no LLM, no SQLite — keeps it trivially testable without fixtures.
