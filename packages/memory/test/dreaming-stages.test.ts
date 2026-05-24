@@ -20,7 +20,8 @@ describe("dreaming stage schemas and validators", () => {
 
     expect(validateExtractStageOutput(valid, { batchMemoryIds: ["raw-1", "raw-2"] })).toBeUndefined();
     expect(validateExtractStageOutput({ entries: [{ memory_id: "raw-999", action: "extract", tag: "OpenCode", summary: "x" }] }, { batchMemoryIds: ["raw-1"] })).toMatch(/memory_id/i);
-    expect(() => ExtractStageOutputSchema.parse({ entries: [{ memory_id: "raw-1", action: "extract", tag: "OpenCode", summary: "x".repeat(201) }] })).toThrow(/summary/i);
+    // summary length cap was intentionally dropped (commit a2f4f20); a long summary is now valid.
+    expect(() => ExtractStageOutputSchema.parse({ entries: [{ memory_id: "raw-1", action: "extract", tag: "OpenCode", summary: "x".repeat(201) }] })).not.toThrow();
     expect(() => ExtractStageOutputSchema.parse({ entries: [{ memory_id: "raw-1", action: "merge", tag: "OpenCode", summary: "x" }] })).toThrow(/action/i);
   });
 
