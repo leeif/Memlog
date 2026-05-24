@@ -92,7 +92,7 @@ docs/learnings.md
 
 ## Tasks
 
-### Task TMERGE1: Tag snapshot loader
+### Task TMERGE1: ✅ DONE Tag snapshot loader
 
 **Files:**
 - Create: `packages/memory/src/dreaming/merge/snapshot.ts`

@@ -9,12 +9,12 @@ plan: docs/plans/2026-05-24-tag-merge-stage-easyharness.md
 ## Task TMERGE1: Tag snapshot loader
 
 ### Acceptance Criteria
-- [ ] AC-TMERGE1.1: `loadTagSnapshots({ appDir, storage })` returns one `TagSnapshot` per `*.md` file in `tags/` and excludes `tags/_aliases.json`, `tags/.merged/`, and any non-`.md` files.
-- [ ] AC-TMERGE1.2: Each snapshot contains `canonical`, `slug`, `weight`, `sourceCount`, `lastMention`, `aliases`, and `recentSummaries` (array length 1–3 sorted newest first).
-- [ ] AC-TMERGE1.3: When a tag file's frontmatter is missing `weight` or `source_count`, the loader falls back to `storage.listTagStats()` for that canonical.
-- [ ] AC-TMERGE1.4: A file whose frontmatter cannot be parsed is omitted from `snapshots` and recorded as a `SnapshotWarning` with `{ slug, reason }`; the loader does not throw.
-- [ ] AC-TMERGE1.5: When `maxTags = N` is provided and there are more than `N` tags, only the top `N` snapshots by descending `weight` are returned and the rest are reported as `truncated` count.
-- [ ] AC-TMERGE1.6: When `tags/` does not exist, the loader returns `{ snapshots: [], warnings: [] }` without throwing.
+- [x] AC-TMERGE1.1: `loadTagSnapshots({ appDir, storage })` returns one `TagSnapshot` per `*.md` file in `tags/` and excludes `tags/_aliases.json`, `tags/.merged/`, and any non-`.md` files.
+- [x] AC-TMERGE1.2: Each snapshot contains `canonical`, `slug`, `weight`, `sourceCount`, `lastMention`, `aliases`, and `recentSummaries` (array length 1–3 sorted newest first).
+- [x] AC-TMERGE1.3: When a tag file's frontmatter is missing `weight` or `source_count`, the loader falls back to `storage.listTagStats()` for that canonical.
+- [x] AC-TMERGE1.4: A file whose frontmatter cannot be parsed is omitted from `snapshots` and recorded as a `SnapshotWarning` with `{ slug, reason }`; the loader does not throw.
+- [x] AC-TMERGE1.5: When `maxTags = N` is provided and there are more than `N` tags, only the top `N` snapshots by descending `weight` are returned and the rest are reported as `truncated` count.
+- [x] AC-TMERGE1.6: When `tags/` does not exist, the loader returns `{ snapshots: [], warnings: [] }` without throwing.
 
 ### Architectural Constraints
 - `merge/snapshot.ts` may import from `packages/core` and `packages/storage` only; it must not import from `packages/cli`, `packages/daemon`, or from `dreaming/merge/apply.ts`/`propose.ts`.

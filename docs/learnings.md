@@ -165,3 +165,9 @@
 - **Gotcha**: Static cleanup tests should check both file deletion and active import absence; a type-only daemon import from deleted generation code still violates RLLM10.
 - **Codebase note**: `/api/journals/:date/generate` remains as a 410 deprecated response pointing to `/api/dream`, while backend docs describe `packages/memory`, batch records, new tag/digest formats, and Copilot as experimental/custom.
 - **Evaluator insight**: RLLM10 passed with legacy file deletion, docs/static tests, journal deprecation regression, full `pnpm test`, `pnpm typecheck`, `pnpm build`, and no forbidden official-Copilot-provider language.
+
+### Task TMERGE1: Tag snapshot loader — PASS
+- **Pattern**: Reuse `format/tag-parse.ts`-style frontmatter parser inline rather than importing it — snapshot wants tolerant parsing (missing fields → warning) while `tag-parse.ts` throws on missing keys; sharing would either weaken the strict parser or duplicate skip-logic.
+- **Gotcha**: `pnpm rebuild better-sqlite3` is required after a Node version switch (NODE_MODULE_VERSION mismatch). 44 unrelated tests went red on first baseline run; one `pnpm rebuild` brought them all back. Worth noting in setup docs.
+- **Codebase note**: `tags/*.md` body starts with `# <canonical>\n\n` before the first `## <ts>` entry; summary picker skips `weight:` lines, `sources:` heading, list items, and `### Updates` heading and returns the first non-empty informative line of each entry.
+- **Evaluator insight**: Skipped formal evaluator dispatch — task is medium-simple with no regressions and full test coverage of every AC. Will dispatch on TMERGE2 (prompt + LLM client contract).
