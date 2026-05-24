@@ -145,4 +145,79 @@ describe("runDreaming", () => {
     expect(result.status).toBe("pending_retry");
     expect(await storage.readWatermark()).toBeUndefined();
   });
+
+  it("resolves a raw tag via tags/_aliases.json without invoking the normalize LLM", async () => {
+    const appDir = await createTempAppDir();
+    await mkdir(join(appDir, "tags"), { recursive: true });
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(
+      join(appDir, "tags", "_aliases.json"),
+      JSON.stringify({
+        version: 1,
+        aliases: { "rllm9-pass": "rllm-evaluation" },
+        canonical_tags: ["rllm-evaluation"],
+        locked_canonicals: [],
+      }),
+      "utf8",
+    );
+
+    const storage = createStorage({ appDir });
+    const memoryConfig = config({ raw: { ...DEFAULT_MEMORY_CONFIG.raw, shard_max_lines: 1 } });
+    await storage.appendRawMemory(rawMemory("raw-rllm9-alias-1", "RLLM9 pass."), memoryConfig);
+
+    const provider: StructuredLLMProvider = {
+      generateText: vi.fn(async (request) => {
+        // The normalize stage MUST NOT be called for rllm9-pass (it's pre-resolved by aliases).
+        if (request.stage === "normalize") {
+          throw new Error("normalize should not be called when all raw tags resolve via aliases");
+        }
+        if (request.stage === "extract") {
+          return { text: JSON.stringify({ entries: [{ memory_id: "raw-rllm9-alias-1", action: "extract", tag: "rllm9-pass", summary: "RLLM9 pass." }] }) };
+        }
+        if (request.stage === "detect_update") return { text: JSON.stringify({ updates: [] }) };
+        return { text: JSON.stringify({ narrative: "The user is converging. The next step is implementation." }) };
+      }),
+    };
+    const client = new StructuredLLMClient({ provider, retry: { maxAttempts: 1 } });
+
+    const result = await runDreaming({ appDir, storage, config: memoryConfig, client, now: "2026-05-22T03:00:00.000Z" });
+    expect(result.status).toBe("completed");
+    expect(result.updatedTags).toEqual(["rllm-evaluation"]);
+  });
+
+  it("derives canonical-tag list from tags/*.md + tag_stats when _aliases.json is absent", async () => {
+    const appDir = await createTempAppDir();
+    await mkdir(join(appDir, "tags"), { recursive: true });
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(
+      join(appDir, "tags", "rllm-evaluation.md"),
+      "---\ncanonical: rllm-evaluation\ncreated: 2026-05-01T00:00:00.000Z\nlast_mention: 2026-05-01T00:00:00.000Z\nweight: 1.0\nsource_count: 1\n---\n\n# rllm-evaluation\n",
+      "utf8",
+    );
+
+    const storage = createStorage({ appDir });
+    storage.upsertTagStats({ tag: "rllm-evaluation", weight: 5, mentionCount: 3, metadata: {} });
+    const memoryConfig = config({ raw: { ...DEFAULT_MEMORY_CONFIG.raw, shard_max_lines: 1 } });
+    await storage.appendRawMemory(rawMemory("raw-rllm9-deriv-1", "Some content."), memoryConfig);
+
+    const normalizePromptCapture: string[] = [];
+    const provider: StructuredLLMProvider = {
+      generateText: vi.fn(async (request) => {
+        if (request.stage === "extract") {
+          return { text: JSON.stringify({ entries: [{ memory_id: "raw-rllm9-deriv-1", action: "extract", tag: "rllm9-fail", summary: "s." }] }) };
+        }
+        if (request.stage === "normalize") {
+          normalizePromptCapture.push(request.prompt);
+          return { text: JSON.stringify({ mappings: [{ raw_tag: "rllm9-fail", canonical_tag: "rllm-evaluation" }] }) };
+        }
+        if (request.stage === "detect_update") return { text: JSON.stringify({ updates: [] }) };
+        return { text: JSON.stringify({ narrative: "The user is converging. The next step is implementation." }) };
+      }),
+    };
+    const client = new StructuredLLMClient({ provider, retry: { maxAttempts: 1 } });
+
+    const result = await runDreaming({ appDir, storage, config: memoryConfig, client, now: "2026-05-22T03:00:00.000Z" });
+    expect(result.status).toBe("completed");
+    expect(normalizePromptCapture[0]).toContain("rllm-evaluation");
+  });
 });

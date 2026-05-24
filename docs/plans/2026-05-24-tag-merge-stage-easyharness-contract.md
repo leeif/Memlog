@@ -152,14 +152,14 @@ medium
 ### Complexity
 medium
 
-## Task TMERGE7: NORMALIZE feeds canonicals + aliases from disk
+## Task TMERGE7: ✅ DONE NORMALIZE feeds canonicals + aliases from disk
 
 ### Acceptance Criteria
-- [ ] AC-TMERGE7.1: When `tags/_aliases.json` is absent or its `canonical_tags` is empty, the canonical list passed to `buildNormalizePrompt` is sourced from existing `tags/*.md` filenames plus `storage.listTagStats()`, deduped and sorted by descending weight.
-- [ ] AC-TMERGE7.2: When `tags/_aliases.json` is present and `aliases[raw_tag]` exists, the raw tag is resolved to its canonical before the LLM is called and is omitted from `unresolved` raw tags.
-- [ ] AC-TMERGE7.3: The NORMALIZE prompt template contains the verbatim instruction "Prefer an existing canonical tag" and renders the canonical list sorted by descending weight.
-- [ ] AC-TMERGE7.4: When `unresolved` is empty after alias resolution, the LLM is not called and the existing `Map<raw_tag, canonical_tag>` is returned.
-- [ ] AC-TMERGE7.5: A unit test with a fake `tags/_aliases.json` containing `{ "rllm9-pass": "rllm-evaluation" }` shows that a batch whose raw tag is `rllm9-pass` is routed to `rllm-evaluation` without invoking the LLM client.
+- [x] AC-TMERGE7.1: When `tags/_aliases.json` is absent or its `canonical_tags` is empty, the canonical list passed to `buildNormalizePrompt` is sourced from existing `tags/*.md` filenames plus `storage.listTagStats()`, deduped and sorted by descending weight.
+- [x] AC-TMERGE7.2: When `tags/_aliases.json` is present and `aliases[raw_tag]` exists, the raw tag is resolved to its canonical before the LLM is called and is omitted from `unresolved` raw tags.
+- [x] AC-TMERGE7.3: The NORMALIZE prompt template contains the verbatim instruction "Prefer an existing canonical tag" and renders the canonical list sorted by descending weight.
+- [x] AC-TMERGE7.4: When `unresolved` is empty after alias resolution, the LLM is not called and the existing `Map<raw_tag, canonical_tag>` is returned.
+- [x] AC-TMERGE7.5: A unit test with a fake `tags/_aliases.json` containing `{ "rllm9-pass": "rllm-evaluation" }` shows that a batch whose raw tag is `rllm9-pass` is routed to `rllm-evaluation` without invoking the LLM client.
 
 ### Architectural Constraints
 - Reuse `loadAliases` from `dreaming/aliases.ts`; do not duplicate the loader.

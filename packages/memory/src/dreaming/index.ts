@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { MemoryConfig, RawMemory } from "@memoryforhuman/core";
@@ -192,6 +192,9 @@ async function normalizeTags(options: RunDreamingOptions, extracted: ExtractStag
   stageCalls.push("normalize");
   const rawTags = [...new Set(extracted.entries.filter((entry) => entry.action === "extract").map((entry) => entry.tag))];
   const aliases = await loadAliases(options.appDir);
+  const canonicalTagsForPrompt = aliases.canonicalTags.length > 0
+    ? aliases.canonicalTags
+    : await deriveCanonicalsFromDisk(options.appDir, options.storage);
   try {
     const mappings = await normalizeRawTagsWithAliases({
       rawTags,
@@ -199,7 +202,7 @@ async function normalizeTags(options: RunDreamingOptions, extracted: ExtractStag
       normalize: async (unresolved) => {
         const result = await options.client.generateObject({
           stage: "normalize",
-          prompt: buildNormalizePrompt({ rawTags: unresolved, existingCanonicalTags: aliases.canonicalTags }),
+          prompt: buildNormalizePrompt({ rawTags: unresolved, existingCanonicalTags: canonicalTagsForPrompt }),
           schema: NormalizeStageOutputSchema,
           validate: (value) => validateNormalizeStageOutput(value, { rawTags: unresolved }),
         });
@@ -246,6 +249,34 @@ async function loadCandidateSources(appDir: string, canonicalTags: string[]) {
     }
   }
   return sources;
+}
+
+async function deriveCanonicalsFromDisk(appDir: string, storage: LocalStorage): Promise<string[]> {
+  const slugsFromDisk = new Set<string>();
+  try {
+    const entries = await readdir(join(appDir, "tags"));
+    for (const name of entries) {
+      if (!name.endsWith(".md")) continue;
+      if (name === "_aliases.json") continue;
+      if (name.startsWith(".")) continue;
+      slugsFromDisk.add(name.slice(0, -".md".length));
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+
+  const weightByCanonical = new Map<string, number>();
+  for (const row of storage.listTagStats()) {
+    weightByCanonical.set(row.tag, row.weight);
+    slugsFromDisk.add(slugifyTag(row.tag));
+  }
+  for (const slug of slugsFromDisk) {
+    if (!weightByCanonical.has(slug)) weightByCanonical.set(slug, 0);
+  }
+
+  return [...weightByCanonical.entries()]
+    .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
+    .map(([canonical]) => canonical);
 }
 
 function groupEntriesByTag(entries: ExtractedTagEntry[]): Map<string, ExtractedTagEntry[]> {

@@ -257,7 +257,7 @@ maxMerges?, now?, logger? })` returning
 
 **Verification:** `pnpm test -- packages/cli/test/dream-merge.test.ts packages/cli/test/dream.test.ts && pnpm typecheck`
 
-### Task TMERGE7: NORMALIZE feeds canonicals + aliases from disk
+### Task TMERGE7: ✅ DONE NORMALIZE feeds canonicals + aliases from disk
 
 **Files:**
 - Modify: `packages/memory/src/dreaming/prompts/normalize.ts`
