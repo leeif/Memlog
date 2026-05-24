@@ -91,6 +91,19 @@ describe("CLI dream command", () => {
     expect(result.stdout).not.toMatch(/Tag merge/);
   });
 
+  it("skips merge when dream is skipped_locked (concurrent dream in progress)", async () => {
+    const appDir = await createTempAppDir();
+    // Pre-acquire the dream lock to force skipped_locked.
+    const { mkdir, writeFile } = await import("node:fs/promises");
+    const { join: pathJoin } = await import("node:path");
+    await mkdir(pathJoin(appDir, "locks"), { recursive: true });
+    await writeFile(pathJoin(appDir, "locks", "dreaming.lock"), JSON.stringify({ pid: process.pid, created_at: new Date().toISOString() }), { flag: "wx" });
+    const result = await runDreamCommand({ appDir, argv: [], env: { MEMORYFORHUMAN_TEST_MODEL: "enabled" } });
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).not.toMatch(/Tag merge/);
+    expect(result.stdout).toMatch(/Another dream run is already in progress/);
+  });
+
   it("rejects invalid --max-tags with exit 2", async () => {
     const appDir = await createTempAppDir();
     const result = await runDreamCommand({ appDir, argv: ["--max-tags", "abc"], env: { MEMORYFORHUMAN_TEST_MODEL: "enabled" } });

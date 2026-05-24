@@ -232,7 +232,9 @@ export async function runDreamCommand(options: RunDreamCommandOptions): Promise<
   let exitCode = response.ok === true ? 0 : 1;
   let okOverall = response.ok === true;
 
-  if (mergeEnabled && response.ok === true) {
+  // Skip merge if dream itself was skipped due to concurrent run — another dream
+  // process is in progress and may still be writing tags; merging now risks a race.
+  if (mergeEnabled && response.ok === true && response.status !== "skipped_locked") {
     logger.warn("dream_merge_start", {});
     const modelStatus = await getModelStatus({ appDir: options.appDir, env });
     const client = env.MEMORYFORHUMAN_TEST_MODEL === "enabled"
