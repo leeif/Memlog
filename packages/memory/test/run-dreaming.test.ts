@@ -185,6 +185,53 @@ describe("runDreaming", () => {
     expect(result.updatedTags).toEqual(["rllm-evaluation"]);
   });
 
+  it("orders canonicals from _aliases.json by tag_stats weight descending", async () => {
+    const appDir = await createTempAppDir();
+    await mkdir(join(appDir, "tags"), { recursive: true });
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(
+      join(appDir, "tags", "_aliases.json"),
+      JSON.stringify({
+        version: 1,
+        aliases: {},
+        canonical_tags: ["alpha", "beta", "gamma"],
+        locked_canonicals: [],
+      }),
+      "utf8",
+    );
+    const storage = createStorage({ appDir });
+    storage.upsertTagStats({ tag: "alpha", weight: 1, mentionCount: 1, metadata: {} });
+    storage.upsertTagStats({ tag: "beta", weight: 10, mentionCount: 1, metadata: {} });
+    storage.upsertTagStats({ tag: "gamma", weight: 5, mentionCount: 1, metadata: {} });
+    const memoryConfig = config({ raw: { ...DEFAULT_MEMORY_CONFIG.raw, shard_max_lines: 1 } });
+    await storage.appendRawMemory(rawMemory("raw-rllm9-order-1", "Some content."), memoryConfig);
+
+    let normalizePrompt = "";
+    const provider: StructuredLLMProvider = {
+      generateText: vi.fn(async (request) => {
+        if (request.stage === "extract") {
+          return { text: JSON.stringify({ entries: [{ memory_id: "raw-rllm9-order-1", action: "extract", tag: "delta", summary: "s." }] }) };
+        }
+        if (request.stage === "normalize") {
+          normalizePrompt = request.prompt;
+          return { text: JSON.stringify({ mappings: [{ raw_tag: "delta", canonical_tag: "beta" }] }) };
+        }
+        if (request.stage === "detect_update") return { text: JSON.stringify({ updates: [] }) };
+        return { text: JSON.stringify({ narrative: "The user is converging. The next step is implementation." }) };
+      }),
+    };
+    const client = new StructuredLLMClient({ provider, retry: { maxAttempts: 1 } });
+
+    const result = await runDreaming({ appDir, storage, config: memoryConfig, client, now: "2026-05-22T03:00:00.000Z" });
+    expect(result.status).toBe("completed");
+    const idxBeta = normalizePrompt.indexOf("beta");
+    const idxGamma = normalizePrompt.indexOf("gamma");
+    const idxAlpha = normalizePrompt.indexOf("alpha");
+    expect(idxBeta).toBeGreaterThanOrEqual(0);
+    expect(idxBeta).toBeLessThan(idxGamma);
+    expect(idxGamma).toBeLessThan(idxAlpha);
+  });
+
   it("derives canonical-tag list from tags/*.md + tag_stats when _aliases.json is absent", async () => {
     const appDir = await createTempAppDir();
     await mkdir(join(appDir, "tags"), { recursive: true });

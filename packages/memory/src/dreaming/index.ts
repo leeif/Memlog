@@ -193,7 +193,7 @@ async function normalizeTags(options: RunDreamingOptions, extracted: ExtractStag
   const rawTags = [...new Set(extracted.entries.filter((entry) => entry.action === "extract").map((entry) => entry.tag))];
   const aliases = await loadAliases(options.appDir);
   const canonicalTagsForPrompt = aliases.canonicalTags.length > 0
-    ? aliases.canonicalTags
+    ? sortCanonicalsByWeight(aliases.canonicalTags, options.storage)
     : await deriveCanonicalsFromDisk(options.appDir, options.storage);
   try {
     const mappings = await normalizeRawTagsWithAliases({
@@ -249,6 +249,16 @@ async function loadCandidateSources(appDir: string, canonicalTags: string[]) {
     }
   }
   return sources;
+}
+
+function sortCanonicalsByWeight(canonicals: string[], storage: LocalStorage): string[] {
+  const weightByCanonical = new Map<string, number>();
+  for (const row of storage.listTagStats()) weightByCanonical.set(row.tag, row.weight);
+  return [...new Set(canonicals)].sort((left, right) => {
+    const lw = weightByCanonical.get(left) ?? 0;
+    const rw = weightByCanonical.get(right) ?? 0;
+    return rw - lw || left.localeCompare(right);
+  });
 }
 
 async function deriveCanonicalsFromDisk(appDir: string, storage: LocalStorage): Promise<string[]> {
