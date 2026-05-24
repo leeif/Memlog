@@ -174,12 +174,12 @@ medium
 ### Complexity
 medium
 
-## Task TMERGE8: Docs and learnings
+## Task TMERGE8: ✅ DONE Docs and learnings
 
 ### Acceptance Criteria
-- [ ] AC-TMERGE8.1: `docs/setup/backend.md` documents the `memoryforhuman dream merge` subcommand including the dry-run default, the `--apply --yes` requirement, `tags/_aliases.json` schema (including `locked_canonicals`), and the `tags/.merged/` backup directory.
-- [ ] AC-TMERGE8.2: `docs/learnings.md` gains a new entry titled with the date 2026-05-24 capturing the design choice "merge is an opt-in destructive stage, never inside runDreaming" with one-paragraph rationale.
-- [ ] AC-TMERGE8.3: `pnpm test && pnpm typecheck && pnpm build` all pass.
+- [x] AC-TMERGE8.1: `docs/setup/backend.md` documents the `memoryforhuman dream merge` subcommand including the dry-run default, the `--apply --yes` requirement, `tags/_aliases.json` schema (including `locked_canonicals`), and the `tags/.merged/` backup directory.
+- [x] AC-TMERGE8.2: `docs/learnings.md` gains a new entry titled with the date 2026-05-24 capturing the design choice "merge is an opt-in destructive stage, never inside runDreaming" with one-paragraph rationale.
+- [x] AC-TMERGE8.3: `pnpm test && pnpm typecheck && pnpm build` all pass.
 
 ### Architectural Constraints
 - N/A (docs only).

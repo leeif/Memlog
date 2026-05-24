@@ -181,3 +181,21 @@
 - **Pattern**: Validator must do cross-merge cycle detection (canonical appearing as both `into` and `from` across different merges), not just per-merge `into !== from`. Caught with a dedicated test.
 - **Gotcha**: When rewriting `into` to the highest-weight `from` member, the original `into` must be folded back into `from` (otherwise the lower-weight original tag gets orphaned). Initial test asserted the wrong shape; fixed by including original into in the resulting `from`.
 - **Codebase note**: Pure functional module — no fs, no LLM, no SQLite — keeps it trivially testable without fixtures.
+
+### Task TMERGE4: Atomic merge apply with staging and lock — PASS
+- **Pattern**: Stage all writes under `.merge-staging-<ts>/` before any rename/move, so any failure before the critical section is a no-op (just `rm -rf staging`). The critical section itself is a tight sequence: rename merged Markdown → move removed files to `tags/.merged/` → write `_aliases.json` → SQLite transaction. Test hooks (`beforeRename`, `beforeSqliteTx`) let unit tests assert rollback at each boundary.
+- **Gotcha**: `runTagMerge` calling `applyTagMerges` self-deadlocks on `locks/tag-merge.lock`. Solution: split into `applyTagMerges` (acquires lock) and `applyTagMergesUnlocked` (no lock), call the unlocked variant from within `runTagMerge`.
+- **Codebase note**: Added `deleteTagStats(tags)` and `applyTagStatsTransaction({deletes, upserts})` to `LocalStorage` via `database.transaction(...)` for atomicity. `TagsStore` got matching `delete` and `applyTransaction` methods.
+
+### Task TMERGE5: Report renderer and runTagMerge entry — PASS
+- **Pattern**: `runTagMerge` returns a structured `{ status, proposedMerges, appliedMerges, report, error? }` shape. Status enumeration is small and exhaustive (`dry_run | applied | skipped_locked | skipped_no_input | failed`), letting CLI map each to an exit code without conditional inspection.
+- **Gotcha**: Don't log prompts or raw LLM completion bodies — they can contain PII from tag summaries. Logger receives stage names and counts only.
+
+### Task TMERGE6: CLI `dream merge` subcommand — PASS
+- **Pattern**: Refuse destructive intent early — if `--apply` is set without `--yes`, exit 2 with a one-line stderr message before any file/LLM work. Friendly status mapping mirrors `dream` but per-merge.
+- **Gotcha**: `MemoryLLMModelStatus` uses `.status === "configured"`, not `.kind === "ready"`. Caught by typecheck.
+
+### Task TMERGE7: NORMALIZE feeds canonicals + aliases from disk — PASS
+- **Pattern**: When `tags/_aliases.json` is absent, derive canonicals from existing `tags/*.md` filenames + `storage.listTagStats()`, sorted by weight desc. Apply alias resolution **before** building the LLM `unresolved` set — never call NORMALIZE for a raw tag already covered by an alias.
+- **Gotcha**: Test fixture tag Markdown must include the full frontmatter set (`canonical`, `created`, `last_mention`, `weight`, `source_count`) — `parseTagMarkdown` throws on missing fields, which causes `write_tag` to fail later in the pipeline and the whole run lands in `pending_retry` instead of `completed`. Also: `DigestNarrativeStageOutputSchema` requires 2–3 sentences in `narrative`; single-sentence fakes fail validation.
+- **Design note**: Merge is an opt-in, destructive stage and **never runs inside `runDreaming`**. The rationale: dreaming runs are append-only over closed raw shards with a forward-moving watermark, while merge rewrites canonicals across the entire `tags/` tree. Coupling them would (a) make a single transient LLM error in merge stall ingestion, (b) require a much more complex lock that crosses watermark + merge boundaries, and (c) make merge non-resumable. Keeping merge as a separate CLI subcommand with its own lock keeps dreaming's invariants simple and lets operators sanity-check merges with `--dry-run` before mutating disk.

@@ -47,6 +47,25 @@ Dreaming reads only closed raw shards after the watermark, extracts free-form ta
 
 A tag file contains YAML frontmatter (`canonical`, `created`, `last_mention`, `weight`, `source_count`, `aliases`) plus timestamped Markdown entries with sources, summaries, per-entry weight increments, and updates.
 
+## tag merge
+
+Over time tags can become over-split (for example `evaluation-rllm9-pass`, `evaluation-rllm9-fail`, and `rllm-verdict-pass` for the same topic). Run `memoryforhuman dream merge` to collapse them. The command is **dry-run by default** and prints a report of proposed merges — no files or SQLite state are touched. To execute, re-run with `--apply --yes`; either flag alone is refused with exit code 2.
+
+Useful flags: `--max-tags <n>` to limit how many top-weighted tags are sent to the LLM, `--max-merges <n>` to cap merges per run, `-h`/`--help` for the full list.
+
+When applied, the merge stage:
+
+1. Acquires `locks/tag-merge.lock` (returns `skipped_locked` if another merge is in flight). Merge is **fully decoupled from `runDreaming`** — it never advances the watermark, never touches `state/dreaming/batches/`, and never selects raw memories.
+2. Stages all writes under `.merge-staging-<timestamp>/`. If anything fails before the critical section, staging is removed and on-disk state is unchanged.
+3. In a single critical section, renames merged Markdown into place, moves removed tag files to `tags/.merged/<slug>-<ts>.md` (recoverable backup), persists `tags/_aliases.json`, and runs a SQLite transaction that deletes old `tag_stats` rows and upserts the merged row.
+4. Writes `tags/_aliases.json` with shape `{ version, aliases: { <from>: <into> }, canonical_tags: [...], locked_canonicals: [...] }`. Canonicals listed in `locked_canonicals` are never merged away — the validator refuses any proposal that would map a locked canonical into another tag, even via the highest-weight rewrite path.
+
+The merged tag Markdown unions aliases, sums `weight` and `source_count`, takes the maximum `last_mention`, sorts entries by timestamp ascending, and deduplicates by source raw id.
+
+Future NORMALIZE calls automatically reuse the merged canonicals: `runDreaming` reads `tags/_aliases.json` (or, when absent, derives the canonical list from existing `tags/*.md` filenames plus `tag_stats`) and resolves any raw tag matching an alias entry without invoking the LLM. The NORMALIZE prompt is also fed this canonical list, sorted by weight descending, with the instruction "Prefer an existing canonical tag".
+
+`tags/.merged/` is a backup directory — files there are safe to delete after a merge is verified. `index.sqlite` is fully rebuildable from `raw/` and `tags/`, so a corrupt `tag_stats` table is never blocking.
+
 ## digest windows
 
 Dreaming rewrites `digests/now.md` after each successful run. That digest contains an Active table with `Tag`, `Weight`, `Sources`, and `Last`, plus an emerging narrative, shifts from the previous window, and notable updates. When a weekly boundary is crossed, the previous `now.md` is archived as weekly snapshots such as `digests/2026-W20.md` without overwriting an existing archive.

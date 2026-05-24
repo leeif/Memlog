@@ -281,7 +281,7 @@ list** and lists them sorted by weight descending.
 
 **Verification:** `pnpm test -- packages/memory/test/run-dreaming.test.ts && pnpm typecheck`
 
-### Task TMERGE8: Docs and learnings
+### Task TMERGE8: ✅ DONE Docs and learnings
 
 **Files:**
 - Modify: `docs/setup/backend.md`
