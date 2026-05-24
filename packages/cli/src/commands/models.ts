@@ -7,10 +7,11 @@ import {
   fetchCopilotModels,
 } from "./copilot.js";
 
-// VSCode Copilot Chat extension's OAuth client_id. Copilot's
+// VSCode Copilot extension's OAuth client_id. Copilot's
 // /copilot_internal/v2/token endpoint only accepts tokens issued to known
-// editor-extension client_ids; a custom OAuth app's token returns 404.
-const COPILOT_CLIENT_ID = "01ab8ac9400c4e429b23";
+// editor-extension client_ids; a custom OAuth app's token returns 404 even
+// when the account has a valid Copilot subscription.
+const COPILOT_CLIENT_ID = "Iv1.b507a08c87ecfe98";
 
 type ModelsCommandResult = { ok: boolean; error?: string };
 
