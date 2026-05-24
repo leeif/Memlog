@@ -2,9 +2,10 @@ import { getSource, type RawMemory } from "@memoryforhuman/core";
 
 import type { MemorySource, NormalizeCtx } from "./memory-source.js";
 
-// Side-effect import: ensures the built-in opencode MemorySource self-registers
-// before normalizeSourcePayload is first called.
+// Side-effect imports: ensure built-in MemorySources self-register before
+// normalizeSourcePayload is first called.
 import "./sources/opencode-source.js";
+import "./sources/file-source.js";
 
 /**
  * Dispatches a payload to the registered MemorySource for `source`. Returns an

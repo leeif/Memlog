@@ -129,7 +129,7 @@ packages/
 - Dependencies: Task 5
 - Description: 路由对 source 不再做白名单，完全由 registry 决定支持哪些。
 
-### Task 7: 实现 `file` MemorySource + CLI `ingest file <path>`（P1）
+### Task 7: ✅ DONE — 实现 `file` MemorySource + CLI `ingest file <path>`（P1）
 - Files:
   - Create: `packages/adapters/src/sources/file.ts`（支持 `.md` / `.txt` 两种 MVP 类型；其它后缀报 unsupported；通过 `putBlob` 存原文，`RawMemory.content_ref` 指向 blob；`actor="file"`, `kind="document"`, `meta.path` / `meta.mime` / `meta.sha256`）
   - Modify: `packages/cli/src/commands/ingest.ts`（新增子命令 `file <path>`：读文件 → 走 `MemorySource.normalize` → 调用 `storage.appendRawMemory`，**不走 HTTP**，避免大文件 POST）

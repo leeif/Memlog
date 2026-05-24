@@ -124,20 +124,20 @@ plan: 2026-05-23-ingest-refactor-file-source-easyharness.md
 
 ---
 
-## Task 7: `file` MemorySource + CLI `ingest file <path>`
+## Task 7: ✅ DONE — `file` MemorySource + CLI `ingest file <path>`
 
 ### Acceptance Criteria
-- [ ] AC-7.1: `packages/adapters/src/sources/file.ts` `export default` 一个 `MemorySource`，`id === "file"`；模块顶层注册到 registry。
-- [ ] AC-7.2: `normalize({path, content, mime})` 对 `.md` 与 `.txt` 返回长度为 1 的 `RawMemory[]`；其它后缀返回 `[]` 且通过 ctx 报 unsupported（实现可选 throw 或 ctx.warn）。
-- [ ] AC-7.3: 返回的 RawMemory 满足：`actor === "file"`、`kind === "document"`、`content_ref` 指向通过 `putBlob` 写入的 blob、`meta.path` 等于输入 path、`meta.sha256` 等于内容 sha256、`source === "file"`。
-- [ ] AC-7.4: `idempotencyKey({content})` 返回 `"file:" + sha256(content)`。
-- [ ] AC-7.5: CLI 子命令 `memoryforhuman ingest file <path>`：
+- [x] AC-7.1: `packages/adapters/src/sources/file.ts` `export default` 一个 `MemorySource`，`id === "file"`；模块顶层注册到 registry。
+- [x] AC-7.2: `normalize({path, content, mime})` 对 `.md` 与 `.txt` 返回长度为 1 的 `RawMemory[]`；其它后缀返回 `[]` 且通过 ctx 报 unsupported（实现可选 throw 或 ctx.warn）。
+- [x] AC-7.3: 返回的 RawMemory 满足：`actor === "file"`、`kind === "document"`、`content_ref` 指向通过 `putBlob` 写入的 blob、`meta.path` 等于输入 path、`meta.sha256` 等于内容 sha256、`source === "file"`。
+- [x] AC-7.4: `idempotencyKey({content})` 返回 `"file:" + sha256(content)`。
+- [x] AC-7.5: CLI 子命令 `memoryforhuman ingest file <path>`：
   - 文件不存在 → 退出码 2，stderr 包含 `not found`。
   - 不支持的后缀 → 退出码 3，stderr 包含 `unsupported`。
   - 首次 ingest → 退出码 0，stdout 为合法 JSON 且 `status === "ingested"`，包含 `raw_id`、`sha256`。
   - 重复 ingest 同一文件 → 退出码 0，stdout `status === "skipped"`，`sha256` 一致，无新 raw 写入（NDJSON shard 行数不增）。
-- [ ] AC-7.6: CLI 命令**不**通过 HTTP；直接调用 `MemorySource.normalize` + `storage.appendRawMemory`。grep CLI 命令实现确认无 `fetch`/`http`/`hook-runner`。
-- [ ] AC-7.7: 后续 `memoryforhuman dream --once` 能消费这些 raw，且在 `tags/` 下生成至少 1 个新 tag md（由 dreaming pipeline 决定主题）。
+- [x] AC-7.6: CLI 命令**不**通过 HTTP；直接调用 `MemorySource.normalize` + `storage.appendRawMemory`。grep CLI 命令实现确认无 `fetch`/`http`/`hook-runner`。
+- [x] AC-7.7: 后续 `memoryforhuman dream --once` 能消费这些 raw，且在 `tags/` 下生成至少 1 个新 tag md（由 dreaming pipeline 决定主题）。
 
 ### Architectural Constraints
 - 不得在 `adapters/sources/file.ts` 内直接 `fs.readFile`；读取由 CLI 命令层完成后作为 payload 传入 normalize（保持 normalize 纯函数性）。

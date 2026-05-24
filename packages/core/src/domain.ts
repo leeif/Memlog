@@ -3,8 +3,8 @@ import { z } from "zod";
 const metadataSchema = z.record(z.string(), z.unknown());
 const isoDateTimeSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/);
 
-export const RawMemoryActorSchema = z.enum(["human", "agent", "system", "tool"]);
-export const RawMemoryKindSchema = z.enum(["message", "tool_call", "tool_result", "event"]);
+export const RawMemoryActorSchema = z.enum(["human", "agent", "system", "tool", "file"]);
+export const RawMemoryKindSchema = z.enum(["message", "tool_call", "tool_result", "event", "document"]);
 export const RawMemoryContentRefSchema = z.string().min(1);
 
 export const RawMemorySchema = z

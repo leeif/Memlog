@@ -11,6 +11,7 @@ import {
   runHooksListCommand,
   formatHooksList,
   runIngestCommand,
+  runIngestFileCommand,
   runDreamCommand,
   formatDaemonStateLine,
   formatDaemonStatusOutput,
@@ -168,6 +169,16 @@ export async function main(rawArgv: string[], options: MainOptions = {}): Promis
     }
 
     case "ingest": {
+      if (rest[0] === "file") {
+        const fileResult = await runIngestFileCommand({
+          appDir,
+          argv: rest.slice(1),
+          env,
+        });
+        if (fileResult.stdout) stdout.write(fileResult.stdout);
+        if (fileResult.stderr) stderr.write(fileResult.stderr);
+        return fileResult.exitCode;
+      }
       const result = await runIngestCommand({
         appDir,
         argv: rest,
