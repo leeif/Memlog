@@ -1,5 +1,9 @@
 import { generateDreamResponse } from "@memoryforhuman/daemon/routes/dream.js";
 import { createStorage } from "@memoryforhuman/storage";
+import { runTagMerge, type RunTagMergeStatus } from "@memoryforhuman/memory";
+import { createAuthFailureClient, createMemoryStructuredLLMClient } from "@memoryforhuman/llm/factory.js";
+import { StructuredLLMClient, type StructuredLLMProvider } from "@memoryforhuman/llm/client.js";
+import { getModelStatus } from "@memoryforhuman/llm/model-config.js";
 
 export interface RunDreamCommandOptions {
   appDir: string;
@@ -17,25 +21,35 @@ export interface RunDreamCommandResult {
 export const DREAM_HELP_TEXT = `memoryforhuman dream — run the memory dreaming pipeline now
 
 Usage:
-  memoryforhuman dream [--dry-run] [-h|--help]
-  memoryforhuman dream merge [...]   See \`memoryforhuman dream merge -h\`
-
-Subcommands:
-  merge         Propose (and optionally apply) tag merges. Dry-run by default.
+  memoryforhuman dream [--dry-run] [--merge [--apply --yes] [--max-tags <n>] [--max-merges <n>]] [-h|--help]
 
 Options:
-  --dry-run     Report which raw memories would be consumed, but do not write
-                tags or digests and do not advance the watermark.
-  -h, --help    Show this help.
+  --dry-run        Report which raw memories would be consumed, but do not write
+                   tags or digests and do not advance the watermark.
+  --merge          After dreaming, also run the tag-merge stage (dry-run by default).
+                   Tag merge collapses over-split canonical tags using the LLM.
+  --apply --yes    Together with --merge, actually perform the merge (destructive).
+                   Removed tag files are moved to tags/.merged/<slug>-<ts>.md as backup.
+                   Either flag alone is refused.
+  --max-tags <n>   With --merge, consider only the top N tags by descending weight.
+  --max-merges <n> With --merge, apply at most N merges in this run.
+  -h, --help       Show this help.
 
 Behaviour:
   Reads closed raw-memory shards from the app directory, calls the configured
   LLM provider to extract/normalize tags, then writes tag markdown files and
   digest snapshots. Runs in-process — the daemon does not need to be running.
 
+  When --merge is passed, after dreaming completes the tag-merge stage proposes
+  (and optionally applies, with --apply --yes) tag merges to collapse over-split
+  canonicals. Merge is a separate stage with its own lock and never advances the
+  dream watermark. See tags/_aliases.json and tags/.merged/ for results.
+
 Examples:
   memoryforhuman dream --dry-run
   memoryforhuman dream
+  memoryforhuman dream --merge                  # dream then dry-run merge
+  memoryforhuman dream --merge --apply --yes    # dream then apply merges
 `;
 
 const FRIENDLY_STATUS: Record<string, (extra: { error?: string; consumed: number; updatedTags: number }) => string> = {
@@ -90,13 +104,103 @@ interface DreamResponseShape {
   };
 }
 
+interface DreamFlags {
+  help: boolean;
+  dryRun: boolean;
+  quiet: boolean;
+  merge: boolean;
+  apply: boolean;
+  yes: boolean;
+  maxTags?: number;
+  maxMerges?: number;
+  parseError?: string;
+}
+
+function parseDreamFlags(argv: string[]): DreamFlags {
+  const out: DreamFlags = { help: false, dryRun: false, quiet: false, merge: false, apply: false, yes: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const flag = argv[i];
+    if (flag === "-h" || flag === "--help") out.help = true;
+    else if (flag === "--dry-run") out.dryRun = true;
+    else if (flag === "--quiet" || flag === "-q") out.quiet = true;
+    else if (flag === "--merge") out.merge = true;
+    else if (flag === "--apply") out.apply = true;
+    else if (flag === "--yes") out.yes = true;
+    else if (flag === "--max-tags") {
+      const next = argv[i + 1];
+      const parsed = Number(next);
+      if (!next || !Number.isInteger(parsed) || parsed <= 0) {
+        out.parseError = `--max-tags expects a positive integer, got: ${next ?? "(missing)"}`;
+        return out;
+      }
+      out.maxTags = parsed;
+      i += 1;
+    } else if (flag === "--max-merges") {
+      const next = argv[i + 1];
+      const parsed = Number(next);
+      if (!next || !Number.isInteger(parsed) || parsed <= 0) {
+        out.parseError = `--max-merges expects a positive integer, got: ${next ?? "(missing)"}`;
+        return out;
+      }
+      out.maxMerges = parsed;
+      i += 1;
+    } else {
+      out.parseError = `unknown flag: ${flag}`;
+      return out;
+    }
+  }
+  return out;
+}
+
+const MERGE_STATUS_EXIT_CODE: Record<RunTagMergeStatus, number> = {
+  dry_run: 0,
+  applied: 0,
+  skipped_no_input: 0,
+  skipped_locked: 0,
+  failed: 1,
+};
+
+function friendlyMergeStatus(status: RunTagMergeStatus, appliedMerges: number, error?: string): string {
+  switch (status) {
+    case "dry_run":
+      return "🔎 Tag merge dry run — re-run with `--merge --apply --yes` to actually merge tags.";
+    case "applied":
+      return `✅ Tag merge applied ${appliedMerges} merge${appliedMerges === 1 ? "" : "s"}. Removed tag files were moved to tags/.merged/.`;
+    case "skipped_no_input":
+      return "ℹ️  Tag merge: no tags to merge.";
+    case "skipped_locked":
+      return "ℹ️  Tag merge: another merge run is already in progress.";
+    case "failed":
+      return `❌ Tag merge failed${error ? `: ${error}` : "."}`;
+  }
+}
+
 export async function runDreamCommand(options: RunDreamCommandOptions): Promise<RunDreamCommandResult> {
-  if (options.argv.includes("-h") || options.argv.includes("--help")) {
-    return { ok: true, exitCode: 0, stdout: DREAM_HELP_TEXT };
+  const flags = parseDreamFlags(options.argv);
+  if (flags.help) return { ok: true, exitCode: 0, stdout: DREAM_HELP_TEXT };
+  if (flags.parseError) {
+    return {
+      ok: false,
+      exitCode: 2,
+      stdout: "",
+      stderr: `Error: ${flags.parseError}\n\n${DREAM_HELP_TEXT}`,
+    };
+  }
+  if (flags.apply && !flags.merge) {
+    return { ok: false, exitCode: 2, stdout: "", stderr: "Error: --apply requires --merge.\n" };
+  }
+  if (flags.apply && !flags.yes) {
+    return {
+      ok: false,
+      exitCode: 2,
+      stdout: "",
+      stderr: "Error: --apply requires --yes to confirm a destructive merge. Pass both --apply and --yes to proceed.\n",
+    };
   }
 
-  const dryRun = options.argv.includes("--dry-run");
-  const quiet = options.argv.includes("--quiet") || options.argv.includes("-q");
+  const dryRun = flags.dryRun;
+  const quiet = flags.quiet;
+  const env = options.env ?? process.env;
   let stderrBuf = "";
   const logger = {
     warn(message: string, metadata?: Record<string, unknown>) {
@@ -106,14 +210,14 @@ export async function runDreamCommand(options: RunDreamCommandOptions): Promise<
     },
   };
 
-  logger.warn("dream_start", { appDir: options.appDir, dryRun });
+  logger.warn("dream_start", { appDir: options.appDir, dryRun, merge: flags.merge });
 
   let response: DreamResponseShape;
   try {
     response = (await generateDreamResponse({
       appDir: options.appDir,
       storage: createStorage({ appDir: options.appDir }),
-      env: options.env ?? process.env,
+      env,
       dryRun,
       logger,
     })) as unknown as DreamResponseShape;
@@ -139,10 +243,50 @@ export async function runDreamCommand(options: RunDreamCommandOptions): Promise<
     ? renderer({ error: errorCode, consumed, updatedTags })
     : `Dream finished with status: ${status}${errorCode ? ` (${errorCode})` : ""}.`;
 
+  let stdout = `${friendly}\n`;
+  let exitCode = response.ok === true ? 0 : 1;
+  let okOverall = response.ok === true;
+
+  if (flags.merge && response.ok === true && !dryRun) {
+    logger.warn("dream_merge_start", { apply: flags.apply });
+    const modelStatus = await getModelStatus({ appDir: options.appDir, env });
+    const client = env.MEMORYFORHUMAN_TEST_MODEL === "enabled"
+      ? testMergeClient()
+      : (modelStatus.status === "configured"
+        ? createMemoryStructuredLLMClient({ appDir: options.appDir, modelStatus, logger })
+        : createAuthFailureClient());
+    const mergeResult = await runTagMerge({
+      appDir: options.appDir,
+      storage: createStorage({ appDir: options.appDir }),
+      client,
+      dryRun: !flags.apply,
+      maxTags: flags.maxTags,
+      maxMerges: flags.maxMerges,
+    });
+    logger.warn("dream_merge_done", { status: mergeResult.status, applied: mergeResult.appliedMerges });
+    const mergeExit = MERGE_STATUS_EXIT_CODE[mergeResult.status];
+    stdout += `\n${friendlyMergeStatus(mergeResult.status, mergeResult.appliedMerges, mergeResult.error)}\n\n${mergeResult.report}`;
+    if (mergeExit !== 0) {
+      exitCode = mergeExit;
+      okOverall = false;
+    }
+  } else if (flags.merge && dryRun) {
+    stdout += `\nℹ️  --merge ignored because --dry-run skips writing tags (no fresh canonicals to merge).\n`;
+  } else if (flags.merge && response.ok !== true) {
+    stdout += `\nℹ️  --merge skipped because dream did not complete successfully.\n`;
+  }
+
   return {
-    ok: response.ok === true,
-    exitCode: response.ok === true ? 0 : 1,
-    stdout: `${friendly}\n`,
+    ok: okOverall,
+    exitCode,
+    stdout,
     stderr: quiet ? stderrBuf : undefined,
   };
+}
+
+function testMergeClient(): StructuredLLMClient {
+  const provider: StructuredLLMProvider = {
+    generateText: async () => ({ text: JSON.stringify({ merges: [] }) }),
+  };
+  return new StructuredLLMClient({ provider, retry: { maxAttempts: 1 } });
 }

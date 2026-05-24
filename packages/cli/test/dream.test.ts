@@ -69,4 +69,38 @@ describe("CLI dream command", () => {
     expect(stderr).toBe("");
     expect(stdout).toMatch(/Dry run/);
   });
+
+  it("--merge runs tag-merge dry-run after dreaming", async () => {
+    const appDir = await createTempAppDir();
+    const result = await runDreamCommand({ appDir, argv: ["--merge"], env: { MEMORYFORHUMAN_TEST_MODEL: "enabled" } });
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toMatch(/Tag merge/);
+  });
+
+  it("--merge --apply without --yes is refused with exit 2", async () => {
+    const appDir = await createTempAppDir();
+    const result = await runDreamCommand({ appDir, argv: ["--merge", "--apply"], env: { MEMORYFORHUMAN_TEST_MODEL: "enabled" } });
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toMatch(/--apply.*--yes/);
+  });
+
+  it("--apply without --merge is refused with exit 2", async () => {
+    const appDir = await createTempAppDir();
+    const result = await runDreamCommand({ appDir, argv: ["--apply", "--yes"], env: { MEMORYFORHUMAN_TEST_MODEL: "enabled" } });
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toMatch(/--apply requires --merge/);
+  });
+
+  it("rejects invalid --max-tags with exit 2", async () => {
+    const appDir = await createTempAppDir();
+    const result = await runDreamCommand({ appDir, argv: ["--merge", "--max-tags", "abc"], env: { MEMORYFORHUMAN_TEST_MODEL: "enabled" } });
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain("--max-tags");
+  });
+
+  it("rejects unknown flag with exit 2", async () => {
+    const appDir = await createTempAppDir();
+    const result = await runDreamCommand({ appDir, argv: ["--nope"] });
+    expect(result.exitCode).toBe(2);
+  });
 });
