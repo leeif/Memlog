@@ -49,7 +49,7 @@ A tag file contains YAML frontmatter (`canonical`, `created`, `last_mention`, `w
 
 ## tag merge
 
-Over time tags can become over-split (for example `evaluation-rllm9-pass`, `evaluation-rllm9-fail`, and `rllm-verdict-pass` for the same topic). Run `memoryforhuman dream merge` to collapse them. The command is **dry-run by default** and prints a report of proposed merges — no files or SQLite state are touched. To execute, re-run with `--apply --yes`; either flag alone is refused with exit code 2.
+Over time tags can become over-split (for example `evaluation-rllm9-pass`, `evaluation-rllm9-fail`, and `rllm-verdict-pass` for the same topic). Run `memoryforhuman dream --merge` to collapse them. With just `--merge` the merge stage is **dry-run by default** and prints a report of proposed merges — no files or SQLite state are touched. To execute, re-run with `--merge --apply --yes`; `--apply` requires both `--merge` and `--yes`, otherwise the CLI exits with code 2.
 
 Useful flags: `--max-tags <n>` to limit how many top-weighted tags are sent to the LLM, `--max-merges <n>` to cap merges per run, `-h`/`--help` for the full list.
 
