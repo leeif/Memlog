@@ -9,11 +9,18 @@ const REFRESH_MARGIN_MS = 120_000;
 const CopilotTokenResponseSchema = z.object({
   token: z.string().min(1),
   expires_at: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/), z.number()]),
+  endpoints: z
+    .object({
+      api: z.string().url().optional(),
+    })
+    .partial()
+    .optional(),
 });
 
 export interface GitHubCopilotSessionToken {
   token: string;
   expiresAt: Date;
+  apiEndpoint?: string;
 }
 
 export interface GitHubCopilotTokenManagerOptions {
@@ -65,6 +72,7 @@ export class GitHubCopilotTokenManager {
     const token = {
       token: parsed.token,
       expiresAt: typeof parsed.expires_at === "number" ? new Date(parsed.expires_at * 1000) : new Date(parsed.expires_at),
+      apiEndpoint: parsed.endpoints?.api,
     };
 
     this.cached = token;

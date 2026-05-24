@@ -4,7 +4,7 @@ import { LLMStageError, StructuredLLMClient, type LLMUsage, type StructuredLLMPr
 import { GitHubCopilotTokenManager, mapCopilotHttpError } from "../copilot/token.js";
 import type { RetryPolicy } from "../retry.js";
 
-const COPILOT_CHAT_COMPLETIONS_URL = "https://api.individual.githubcopilot.com/chat/completions";
+const DEFAULT_COPILOT_API_ENDPOINT = "https://api.individual.githubcopilot.com";
 
 const COPILOT_EDITOR_HEADERS = {
   Accept: "application/json",
@@ -63,7 +63,9 @@ class GitHubCopilotProvider implements StructuredLLMProvider {
 
   async generateText(request: { prompt: string; stage: string; signal?: AbortSignal }) {
     const session = await this.tokenManager.getSessionToken();
-    const response = await this.fetchImpl(COPILOT_CHAT_COMPLETIONS_URL, {
+    const apiBase = session.apiEndpoint ?? DEFAULT_COPILOT_API_ENDPOINT;
+    const url = `${apiBase.replace(/\/$/, "")}/chat/completions`;
+    const response = await this.fetchImpl(url, {
       method: "POST",
       headers: {
         ...COPILOT_EDITOR_HEADERS,
@@ -77,7 +79,11 @@ class GitHubCopilotProvider implements StructuredLLMProvider {
       signal: request.signal,
     });
 
-    if (!response.ok) throw mapCopilotHttpError(response.status, "Copilot generation failed");
+    if (!response.ok) {
+      const bodyText = await response.text().catch(() => "");
+      const snippet = bodyText.length > 200 ? `${bodyText.slice(0, 200)}…` : bodyText;
+      throw mapCopilotHttpError(response.status, `Copilot generation failed: HTTP ${response.status} ${response.statusText}${snippet ? ` — ${snippet}` : ""}`);
+    }
 
     try {
       const parsed = CopilotChatResponseSchema.parse(await response.json());
