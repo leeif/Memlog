@@ -9,11 +9,11 @@ plan: docs/plans/2026-05-25-pivot-p0-foundation-easyharness.md
 ## Task P0V21: Branch, archive v1 data, install sqlite-vec dep
 
 ### Acceptance Criteria
-- [ ] AC-P0V21.1: Root `package.json` declares `sqlite-vec` in `dependencies` at a fixed `0.x` version.
-- [ ] AC-P0V21.2: `scripts/archive-v1.ts` exists and, when invoked with a non-existent `MEMORYFORHUMAN_APP_DIR`, exits 0 without throwing and prints "no v1 data found".
-- [ ] AC-P0V21.3: When the v1 app dir exists, the script renames it to `<appDir>.v1-archive-<ISO8601-no-colons>` and writes `ARCHIVE_README.md` inside the renamed directory whose content references the pivot brainstorm path.
-- [ ] AC-P0V21.4: Running the script twice in a row leaves only one renamed archive (the second run is a no-op).
-- [ ] AC-P0V21.5: `docs/setup/backend.md` gains a section titled `v2 Pivot — Migrating from v1` documenting the script.
+- [x] AC-P0V21.1: Root `package.json` declares `sqlite-vec` in `dependencies` at a fixed `0.x` version.
+- [x] AC-P0V21.2: `scripts/archive-v1.ts` exists and, when invoked with a non-existent `MEMORYFORHUMAN_APP_DIR`, exits 0 without throwing and prints "no v1 data found".
+- [x] AC-P0V21.3: When the v1 app dir exists, the script renames it to `<appDir>.v1-archive-<ISO8601-no-colons>` and writes `ARCHIVE_README.md` inside the renamed directory whose content references the pivot brainstorm path.
+- [x] AC-P0V21.4: Running the script twice in a row leaves only one renamed archive (the second run is a no-op).
+- [x] AC-P0V21.5: `docs/setup/backend.md` gains a section titled `v2 Pivot — Migrating from v1` documenting the script.
 
 ### Architectural Constraints
 - The script must only depend on Node `fs`/`os`/`path` and TypeScript; no extra deps.

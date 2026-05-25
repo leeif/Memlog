@@ -93,7 +93,7 @@ package.json
 
 ## Tasks
 
-### Task P0V21: Branch, archive v1 data, install sqlite-vec dep
+### Task P0V21: Branch, archive v1 data, install sqlite-vec dep ✅ DONE
 
 **Files:**
 - Create: `scripts/archive-v1.ts`
