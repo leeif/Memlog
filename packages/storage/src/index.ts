@@ -7,3 +7,6 @@ export {
   fileSize,
   withFileLock,
 } from "./fs-util.js";
+export { openMemoryDb } from "./v2/index.js";
+export type { OpenMemoryDbOptions, MemoryDbHandle } from "./v2/index.js";
+
