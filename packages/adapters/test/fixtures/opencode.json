@@ -1,9 +1,0 @@
-{
-  "source": "opencode",
-  "event_id": "evt-opencode",
-  "session_id": "s-opencode",
-  "conversation_id": "c-opencode",
-  "actor": "agent",
-  "content": "OpenCode ran the hook installer tests.",
-  "transcript_path": "/tmp/opencode.json"
-}

@@ -1,12 +1,8 @@
 import { mkdirSync } from "node:fs";
 import process from "node:process";
 
-import { createLogger, loadMemoryConfig, loadSettings, type Logger } from "@memoryforhuman/core";
+import { createLogger, loadSettings, type Logger } from "@memoryforhuman/core";
 import { startDaemonServer } from "@memoryforhuman/daemon/server.js";
-import { generateDreamResponse } from "@memoryforhuman/daemon/routes/dream.js";
-import { replaySpool } from "@memoryforhuman/daemon/spool.js";
-import { createStorage } from "@memoryforhuman/storage";
-import { calculateNextDreamRun } from "@memoryforhuman/memory/schedule.js";
 
 const appDir = process.argv[2];
 const port = Number.parseInt(process.argv[3] ?? "39397", 10);
@@ -39,38 +35,14 @@ process.on("unhandledRejection", (reason) => {
 
 logger.info(`daemon-child starting (pid=${process.pid}, appDir=${appDir}, level=${logger.level})`);
 
-const storage = createStorage({ appDir });
-const server = await startDaemonServer({ appDir, storage, logger, port, host });
+const server = await startDaemonServer({ appDir, logger, port, host });
 const keepAlive = setInterval(() => undefined, 1 << 30);
-let schedulerTimer: ReturnType<typeof setTimeout> | undefined;
-
-void replaySpool({ storage }).then((result) => {
-  if (result.replayed > 0 || result.failed > 0) {
-    logger.info(`spool replay replayed=${result.replayed} failed=${result.failed}`);
-  }
-}).catch((error) => logger.error("spool replay failed", error));
-
-async function scheduleNextDream(): Promise<void> {
-  const config = await loadMemoryConfig(appDir);
-  const next = calculateNextDreamRun({ schedule: config.dreaming.schedule, scheduleTime: config.dreaming.schedule_time, now: new Date().toISOString() });
-  if (!next) return;
-
-  const delayMs = Math.max(0, next.getTime() - Date.now());
-  schedulerTimer = setTimeout(() => {
-    void generateDreamResponse({ appDir, storage, env: process.env }).finally(() => {
-      void scheduleNextDream();
-    });
-  }, delayMs);
-}
-
-void scheduleNextDream().catch((error) => logger.error("failed to schedule dreaming", error));
 
 logger.info(`daemon listening`);
 
 const shutdown = async (): Promise<void> => {
   logger.info("daemon shutting down");
   clearInterval(keepAlive);
-  if (schedulerTimer) clearTimeout(schedulerTimer);
   await server.close();
   await logger.close();
   process.exit(0);

@@ -1,9 +1,0 @@
-{
-  "source": "openclaw",
-  "event_id": "evt-openclaw",
-  "session_id": "s-openclaw",
-  "conversation_id": "c-openclaw",
-  "actor": "agent",
-  "content": "OpenClaw checked source health.",
-  "transcript_path": "/tmp/openclaw.json"
-}

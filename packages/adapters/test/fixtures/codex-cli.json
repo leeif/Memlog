@@ -1,9 +1,0 @@
-{
-  "source": "codex-cli",
-  "event_id": "evt-codex",
-  "session_id": "s-codex",
-  "conversation_id": "c-codex",
-  "actor": "agent",
-  "content": "Codex CLI proposed a safe opener.",
-  "transcript_path": "/tmp/codex.json"
-}

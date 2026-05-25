@@ -1,4 +1,3 @@
-export { slugifyTag } from "./dreaming/format/slug.js";
 export { LLMStageError, StructuredLLMClient } from "@memoryforhuman/llm/client.js";
 export type { LLMStageErrorCode, LLMUsage, StageResult, StructuredLLMProvider, StructuredLLMProviderResult } from "@memoryforhuman/llm/client.js";
 export { DEFAULT_RETRY_POLICY, normalizeRetryPolicy } from "@memoryforhuman/llm/retry.js";
@@ -9,8 +8,3 @@ export { createGitHubCopilotStructuredLLMClient } from "@memoryforhuman/llm/adap
 export type { GitHubCopilotStructuredLLMClientOptions } from "@memoryforhuman/llm/adapters/github-copilot.js";
 export { createAuthFailureClient, createMemoryStructuredLLMClient } from "@memoryforhuman/llm/factory.js";
 export type { CreateMemoryStructuredLLMClientOptions, MemoryLLMModelStatus } from "@memoryforhuman/llm/factory.js";
-export { runDreaming } from "./dreaming/index.js";
-export type { DreamingRunStatus, RunDreamingOptions, RunDreamingResult } from "./dreaming/index.js";
-export { runTagMerge, renderMergeReport } from "./dreaming/merge/index.js";
-export type { RunTagMergeOptions, RunTagMergeResult, RunTagMergeStatus } from "./dreaming/merge/index.js";
-export { calculateNextDreamRun } from "./schedule.js";

@@ -7,18 +7,11 @@ import process from "node:process";
 import type { Readable } from "node:stream";
 
 import {
-  runHooksInstallCommand,
-  runHooksListCommand,
-  formatHooksList,
-  runIngestCommand,
-  runIngestFileCommand,
-  runDreamCommand,
   formatDaemonStateLine,
   formatDaemonStatusOutput,
   startDaemon,
   stopDaemon,
   daemonStatus,
-  runModelsCommand,
 } from "./index.js";
 
 const HELP_TEXT = `memoryforhuman — local memory daemon CLI
@@ -28,10 +21,6 @@ Usage:
 
 Commands:
   daemon start|stop|status          Manage the local daemon HTTP server
-  ingest --source <s> --event-json -  Ingest a JSON event from stdin
-  dream [--dry-run] [--no-merge]    Run memory dreaming now (merges tags by default; see \`dream -h\`)
-  models                            Configure AI provider credentials
-  hooks install                     Install hook adapters for supported sources
 
 Global options:
   --app-dir <path>   Override the app data directory (default: ~/.memoryforhuman)
@@ -42,9 +31,6 @@ Examples:
   memoryforhuman daemon start
   memoryforhuman daemon stop
   memoryforhuman daemon status
-  echo '{"foo":1}' | memoryforhuman ingest --source claude-code --event-json -
-  memoryforhuman hooks install
-  memoryforhuman models
 `;
 
 const DAEMON_HELP_TEXT = `memoryforhuman daemon — manage the local daemon
@@ -56,16 +42,6 @@ Subcommands:
   start                 Start the daemon
   stop                  Stop the daemon
   status                Check daemon status
-`;
-
-const HOOKS_HELP_TEXT = `memoryforhuman hooks — manage hook adapters
-
-Usage:
-  memoryforhuman hooks <subcommand>
-
-Subcommands:
-   install               Install hooks for supported sources
-   list                  List supported adapters and hook status
 `;
 
 interface MainOptions {
@@ -98,7 +74,6 @@ function stripGlobalFlags(argv: string[]): string[] {
 
 export async function main(rawArgv: string[], options: MainOptions = {}): Promise<number> {
   const env = options.env ?? process.env;
-  const stdin = options.stdin ?? process.stdin;
   const stdout = options.stdout ?? process.stdout;
   const stderr = options.stderr ?? process.stderr;
 
@@ -168,73 +143,13 @@ export async function main(rawArgv: string[], options: MainOptions = {}): Promis
       }
     }
 
-    case "ingest": {
-      if (rest[0] === "file") {
-        const fileResult = await runIngestFileCommand({
-          appDir,
-          argv: rest.slice(1),
-          env,
-        });
-        if (fileResult.stdout) stdout.write(fileResult.stdout);
-        if (fileResult.stderr) stderr.write(fileResult.stderr);
-        return fileResult.exitCode;
-      }
-      const result = await runIngestCommand({
-        appDir,
-        argv: rest,
-        stdin,
-        env,
-      });
-      stdout.write(`${JSON.stringify(result)}\n`);
-      return result.ok ? 0 : 1;
-    }
-
-    case "dream": {
-      const result = await runDreamCommand({ appDir, argv: rest, env });
-      if (result.stdout) stdout.write(result.stdout);
-      if (result.stderr) stderr.write(result.stderr);
-      return result.exitCode;
-    }
-
-    case "models": {
-      const result = await runModelsCommand({
-        appDir,
-        isTTY: stdout.isTTY ?? false,
-      });
-      return result.ok ? 0 : 1;
-    }
-
-    case "hooks": {
-      const subcommand = rest[0];
-      if (!subcommand || subcommand === "-h" || subcommand === "--help") {
-        stdout.write(HOOKS_HELP_TEXT);
-        return 0;
-      }
-
-      const configDir = env.MEMORYFORHUMAN_CONFIG_DIR ?? homedir();
-
-      switch (subcommand) {
-        case "install": {
-          const result = await runHooksInstallCommand({
-            configDir,
-            isTTY: stdout.isTTY ?? false,
-            sources: rest[1] ? [rest[1] as never] : undefined,
-            cliBinPath: options.cliBinPath ? resolve(options.cliBinPath) : process.argv[1] ? resolve(process.argv[1]) : undefined,
-          });
-          return result.ok ? 0 : 1;
-        }
-
-        case "list": {
-          const result = await runHooksListCommand({ configDir });
-          stdout.write(formatHooksList(result));
-          return 0;
-        }
-
-        default: {
-          stderr.write(`Unknown hooks subcommand: ${subcommand}\n\n${HOOKS_HELP_TEXT}`);
-          return 2;
-        }
-      }
+    case "ingest":
+    case "dream":
+    case "models":
+    case "hooks":
+    case "copilot": {
+      stderr.write(`command removed in v2 pivot: ${command}\n`);
+      return 2;
     }
 
     default: {

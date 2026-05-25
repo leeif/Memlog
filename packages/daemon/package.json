@@ -10,7 +10,6 @@
     "./*": "./src/*"
   },
   "dependencies": {
-    "@memoryforhuman/adapters": "workspace:*",
     "@memoryforhuman/core": "workspace:*",
     "@memoryforhuman/llm": "workspace:*",
     "@memoryforhuman/memory": "workspace:*",

@@ -4,7 +4,6 @@ import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createStorage } from "@memoryforhuman/storage";
 import { startDaemonServer } from "@memoryforhuman/daemon/server.js";
 
 export interface StartDaemonResult {
@@ -184,7 +183,7 @@ export async function daemonStatus(appDir: string, connection: DaemonConnectionO
 }
 
 export async function startDaemonCommand(appDir: string): Promise<void> {
-  await startDaemonServer({ appDir, storage: createStorage({ appDir }) });
+  await startDaemonServer({ appDir });
 }
 
 export function formatDaemonStateLine(state: DaemonDisplayState, details: { pid?: number; uptimeMs?: number } = {}): string {
