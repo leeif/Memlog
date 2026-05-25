@@ -1,4 +1,5 @@
 import type { Database } from "better-sqlite3";
+import { migration001 } from "./001_core_tables.js";
 
 export interface Migration<Ctx = unknown> {
   readonly id: number;
@@ -67,6 +68,7 @@ function ensureMigrationsTable(db: Database): void {
 }
 
 export const defaultRegistry: MigrationsRegistry<unknown> = createRegistry<unknown>();
+defaultRegistry.register(migration001);
 
 export function registerMigration(migration: Migration<unknown>): void {
   defaultRegistry.register(migration);
