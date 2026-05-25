@@ -101,3 +101,21 @@ file-type memory insertion is a v2 non-goal. V1 focuses on OpenCode hook message
 ## local data deletion
 
 To reset Memory for Human, stop the daemon, back up anything needed, then delete `index.sqlite`, `raw/`, `spool/`, `tags/`, `digests/`, and `state/` under the app directory. This removes Memory for Human data only; it does not uninstall source agents.
+
+## v2 Pivot — Migrating from v1
+
+The project is pivoting to a tag-first SQLite-backed v2 design (see `docs/brainstorms/2026-05-25-pivot-tag-first-memory-system-design.md`). v2 does not read v1's raw JSONL shards, tag Markdown, dreaming state, or `index.sqlite`. Before running anything from the v2 branch on a machine that has v1 data, archive that data with:
+
+```sh
+pnpm tsx scripts/archive-v1.ts
+```
+
+What the script does:
+
+- Resolves the app dir from `MEMORYFORHUMAN_APP_DIR` (or `~/.memoryforhuman` if unset).
+- If the dir exists, renames it to a sibling `<appDir>.v1-archive-<ISO8601-no-colons>` and writes `ARCHIVE_README.md` inside the renamed dir pointing back to the pivot brainstorm.
+- If the dir does not exist, prints `no v1 data found` and exits 0.
+- Is idempotent: a second run after a successful archive is a no-op (no new archive directory is created).
+
+Nothing in v2 reads from the renamed `*.v1-archive-*` directories. They are kept on disk only so you can copy individual files out by hand if needed.
+
