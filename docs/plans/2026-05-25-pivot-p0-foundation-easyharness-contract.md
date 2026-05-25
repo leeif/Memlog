@@ -31,13 +31,13 @@ simple
 ## Task P0V22: Delete v1 dreaming + v1 storage substrate
 
 ### Acceptance Criteria
-- [ ] AC-P0V22.1: After this task `packages/memory/src/dreaming/` does not exist on disk.
-- [ ] AC-P0V22.2: After this task `packages/storage/src/raw.ts`, `packages/storage/src/spool.ts`, `packages/storage/src/tags.ts`, and `packages/storage/src/sqlite.ts` do not exist on disk.
-- [ ] AC-P0V22.3: `packages/storage/src/index.ts` exports only the v1 modules being kept (`blob`, `fs-util`); a test importing any deleted symbol fails to resolve.
-- [ ] AC-P0V22.4: `pnpm typecheck` exits 0.
-- [ ] AC-P0V22.5: `packages/cli/src/entry.ts` returns exit code 2 and prints "command removed in v2 pivot" when invoked with argv `dream` or argv `dream merge`.
-- [ ] AC-P0V22.6: `packages/daemon/src/routes/` is empty after the task; `packages/daemon/src/server.ts` mounts at most one route `/healthz`.
-- [ ] AC-P0V22.7: A grep for `raw_memory_index`, `tag_stats`, `source_health`, `RawMemory`, `Digest`, `TagFrontmatter`, `runDreaming`, `runTagMerge` across `packages/**/src` returns zero matches.
+- [x] AC-P0V22.1: After this task `packages/memory/src/dreaming/` does not exist on disk.
+- [x] AC-P0V22.2: After this task `packages/storage/src/raw.ts`, `packages/storage/src/spool.ts`, `packages/storage/src/tags.ts`, and `packages/storage/src/sqlite.ts` do not exist on disk.
+- [x] AC-P0V22.3: `packages/storage/src/index.ts` exports only the v1 modules being kept (`blob`, `fs-util`); a test importing any deleted symbol fails to resolve.
+- [x] AC-P0V22.4: `pnpm typecheck` exits 0.
+- [x] AC-P0V22.5: `packages/cli/src/entry.ts` returns exit code 2 and prints "command removed in v2 pivot" when invoked with argv `dream` or argv `dream merge`.
+- [x] AC-P0V22.6: `packages/daemon/src/routes/` is empty after the task; `packages/daemon/src/server.ts` mounts at most one route `/healthz`.
+- [x] AC-P0V22.7: A grep for `raw_memory_index`, `tag_stats`, `source_health`, `RawMemory`, `Digest`, `TagFrontmatter`, `runDreaming`, `runTagMerge` across `packages/**/src` returns zero matches.
 
 ### Architectural Constraints
 - No re-export shims may preserve v1 symbol names for downstream compatibility.

@@ -113,7 +113,7 @@ Document the script in `docs/setup/backend.md` under a new "v2 Pivot — Migrati
 
 **Verification:** `pnpm typecheck`
 
-### Task P0V22: Delete v1 dreaming + v1 storage substrate
+### Task P0V22: Delete v1 dreaming + v1 storage substrate ✅ DONE
 
 **Files:**
 - Delete: entire `packages/memory/src/dreaming/` directory
