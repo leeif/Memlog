@@ -180,7 +180,7 @@ The migrations framework exports `registerMigration({ id: number, name: string, 
 
 **Verification:** `pnpm test -- packages/storage/test/v2-migrations.test.ts && pnpm typecheck`
 
-### Task P0V25: Migration 002 — graph + analytics tables (tag_edges, tag_activity, access_log)
+### Task P0V25: Migration 002 — graph + analytics tables (tag_edges, tag_activity, access_log) ✅ DONE
 
 **Files:**
 - Create: `packages/storage/src/v2/migrations/002_graph_tables.ts`

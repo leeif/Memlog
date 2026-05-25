@@ -101,11 +101,11 @@ medium
 ## Task P0V25: Migration 002 — graph + analytics tables
 
 ### Acceptance Criteria
-- [ ] AC-P0V25.1: After running migrations, `tag_edges`, `tag_activity`, `access_log` exist.
-- [ ] AC-P0V25.2: `tag_edges` PK is `(tag_a_id, tag_b_id)` with `CHECK (tag_a_id < tag_b_id)`; inserting a row with `tag_a_id >= tag_b_id` raises a check-constraint error.
-- [ ] AC-P0V25.3: `tag_activity` PK is `(canonical_tag_id, date)`; both `new_fragments` and `access_count` default to 0.
-- [ ] AC-P0V25.4: `access_log` has `id` autoincrement PK and a default `accessed_at = CURRENT_TIMESTAMP`.
-- [ ] AC-P0V25.5: Indexes `idx_tag_edges_a`, `idx_tag_edges_b`, `idx_access_log_fragment`, `idx_access_log_time` exist.
+- [x] AC-P0V25.1: After running migrations, `tag_edges`, `tag_activity`, `access_log` exist.
+- [x] AC-P0V25.2: `tag_edges` PK is `(tag_a_id, tag_b_id)` with `CHECK (tag_a_id < tag_b_id)`; inserting a row with `tag_a_id >= tag_b_id` raises a check-constraint error.
+- [x] AC-P0V25.3: `tag_activity` PK is `(canonical_tag_id, date)`; both `new_fragments` and `access_count` default to 0.
+- [x] AC-P0V25.4: `access_log` has `id` autoincrement PK and a default `accessed_at = CURRENT_TIMESTAMP`.
+- [x] AC-P0V25.5: Indexes `idx_tag_edges_a`, `idx_tag_edges_b`, `idx_access_log_fragment`, `idx_access_log_time` exist.
 
 ### Architectural Constraints
 - N/A.

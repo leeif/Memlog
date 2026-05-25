@@ -38,3 +38,7 @@
 - **Gotcha**: better-sqlite3 native binding requires `pnpm rebuild better-sqlite3` after Node major version bump (NODE_MODULE_VERSION mismatch 127→137).
 - **Codebase note**: Migrations registered eagerly at module load via `defaultRegistry.register(migration001)` in `migrations/index.ts`; `openMemoryDb` calls `runMigrations(handle.db)` automatically.
 - **Evaluator insight**: 14/14 v2 storage tests pass; full suite 102/102.
+
+### Task P0V25: Migration 002 graph + analytics tables — PASS
+- **Pattern**: Tests need to seed canonical_tags + a fragment in beforeEach to satisfy FKs before testing tag_edges/access_log.
+- **Codebase note**: CHECK constraint syntax `CHECK (tag_a_id < tag_b_id)` placed inside CREATE TABLE works fine with better-sqlite3; throws SqliteError matching /CHECK/i.
