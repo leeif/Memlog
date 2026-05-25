@@ -143,7 +143,7 @@ Document the script in `docs/setup/backend.md` under a new "v2 Pivot — Migrati
 
 **Verification:** `pnpm typecheck && pnpm test`
 
-### Task P0V23: SQLite handle + migrations framework
+### Task P0V23: SQLite handle + migrations framework ✅ DONE
 
 **Files:**
 - Create: `packages/storage/src/v2/db.ts`

@@ -23,3 +23,12 @@
 - **Pattern**: To satisfy a contract AC requiring "import of a deleted symbol fails to resolve" without using forbidden `@ts-expect-error`, store the path in a `string` variable: `const p: string = "../src/sqlite.js"; await expect(import(p)).rejects.toThrow();` — TS won't statically resolve the dynamic argument.
 - **Gotcha**: After deletes, `packages/storage/src/index.ts` MUST re-export from both kept submodules (blob + fs-util). Initial attempt only re-exported `blob` and evaluator caught it (AC-P0V22.3).
 - **Baseline**: After P0V22 the suite is 12 files / 88 tests (massive shrinkage as expected for the demolition phase).
+
+### Task P0V23: SQLite handle + migrations framework — PASS (attempt 2)
+
+- **Pattern**: Migrations registry takes a `Ctx` type parameter so that later migrations (e.g. P0V26 with `ResolvedEmbeddingSpec`) can receive resolved config without globals. Tests inject `createRegistry<unknown>()` so they never pollute `defaultRegistry`.
+- **Pattern**: Each migration is its own transaction — `db.exec("BEGIN IMMEDIATE")` / `migration.up(...)` / `INSERT INTO _migrations` / `db.exec("COMMIT")`, with `ROLLBACK` on throw. SQLite's `BEGIN IMMEDIATE` writer lock prevents racing migrations across processes.
+- **Pattern**: To assert ROLLBACK behavior in a failure test without re-triggering the failing migration on reopen, pass an empty `createRegistry()` to `openMemoryDb` on the inspection reopen — the `_migrations` table is read via the registry's `run()` filter, so an empty registry just executes zero pending migrations.
+- **Gotcha**: SDD scenarios must be exercised by *single* tests, not split across multiple `it()` blocks even when ACs cover the same behavior — evaluator rejected attempt 1 for splitting Scenario P0V23.1's creation + pragma checks. Attempt 2 added a combined "Scenario P0V23.1" test alongside the per-AC tests.
+- **Pattern**: `db.pragma("name", { simple: true })` returns the raw value (string for `journal_mode`, number for `synchronous` / `foreign_keys`); always normalize with `String().toLowerCase()` or `Number()` before comparing.
+- **Baseline**: After P0V23 the suite is 14 files / 96 tests pass.

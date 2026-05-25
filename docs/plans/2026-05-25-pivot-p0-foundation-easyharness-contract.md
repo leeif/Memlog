@@ -55,13 +55,13 @@ medium
 ## Task P0V23: SQLite handle + migrations framework
 
 ### Acceptance Criteria
-- [ ] AC-P0V23.1: `openMemoryDb({ appDir })` creates `appDir` (recursive) if missing and creates `appDir/memory.db` on first call.
-- [ ] AC-P0V23.2: The returned handle has `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON` (verified via `PRAGMA`).
-- [ ] AC-P0V23.3: After first open, a `_migrations` table exists with columns `(id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)`.
-- [ ] AC-P0V23.4: Opening the same `appDir` a second time inserts zero new rows into `_migrations`.
-- [ ] AC-P0V23.5: Registering two migrations with the same `id` throws at registration time, not at run time.
-- [ ] AC-P0V23.6: `runMigrations(db)` runs registered migrations in ascending `id` order, each inside its own transaction; a thrown error in migration N rolls back N and leaves `_migrations` without an entry for N.
-- [ ] AC-P0V23.7: `packages/storage/src/index.ts` re-exports `openMemoryDb`.
+- [x] AC-P0V23.1: `openMemoryDb({ appDir })` creates `appDir` (recursive) if missing and creates `appDir/memory.db` on first call.
+- [x] AC-P0V23.2: The returned handle has `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON` (verified via `PRAGMA`).
+- [x] AC-P0V23.3: After first open, a `_migrations` table exists with columns `(id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)`.
+- [x] AC-P0V23.4: Opening the same `appDir` a second time inserts zero new rows into `_migrations`.
+- [x] AC-P0V23.5: Registering two migrations with the same `id` throws at registration time, not at run time.
+- [x] AC-P0V23.6: `runMigrations(db)` runs registered migrations in ascending `id` order, each inside its own transaction; a thrown error in migration N rolls back N and leaves `_migrations` without an entry for N.
+- [x] AC-P0V23.7: `packages/storage/src/index.ts` re-exports `openMemoryDb`.
 
 ### Architectural Constraints
 - The framework is forward-only (no `down` function).
