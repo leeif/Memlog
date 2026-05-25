@@ -16,6 +16,21 @@ afterEach(() => {
 });
 
 describe("openMemoryDb", () => {
+  it("Scenario P0V23.1: creates appDir + memory.db lazily with WAL / FK=1 / synchronous=1", () => {
+    const appDir = join(tmpRoot, "scenario-app");
+    expect(existsSync(appDir)).toBe(false);
+
+    const handle = openMemoryDb({ appDir });
+    try {
+      expect(existsSync(join(appDir, "memory.db"))).toBe(true);
+      expect(String(handle.db.pragma("journal_mode", { simple: true })).toLowerCase()).toBe("wal");
+      expect(Number(handle.db.pragma("foreign_keys", { simple: true }))).toBe(1);
+      expect(Number(handle.db.pragma("synchronous", { simple: true }))).toBe(1);
+    } finally {
+      handle.close();
+    }
+  });
+
   it("AC-P0V23.1: creates appDir recursively and memory.db on first call", () => {
     const appDir = join(tmpRoot, "nested", "app");
     expect(existsSync(appDir)).toBe(false);
