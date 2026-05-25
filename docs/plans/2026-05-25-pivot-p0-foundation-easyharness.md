@@ -165,7 +165,7 @@ The migrations framework exports `registerMigration({ id: number, name: string, 
 
 **Verification:** `pnpm test -- packages/storage/test/v2-db.test.ts packages/storage/test/v2-migrations.test.ts && pnpm typecheck`
 
-### Task P0V24: Migration 001 — core tables (fragments, canonical_tags, tag_aliases, fragment_tags)
+### Task P0V24: Migration 001 — core tables (fragments, canonical_tags, tag_aliases, fragment_tags) ✅ DONE
 
 **Files:**
 - Create: `packages/storage/src/v2/migrations/001_core_tables.ts`

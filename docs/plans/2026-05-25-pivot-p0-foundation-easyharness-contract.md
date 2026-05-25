@@ -79,12 +79,12 @@ medium
 ## Task P0V24: Migration 001 — core tables
 
 ### Acceptance Criteria
-- [ ] AC-P0V24.1: After running migrations, `sqlite_master` contains tables named `fragments`, `canonical_tags`, `tag_aliases`, `fragment_tags`.
-- [ ] AC-P0V24.2: `fragments` has every column listed in the brainstorm §Data Model lines 106–135 with matching types/defaults (`id PK`, `content NOT NULL`, `embedding BLOB`, `source_type NOT NULL`, `trust REAL DEFAULT 0.9`, `status DEFAULT 'active'`, `occurred_at`, `observed_at NOT NULL`, `prev_id`, `next_id`, `supersedes`, `superseded_by`, `provenance NOT NULL`, `raw_tags`, `accessed_count DEFAULT 0`, `created_at DEFAULT CURRENT_TIMESTAMP`).
-- [ ] AC-P0V24.3: Indexes `idx_fragments_observed_at`, `idx_fragments_occurred_at`, `idx_fragments_source_type`, `idx_fragments_status` exist on `fragments`.
-- [ ] AC-P0V24.4: `canonical_tags.name` has a UNIQUE constraint; insertion of a duplicate name raises a SQLite constraint error.
-- [ ] AC-P0V24.5: `tag_aliases.canonical_tag_id` and `fragment_tags.canonical_tag_id`/`fragment_tags.fragment_id` are foreign keys; inserting a `fragment_tags` row referencing an unknown `fragment_id` fails when `foreign_keys=ON`.
-- [ ] AC-P0V24.6: `fragment_tags` PK is composite `(fragment_id, canonical_tag_id)`.
+- [x] AC-P0V24.1: After running migrations, `sqlite_master` contains tables named `fragments`, `canonical_tags`, `tag_aliases`, `fragment_tags`.
+- [x] AC-P0V24.2: `fragments` has every column listed in the brainstorm §Data Model lines 106–135 with matching types/defaults (`id PK`, `content NOT NULL`, `embedding BLOB`, `source_type NOT NULL`, `trust REAL DEFAULT 0.9`, `status DEFAULT 'active'`, `occurred_at`, `observed_at NOT NULL`, `prev_id`, `next_id`, `supersedes`, `superseded_by`, `provenance NOT NULL`, `raw_tags`, `accessed_count DEFAULT 0`, `created_at DEFAULT CURRENT_TIMESTAMP`).
+- [x] AC-P0V24.3: Indexes `idx_fragments_observed_at`, `idx_fragments_occurred_at`, `idx_fragments_source_type`, `idx_fragments_status` exist on `fragments`.
+- [x] AC-P0V24.4: `canonical_tags.name` has a UNIQUE constraint; insertion of a duplicate name raises a SQLite constraint error.
+- [x] AC-P0V24.5: `tag_aliases.canonical_tag_id` and `fragment_tags.canonical_tag_id`/`fragment_tags.fragment_id` are foreign keys; inserting a `fragment_tags` row referencing an unknown `fragment_id` fails when `foreign_keys=ON`.
+- [x] AC-P0V24.6: `fragment_tags` PK is composite `(fragment_id, canonical_tag_id)`.
 
 ### Architectural Constraints
 - SQL strings live in `001_core_tables.ts`; no SQL is built from runtime data.

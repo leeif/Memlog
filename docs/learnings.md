@@ -32,3 +32,9 @@
 - **Gotcha**: SDD scenarios must be exercised by *single* tests, not split across multiple `it()` blocks even when ACs cover the same behavior — evaluator rejected attempt 1 for splitting Scenario P0V23.1's creation + pragma checks. Attempt 2 added a combined "Scenario P0V23.1" test alongside the per-AC tests.
 - **Pattern**: `db.pragma("name", { simple: true })` returns the raw value (string for `journal_mode`, number for `synchronous` / `foreign_keys`); always normalize with `String().toLowerCase()` or `Number()` before comparing.
 - **Baseline**: After P0V23 the suite is 14 files / 96 tests pass.
+
+### Task P0V24: Migration 001 core tables — PASS
+- **Pattern**: Tests use `PRAGMA table_info(...)` to introspect schema; `dflt_value` strings include surrounding quotes (e.g. `"'active'"` not `"active"`).
+- **Gotcha**: better-sqlite3 native binding requires `pnpm rebuild better-sqlite3` after Node major version bump (NODE_MODULE_VERSION mismatch 127→137).
+- **Codebase note**: Migrations registered eagerly at module load via `defaultRegistry.register(migration001)` in `migrations/index.ts`; `openMemoryDb` calls `runMigrations(handle.db)` automatically.
+- **Evaluator insight**: 14/14 v2 storage tests pass; full suite 102/102.
