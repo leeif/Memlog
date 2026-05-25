@@ -1,2 +1,9 @@
 export { putBlob, getBlob } from "./blob.js";
 export type { PutBlobResult } from "./blob.js";
+export {
+  sha256,
+  writeFileEnsuringDirectory,
+  countFileLines,
+  fileSize,
+  withFileLock,
+} from "./fs-util.js";
