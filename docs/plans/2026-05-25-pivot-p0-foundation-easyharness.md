@@ -195,7 +195,7 @@ The migrations framework exports `registerMigration({ id: number, name: string, 
 
 **Verification:** `pnpm test -- packages/storage/test/v2-migrations.test.ts && pnpm typecheck`
 
-### Task P0V26: EmbeddingConfig + Migration 003 (sqlite-vec embedding_index)
+### Task P0V26: EmbeddingConfig + Migration 003 (sqlite-vec embedding_index) ✅ DONE
 
 **Files:**
 - Create: `packages/storage/src/v2/embedding-config.ts`

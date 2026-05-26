@@ -7,6 +7,25 @@ export {
   fileSize,
   withFileLock,
 } from "./fs-util.js";
-export { openMemoryDb } from "./v2/index.js";
-export type { OpenMemoryDbOptions, MemoryDbHandle } from "./v2/index.js";
+export {
+  openMemoryDb,
+  LOCAL_EMBEDDING_DIM,
+  OPENAI_EMBEDDING_DIM,
+  EMBEDDING_PROVIDER_SPEC,
+  EmbeddingConfigError,
+  VectorUnavailableError,
+  embeddingDimFor,
+  loadEmbeddingConfigFromEnv,
+  resolveEmbeddingConfig,
+  EmbeddingIndex,
+} from "./v2/index.js";
+export type {
+  OpenMemoryDbOptions,
+  MemoryDbHandle,
+  EmbeddingProvider,
+  EmbeddingConfig,
+  ResolvedEmbeddingSpec,
+  SearchTopKArgs,
+  SearchTopKResult,
+} from "./v2/index.js";
 

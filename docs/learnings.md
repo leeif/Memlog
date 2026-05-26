@@ -42,3 +42,9 @@
 ### Task P0V25: Migration 002 graph + analytics tables — PASS
 - **Pattern**: Tests need to seed canonical_tags + a fragment in beforeEach to satisfy FKs before testing tag_edges/access_log.
 - **Codebase note**: CHECK constraint syntax `CHECK (tag_a_id < tag_b_id)` placed inside CREATE TABLE works fine with better-sqlite3; throws SqliteError matching /CHECK/i.
+
+### Task P0V26: EmbeddingConfig + Migration 003 — PASS
+- **Pattern**: sqlite-vec loads via `sqliteVec.load(db)` (npm package wraps loadExtension). Must call BEFORE running CREATE VIRTUAL TABLE...USING vec0.
+- **Pattern**: vec0 query syntax: `WHERE embedding MATCH ? AND k = ? ORDER BY distance` — k passed as separate column predicate, not LIMIT.
+- **Codebase note**: defaultRegistry now registers migration003 too, so consumers that don't use vector should pass `skipVector: true` or use buildRegistry({ includeVector: false }).
+- **Gotcha**: Float32Array → SQLite BLOB conversion via `Buffer.from(vec.buffer, vec.byteOffset, vec.byteLength)`.

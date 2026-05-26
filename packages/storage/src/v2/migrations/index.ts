@@ -1,6 +1,7 @@
 import type { Database } from "better-sqlite3";
 import { migration001 } from "./001_core_tables.js";
 import { migration002 } from "./002_graph_tables.js";
+import { migration003 } from "./003_vector_index.js";
 
 export interface Migration<Ctx = unknown> {
   readonly id: number;
@@ -71,6 +72,19 @@ function ensureMigrationsTable(db: Database): void {
 export const defaultRegistry: MigrationsRegistry<unknown> = createRegistry<unknown>();
 defaultRegistry.register(migration001);
 defaultRegistry.register(migration002);
+defaultRegistry.register(migration003 as Migration<unknown>);
+
+export function buildRegistry(
+  options: { includeVector: boolean },
+): MigrationsRegistry<unknown> {
+  const registry = createRegistry<unknown>();
+  registry.register(migration001);
+  registry.register(migration002);
+  if (options.includeVector) {
+    registry.register(migration003 as Migration<unknown>);
+  }
+  return registry;
+}
 
 export function registerMigration(migration: Migration<unknown>): void {
   defaultRegistry.register(migration);
