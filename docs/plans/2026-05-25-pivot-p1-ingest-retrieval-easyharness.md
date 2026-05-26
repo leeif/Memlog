@@ -392,7 +392,7 @@ All deterministic; fixture-driven tests with the fake embedding provider.
 
 **Verification:** `pnpm test -- packages/memory/test/retrieval-query-parse.test.ts packages/memory/test/retrieval-tag-expand.test.ts packages/memory/test/retrieval-recall.test.ts packages/memory/test/retrieval-rerank.test.ts && pnpm typecheck`
 
-### Task P1V210: Retrieval — context stitch + retrieve entrypoint + access log
+### Task P1V210: Retrieval — context stitch + retrieve entrypoint + access log ✅ DONE
 
 **Files:**
 - Create: `packages/memory/src/retrieval/stitch.ts`

@@ -47,3 +47,30 @@ export { SqliteJobQueue, InProcessJobWorker } from "./jobs/worker.js";
 export type { JobHandler, InProcessJobWorkerArgs } from "./jobs/worker.js";
 export { trustRecomputeHandler, conflictDetectStubHandler } from "./jobs/trust-job.js";
 export type { TrustRecomputeDeps } from "./jobs/trust-job.js";
+export {
+  retrieve,
+  parseQuery,
+  expandTags,
+  recall,
+  rerank,
+  stitchContext,
+  DEFAULT_RERANK_WEIGHTS,
+} from "./retrieval/index.js";
+export type {
+  RetrieveInput,
+  RetrieveDeps,
+  ParseQueryInput,
+  ParseQueryResult,
+  QueryTagLlm,
+  ExpandTagsInput,
+  ExpandTagsResult,
+  RecallInput,
+  RecallResult,
+  RecallEmbeddingIndex,
+  RerankInput,
+  RerankHit,
+  RerankWeights,
+  RerankBreakdown,
+  StitchInput,
+  StitchedFragment,
+} from "./retrieval/index.js";

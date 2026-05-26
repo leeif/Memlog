@@ -224,15 +224,15 @@ complex
 ## Task P1V210: Retrieval — context stitch + retrieve entrypoint + access log
 
 ### Acceptance Criteria
-- [ ] AC-P1V210.1: `stitchContext` follows `prev_id` up to `maxPrev` hops and `next_id` up to `maxNext` hops; absent links produce empty `prev`/`next` arrays.
-- [ ] AC-P1V210.2: When a retrieved fragment has `superseded_by` set, the stitched entry includes a non-empty `supersedeNote` string mentioning the superseder id.
-- [ ] AC-P1V210.3: `retrieve({ query, limit })` calls `parseQuery → expandTags → recall → rerank → stitch` in that exact order (verified via spies).
-- [ ] AC-P1V210.4: `retrieve` returns at most `limit` results.
-- [ ] AC-P1V210.5: After `retrieve` returns N results, `access_log` has gained exactly N new rows; each row's `fragment_id` is one of the returned fragments and `query_text` equals the input query.
-- [ ] AC-P1V210.6: After `retrieve`, each returned fragment's `accessed_count` increased by exactly 1.
-- [ ] AC-P1V210.7: After `retrieve`, `ActivityRepo.bumpAccess` was called once per `(canonical_tag_id, today)` pair across all returned fragments.
-- [ ] AC-P1V210.8: End-to-end test: ingest 10 fragments via the ingest pipelines, then `retrieve` an obviously-on-topic query, and assert the top-1 result is one of the ingested fragments whose tags overlap the query tags.
-- [ ] AC-P1V210.9: `docs/learnings.md` gains a `2026-05-25 — Tag-first pivot ingest+retrieval` entry mentioning the four points listed in the plan description.
+- [x] AC-P1V210.1: `stitchContext` follows `prev_id` up to `maxPrev` hops and `next_id` up to `maxNext` hops; absent links produce empty `prev`/`next` arrays.
+- [x] AC-P1V210.2: When a retrieved fragment has `superseded_by` set, the stitched entry includes a non-empty `supersedeNote` string mentioning the superseder id.
+- [x] AC-P1V210.3: `retrieve({ query, limit })` calls `parseQuery → expandTags → recall → rerank → stitch` in that exact order (verified via spies).
+- [x] AC-P1V210.4: `retrieve` returns at most `limit` results.
+- [x] AC-P1V210.5: After `retrieve` returns N results, `access_log` has gained exactly N new rows; each row's `fragment_id` is one of the returned fragments and `query_text` equals the input query.
+- [x] AC-P1V210.6: After `retrieve`, each returned fragment's `accessed_count` increased by exactly 1.
+- [x] AC-P1V210.7: After `retrieve`, `ActivityRepo.bumpAccess` was called once per `(canonical_tag_id, today)` pair across all returned fragments.
+- [x] AC-P1V210.8: End-to-end test: ingest 10 fragments via the ingest pipelines, then `retrieve` an obviously-on-topic query, and assert the top-1 result is one of the ingested fragments whose tags overlap the query tags.
+- [x] AC-P1V210.9: `docs/learnings.md` gains a `2026-05-25 — Tag-first pivot ingest+retrieval` entry mentioning the four points listed in the plan description.
 
 ### Architectural Constraints
 - `retrieve` is the only public entrypoint exported from `packages/memory/src/index.ts` for read-path operations.
