@@ -101,7 +101,7 @@ docs/learnings.md
 
 ## Tasks
 
-### Task P1V21: Embedding package + pluggable provider interface
+### Task P1V21: Embedding package + pluggable provider interface ✅ DONE
 
 **Files:**
 - Create: `packages/embedding/package.json`

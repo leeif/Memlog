@@ -109,6 +109,12 @@ importers:
         specifier: workspace:*
         version: link:../storage
 
+  packages/embedding:
+    dependencies:
+      '@memoryforhuman/storage':
+        specifier: workspace:*
+        version: link:../storage
+
   packages/llm:
     dependencies:
       '@memoryforhuman/core':

@@ -64,3 +64,8 @@
 - **Pattern**: Embedding BLOBs round-trip via `Buffer.from(vec.buffer, vec.byteOffset, vec.byteLength)` → `new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4)`.
 - **Gotcha**: vitest test files must use ULIDs (Crockford base32, 26 chars, no `I/L/O/U`); generators that pad with arbitrary chars produce schema failures.
 - **Evaluator insight**: 161/161 full suite green; 33 new repo tests across 5 files.
+
+### Task P1V21: Embedding package + fake provider — PASS
+- **Pattern**: Workspace package re-exports `LOCAL_EMBEDDING_DIM` from storage and guards at module load with `if (a !== b) throw`. Prevents silent drift between vec0 table dim and provider dim.
+- **Pattern**: Deterministic embedding via FNV-1a 32-bit hash seeded with index `i+1` per dim, then L2-normalized. Pure-JS, no deps, identical across processes.
+- **Codebase note**: `packages/embedding` joins `packages/*` glob automatically; only required workspace edit was `pnpm install --no-frozen-lockfile` to sync lockfile.

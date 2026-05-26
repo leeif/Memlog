@@ -9,11 +9,11 @@ plan: docs/plans/2026-05-25-pivot-p1-ingest-retrieval-easyharness.md
 ## Task P1V21: Embedding package + pluggable provider interface
 
 ### Acceptance Criteria
-- [ ] AC-P1V21.1: A new workspace package `@memoryforhuman/embedding` exists with `package.json`, `tsconfig.json`, and an `src/index.ts` that compiles under `pnpm typecheck`.
-- [ ] AC-P1V21.2: `EmbeddingProvider` is exported as a TypeScript `interface` with `id: string`, `dim: number`, and `embed(texts: readonly string[]): Promise<Float32Array[]>`.
-- [ ] AC-P1V21.3: The package exports a runtime constant `EMBEDDING_DIM` whose value equals the `EMBEDDING_DIM` exported from `@memoryforhuman/storage` (a top-of-module `if (a !== b) throw` guard runs at import time).
-- [ ] AC-P1V21.4: `FakeEmbeddingProvider` returns vectors of length `EMBEDDING_DIM`, L2-normalized to within `1e-6`, and identical for identical input strings across two separate instantiations.
-- [ ] AC-P1V21.5: `pnpm-workspace.yaml` lists `packages/embedding` (or matches an existing glob that includes it).
+- [x] AC-P1V21.1: A new workspace package `@memoryforhuman/embedding` exists with `package.json`, `tsconfig.json`, and an `src/index.ts` that compiles under `pnpm typecheck`.
+- [x] AC-P1V21.2: `EmbeddingProvider` is exported as a TypeScript `interface` with `id: string`, `dim: number`, and `embed(texts: readonly string[]): Promise<Float32Array[]>`.
+- [x] AC-P1V21.3: The package exports a runtime constant `EMBEDDING_DIM` whose value equals the `EMBEDDING_DIM` exported from `@memoryforhuman/storage` (a top-of-module `if (a !== b) throw` guard runs at import time).
+- [x] AC-P1V21.4: `FakeEmbeddingProvider` returns vectors of length `EMBEDDING_DIM`, L2-normalized to within `1e-6`, and identical for identical input strings across two separate instantiations.
+- [x] AC-P1V21.5: `pnpm-workspace.yaml` lists `packages/embedding` (or matches an existing glob that includes it).
 
 ### Architectural Constraints
 - No type suppression.
