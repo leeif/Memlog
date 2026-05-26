@@ -181,7 +181,7 @@ Pure-functional core (no side effects beyond the explicitly passed repos). Tests
 
 **Verification:** `pnpm test -- packages/memory/test/ingest-canonicalize.test.ts && pnpm typecheck`
 
-### Task P1V24: LLM tag extractor + trust scorer + occurred_at extractor
+### Task P1V24: LLM tag extractor + trust scorer + occurred_at extractor ✅ DONE
 
 **Files:**
 - Create: `packages/memory/src/ingest/tag-extractor.ts`

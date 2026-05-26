@@ -81,3 +81,9 @@
 - **Decision**: `getCanonicalEmbeddings` injected as optional callback to avoid coupling to P1V28's `canonical_tags.embedding` column. When P1V28 lands, callers can wire it via `() => tagRepo.listActiveWithEmbeddings()`.
 - **Gotcha**: `CanonicalTagNamespace` is exported as `TagNamespace` in core/v2; ts-types in plan text were aspirational.
 - **Stoplist preserves original casing** in `droppedGeneric` (case-insensitive match), so callers can log/show the user the exact raw value they dropped.
+
+### Task P1V24: tag-extractor / trust / occurred-at — PASS
+- **Pattern**: `extractTagsFromText` and `extractOccurredAt` take `StructuredLLMClient` (not a raw provider) so they inherit retry + JSON parse + schema validation for free.
+- **Decision**: AC required "throw" on malformed output; `StructuredLLMClient.generateObject` returns `{ok:false}` rather than throwing, so we throw at the call site when `!result.ok`. Keeps the lower-level result-object style intact while satisfying the AC.
+- **trust.scoreTrust** is a pure switch with explicit branches per (source_type, speaker, confirmed, mode) tuple — no clever scoring math.
+- **extractOccurredAt** uses `z.string().datetime({ offset: true })` — accepts both `Z` and explicit `+00:00` offsets.

@@ -78,13 +78,13 @@ medium
 ## Task P1V24: LLM tag extractor + trust scorer + occurred_at extractor
 
 ### Acceptance Criteria
-- [ ] AC-P1V24.1: `extractTagsFromText` returns `string[]` of length between `minTags` and `maxTags` when the stub LLM returns valid JSON.
-- [ ] AC-P1V24.2: Malformed LLM output (non-JSON, missing `tags` key, non-string elements) throws a Zod error from `extractTagsFromText` (no silent fallback).
-- [ ] AC-P1V24.3: `scoreTrust({ source_type: "conversation", speaker: "user", confirmed: false })` with `mode: "explicit"` returns `0.95`; with `mode: "preference"` returns `0.80`; defaults are the table values from §Step 3.
-- [ ] AC-P1V24.4: `scoreTrust({ source_type: "conversation", speaker: "assistant", confirmed: true })` returns `0.90`.
-- [ ] AC-P1V24.5: `scoreTrust({ source_type: "file" })` returns `0.85`.
-- [ ] AC-P1V24.6: `extractOccurredAt` returns the LLM-supplied ISO timestamp when `confidence >= 0.5`, and `observedAt` otherwise.
-- [ ] AC-P1V24.7: `extractOccurredAt` returns `observedAt` when the LLM returns `{ occurredAt: null, confidence: 0.9 }`.
+- [x] AC-P1V24.1: `extractTagsFromText` returns `string[]` of length between `minTags` and `maxTags` when the stub LLM returns valid JSON.
+- [x] AC-P1V24.2: Malformed LLM output (non-JSON, missing `tags` key, non-string elements) throws a Zod error from `extractTagsFromText` (no silent fallback).
+- [x] AC-P1V24.3: `scoreTrust({ source_type: "conversation", speaker: "user", confirmed: false })` with `mode: "explicit"` returns `0.95`; with `mode: "preference"` returns `0.80`; defaults are the table values from §Step 3.
+- [x] AC-P1V24.4: `scoreTrust({ source_type: "conversation", speaker: "assistant", confirmed: true })` returns `0.90`.
+- [x] AC-P1V24.5: `scoreTrust({ source_type: "file" })` returns `0.85`.
+- [x] AC-P1V24.6: `extractOccurredAt` returns the LLM-supplied ISO timestamp when `confidence >= 0.5`, and `observedAt` otherwise.
+- [x] AC-P1V24.7: `extractOccurredAt` returns `observedAt` when the LLM returns `{ occurredAt: null, confidence: 0.9 }`.
 
 ### Architectural Constraints
 - All three modules accept the LLM as a parameter; no module-scope LLM client.

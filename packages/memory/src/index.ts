@@ -14,3 +14,14 @@ export type {
   CanonicalizeTagsResult,
   CanonicalEmbeddingEntry,
 } from "./ingest/canonicalize.js";
+export { extractTagsFromText } from "./ingest/tag-extractor.js";
+export type { ExtractTagsInput } from "./ingest/tag-extractor.js";
+export { scoreTrust } from "./ingest/trust.js";
+export type {
+  ScoreTrustInput,
+  TrustMode,
+  TrustSourceType,
+  TrustSpeaker,
+} from "./ingest/trust.js";
+export { extractOccurredAt } from "./ingest/occurred-at.js";
+export type { ExtractOccurredAtInput } from "./ingest/occurred-at.js";
