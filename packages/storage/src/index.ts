@@ -18,6 +18,11 @@ export {
   loadEmbeddingConfigFromEnv,
   resolveEmbeddingConfig,
   EmbeddingIndex,
+  FragmentRepo,
+  TagRepo,
+  TagEdgeRepo,
+  ActivityRepo,
+  AccessLogRepo,
 } from "./v2/index.js";
 export type {
   OpenMemoryDbOptions,

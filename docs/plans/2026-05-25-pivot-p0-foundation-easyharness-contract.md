@@ -179,20 +179,20 @@ medium
 ## Task P0V28: Repository classes
 
 ### Acceptance Criteria
-- [ ] AC-P0V28.1: `FragmentRepo.insert` round-trips: a fragment with embedding `Float32Array([0.1, 0.2, ...])`, `provenance` of both shapes, and `raw_tags: ["topic:auth"]` reads back deeply equal (numbers within 1e-7) after `getById`.
-- [ ] AC-P0V28.2: `FragmentRepo.listByTag({ canonicalTagId, status: "active", limit: 50 })` returns only fragments whose `status === "active"` and which are linked via `fragment_tags`; ordering is `observed_at DESC`.
-- [ ] AC-P0V28.3: `FragmentRepo.updateStatus({ id, status: "superseded", supersededBy: <id2> })` sets both `status` and `superseded_by` in a single statement.
-- [ ] AC-P0V28.4: `TagRepo.createCanonical` throws on a duplicate name; `TagRepo.findByName` returns `null` for unknown names.
-- [ ] AC-P0V28.5: `TagRepo.linkFragment` is idempotent: calling it twice for the same `(fragmentId, canonicalTagId)` increments `canonical_tags.fragment_count` exactly once.
-- [ ] AC-P0V28.6: `TagRepo.resolveAlias("authentication")` returns the canonical tag when an alias row exists and `null` otherwise.
-- [ ] AC-P0V28.7: `TagEdgeRepo.bumpEdge` auto-swaps `(b, a)` to `(a, b)` and never violates the `tagAId < tagBId` check.
-- [ ] AC-P0V28.8: `TagEdgeRepo.neighbors({ tagId, minNpmi: 0.3, limit: 5 })` returns at most 5 results where each result's NPMI ≥ 0.3 and the neighbor is the "other" side of the edge (input `tagId` excluded from results).
-- [ ] AC-P0V28.9: `TagEdgeRepo.pruneBelowCount(5)` removes exactly those rows whose `co_occurrence_count < 5` and returns the deleted row count.
-- [ ] AC-P0V28.10: `TagEdgeRepo.decayOlderThan({ days: 90, factor: 0.5 })` halves `co_occurrence_count` for rows whose `last_updated` is older than 90 days and leaves newer rows untouched.
-- [ ] AC-P0V28.11: `ActivityRepo.bumpNewFragment` and `bumpAccess` are idempotent per call (each call increments the counter by exactly 1) and create the row on first call.
-- [ ] AC-P0V28.12: `AccessLogRepo.record` returns the inserted entry including its autoincremented `id` and the resolved `accessedAt` ISO string.
-- [ ] AC-P0V28.13: Every repository method that takes a domain object parses it through the Zod schema first; passing an invalid object throws a Zod error.
-- [ ] AC-P0V28.14: `docs/learnings.md` gains a `2026-05-25 — Tag-first pivot foundation` entry mentioning the four design choices listed in the plan description.
+- [x] AC-P0V28.1: `FragmentRepo.insert` round-trips: a fragment with embedding `Float32Array([0.1, 0.2, ...])`, `provenance` of both shapes, and `raw_tags: ["topic:auth"]` reads back deeply equal (numbers within 1e-7) after `getById`.
+- [x] AC-P0V28.2: `FragmentRepo.listByTag({ canonicalTagId, status: "active", limit: 50 })` returns only fragments whose `status === "active"` and which are linked via `fragment_tags`; ordering is `observed_at DESC`.
+- [x] AC-P0V28.3: `FragmentRepo.updateStatus({ id, status: "superseded", supersededBy: <id2> })` sets both `status` and `superseded_by` in a single statement.
+- [x] AC-P0V28.4: `TagRepo.createCanonical` throws on a duplicate name; `TagRepo.findByName` returns `null` for unknown names.
+- [x] AC-P0V28.5: `TagRepo.linkFragment` is idempotent: calling it twice for the same `(fragmentId, canonicalTagId)` increments `canonical_tags.fragment_count` exactly once.
+- [x] AC-P0V28.6: `TagRepo.resolveAlias("authentication")` returns the canonical tag when an alias row exists and `null` otherwise.
+- [x] AC-P0V28.7: `TagEdgeRepo.bumpEdge` auto-swaps `(b, a)` to `(a, b)` and never violates the `tagAId < tagBId` check.
+- [x] AC-P0V28.8: `TagEdgeRepo.neighbors({ tagId, minNpmi: 0.3, limit: 5 })` returns at most 5 results where each result's NPMI ≥ 0.3 and the neighbor is the "other" side of the edge (input `tagId` excluded from results).
+- [x] AC-P0V28.9: `TagEdgeRepo.pruneBelowCount(5)` removes exactly those rows whose `co_occurrence_count < 5` and returns the deleted row count.
+- [x] AC-P0V28.10: `TagEdgeRepo.decayOlderThan({ days: 90, factor: 0.5 })` halves `co_occurrence_count` for rows whose `last_updated` is older than 90 days and leaves newer rows untouched.
+- [x] AC-P0V28.11: `ActivityRepo.bumpNewFragment` and `bumpAccess` are idempotent per call (each call increments the counter by exactly 1) and create the row on first call.
+- [x] AC-P0V28.12: `AccessLogRepo.record` returns the inserted entry including its autoincremented `id` and the resolved `accessedAt` ISO string.
+- [x] AC-P0V28.13: Every repository method that takes a domain object parses it through the Zod schema first; passing an invalid object throws a Zod error.
+- [x] AC-P0V28.14: `docs/learnings.md` gains a `2026-05-25 — Tag-first pivot foundation` entry mentioning the four design choices listed in the plan description.
 
 ### Architectural Constraints
 - All repository methods are synchronous (no `async`).

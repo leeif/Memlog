@@ -53,3 +53,14 @@
 - **Pattern**: Zod 4 discriminated union via `z.discriminatedUnion("source_type", [conv, file])` gives precise narrowing for Provenance.
 - **Pattern**: Float32Array validated via `z.custom<Float32Array>(v => v instanceof Float32Array)` since Zod has no built-in.
 - **Codebase note**: `packages/core/src/domain.ts` re-exists as a single re-export `export * from "./domain/v2"`. Removed from v1-deleted test allowlist.
+
+### Task P0V28: Repository classes — PASS
+- **2026-05-25 — Tag-first pivot foundation**: Four design choices crystallised here.
+  1. **Parameterised SQL only**: every repo method uses prepared statements with positional `?` binds; no string interpolation of runtime data.
+  2. **Boundary JSON marshalling**: `provenance` and `raw_tags` are `JSON.stringify`'d on write and `JSON.parse`'d + Zod-validated on read, never leaked as strings.
+  3. **Idempotent writes**: `linkFragment` uses `INSERT OR IGNORE` + pre-existence check so `fragment_count` bumps exactly once; `bumpEdge` uses `ON CONFLICT(tag_a_id, tag_b_id) DO UPDATE SET co_occurrence_count = co_occurrence_count + 1`; `ActivityRepo` upserts per `(canonical_tag_id, date)`.
+  4. **Order invariants enforced at the repo, not the caller**: `TagEdgeRepo.bumpEdge` auto-swaps so `tag_a_id < tag_b_id` always holds, matching the CHECK constraint.
+- **Pattern**: SQLite's `CURRENT_TIMESTAMP` produces `YYYY-MM-DD HH:MM:SS` (no T, no Z). `IsoDateTimeSchema` regex accepts both that form and full ISO-8601 with `Z`/offset so round-trips through `created_at DEFAULT CURRENT_TIMESTAMP` validate.
+- **Pattern**: Embedding BLOBs round-trip via `Buffer.from(vec.buffer, vec.byteOffset, vec.byteLength)` → `new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4)`.
+- **Gotcha**: vitest test files must use ULIDs (Crockford base32, 26 chars, no `I/L/O/U`); generators that pad with arbitrary chars produce schema failures.
+- **Evaluator insight**: 161/161 full suite green; 33 new repo tests across 5 files.

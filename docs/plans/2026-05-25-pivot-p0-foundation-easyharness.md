@@ -318,7 +318,7 @@ All schemas exported from `packages/core/src/domain/v2/index.ts` and re-exported
 
 **Verification:** `pnpm test -- packages/core/test/v2-domain.test.ts && pnpm typecheck`
 
-### Task P0V28: Repository classes (Fragment, Tag, TagEdge, Activity, AccessLog)
+### Task P0V28: Repository classes (Fragment, Tag, TagEdge, Activity, AccessLog) ✅ DONE
 
 **Files:**
 - Create: `packages/storage/src/v2/repos/fragment-repo.ts`

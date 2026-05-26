@@ -54,21 +54,24 @@ describe("Fragment", () => {
   const base = {
     id: VALID_ULID,
     content: "hi",
+    source_type: "conversation",
+    trust: 0.5,
+    status: "active",
+    occurred_at: null,
+    observed_at: ISO,
+    prev_id: null,
+    next_id: null,
+    supersedes: null,
+    superseded_by: null,
     provenance: {
       source_type: "conversation",
       session_id: "s",
       turn_id: 0,
       speaker: "user",
     },
-    source_type: "conversation",
-    observed_at: ISO,
-    ingested_at: ISO,
     raw_tags: ["tag1"],
-    trust: 0.5,
-    access_count: 0,
-    last_accessed_at: null,
-    status: "active",
-    superseded_by: null,
+    accessed_count: 0,
+    created_at: ISO,
   };
   it("parses a full fragment", () => {
     expect(FragmentSchema.safeParse(base).success).toBe(true);
