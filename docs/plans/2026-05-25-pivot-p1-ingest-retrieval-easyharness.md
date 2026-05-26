@@ -133,7 +133,7 @@ The fake provider is the only thing P1V21 tests; the transformers.js implementat
 
 **Verification:** `pnpm test -- packages/embedding/test/fake-provider.test.ts && pnpm typecheck`
 
-### Task P1V22: Transformers.js default embedding provider
+### Task P1V22: Transformers.js default embedding provider ✅ DONE
 
 **Files:**
 - Create: `packages/embedding/src/transformers-provider.ts`

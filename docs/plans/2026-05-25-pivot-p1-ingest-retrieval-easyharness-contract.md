@@ -31,13 +31,13 @@ simple
 ## Task P1V22: Transformers.js default embedding provider
 
 ### Acceptance Criteria
-- [ ] AC-P1V22.1: `TransformersEmbeddingProvider` exists in `packages/embedding/src/transformers-provider.ts` and is exported from `packages/embedding/src/index.ts`.
-- [ ] AC-P1V22.2: Its constructor accepts `{ modelId?: string; cacheDir?: string; pipelineFactory?: PipelineFactory }`; with no args, `modelId` defaults to `"Xenova/bge-large-en-v1.5"`.
-- [ ] AC-P1V22.3: The constructor performs **no** I/O — the model is loaded lazily inside the first `embed()` call (verified by a stub `pipelineFactory` not being called until `embed` is invoked).
-- [ ] AC-P1V22.4: `embed(["hi"])` returns a `Float32Array` of length `EMBEDDING_DIM`, L2-norm within `1e-6` of 1.
-- [ ] AC-P1V22.5: When the stubbed pipeline returns vectors whose dim does not equal `EMBEDDING_DIM`, `embed` throws `EmbeddingDimMismatchError` whose message contains both the expected and actual dims.
-- [ ] AC-P1V22.6: Any test that would download the real model is guarded by `it.skipIf(process.env.SKIP_TRANSFORMERS !== "0")` (i.e. skipped by default in CI).
-- [ ] AC-P1V22.7: `createDefaultEmbeddingProvider()` returns a `TransformersEmbeddingProvider` instance.
+- [x] AC-P1V22.1: `TransformersEmbeddingProvider` exists in `packages/embedding/src/transformers-provider.ts` and is exported from `packages/embedding/src/index.ts`.
+- [x] AC-P1V22.2: Its constructor accepts `{ modelId?: string; cacheDir?: string; pipelineFactory?: PipelineFactory }`; with no args, `modelId` defaults to `"Xenova/bge-large-en-v1.5"`.
+- [x] AC-P1V22.3: The constructor performs **no** I/O — the model is loaded lazily inside the first `embed()` call (verified by a stub `pipelineFactory` not being called until `embed` is invoked).
+- [x] AC-P1V22.4: `embed(["hi"])` returns a `Float32Array` of length `EMBEDDING_DIM`, L2-norm within `1e-6` of 1.
+- [x] AC-P1V22.5: When the stubbed pipeline returns vectors whose dim does not equal `EMBEDDING_DIM`, `embed` throws `EmbeddingDimMismatchError` whose message contains both the expected and actual dims.
+- [x] AC-P1V22.6: Any test that would download the real model is guarded by `it.skipIf(process.env.SKIP_TRANSFORMERS !== "0")` (i.e. skipped by default in CI).
+- [x] AC-P1V22.7: `createDefaultEmbeddingProvider()` returns a `TransformersEmbeddingProvider` instance.
 
 ### Architectural Constraints
 - The real `@xenova/transformers` package may only be imported inside `transformers-provider.ts`; other modules import via the provider interface.

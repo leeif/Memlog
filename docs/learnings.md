@@ -69,3 +69,9 @@
 - **Pattern**: Workspace package re-exports `LOCAL_EMBEDDING_DIM` from storage and guards at module load with `if (a !== b) throw`. Prevents silent drift between vec0 table dim and provider dim.
 - **Pattern**: Deterministic embedding via FNV-1a 32-bit hash seeded with index `i+1` per dim, then L2-normalized. Pure-JS, no deps, identical across processes.
 - **Codebase note**: `packages/embedding` joins `packages/*` glob automatically; only required workspace edit was `pnpm install --no-frozen-lockfile` to sync lockfile.
+
+### Task P1V22: TransformersEmbeddingProvider — PASS
+- **Pattern**: Constructor stores `pipelineFactory` (DI seam) and the model is loaded lazily inside `getPipeline()` on first `embed()` call. Tests inject a stub factory; CI never downloads the real model.
+- **Pattern**: `EmbeddingDimMismatchError` carries both expected and actual dims in the message — quick triage when a model id is swapped without updating storage's `EMBEDDING_DIM`.
+- **Gotcha**: `@xenova/transformers` install pulls `sharp` (~native binary, ~100MB unpack). One-time cost.
+- **Architectural note**: Real `@xenova/transformers` is dynamically imported (`await import(...)`) inside `defaultPipelineFactory` only — no top-level await, no eager parse of the heavy module.
