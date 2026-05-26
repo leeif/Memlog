@@ -6,7 +6,7 @@ import { main } from "../src/entry.js";
 
 describe("P3V22 — memo tags", () => {
   it("AC-P3V22.5: --status cold --limit 5 calls correct URL + prints table", async () => {
-    const appDir = mkdtempSync(join(tmpdir(), "mfh-cli-"));
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-cli-"));
     let out = "";
     let url = "";
     const f: typeof fetch = async (input) => {
@@ -29,7 +29,7 @@ describe("P3V22 — memo tags", () => {
       );
     };
     const code = await main(["tags", "--status", "cold", "--limit", "5", "--app-dir", appDir], {
-      env: { MEMORYFORHUMAN_APP_DIR: appDir },
+      env: { MEMLOG_APP_DIR: appDir },
       stdout: { write: (s) => { out += s; return true; } },
       stderr: { write: () => true },
       fetch: f,

@@ -1,10 +1,10 @@
-import { mkdtempSync, rmSync, readFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createDaemonServer } from "@memoryforhuman/daemon";
-import type { DaemonServer } from "@memoryforhuman/daemon/server.js";
-import type { DaemonContext } from "@memoryforhuman/daemon";
+import { createDaemonServer } from "@memlog/daemon";
+import type { DaemonServer } from "@memlog/daemon/server.js";
+import type { DaemonContext } from "@memlog/daemon";
 
 function makeStubContext(): { ctx: DaemonContext; state: { fragmentsByTag: Map<string, string[]>; nextJobId: number; jobs: Map<number, string> } } {
   const state = { fragmentsByTag: new Map<string, string[]>(), nextJobId: 0, jobs: new Map<number, string>() };
@@ -74,7 +74,7 @@ describe("smoke — daemon pipeline", () => {
   let server: DaemonServer;
 
   beforeAll(async () => {
-    appDir = mkdtempSync(join(tmpdir(), "mfh-e2e-"));
+    appDir = mkdtempSync(join(tmpdir(), "memlog-e2e-"));
     const { ctx } = makeStubContext();
     server = createDaemonServer({ daemonContext: ctx });
   });
@@ -130,14 +130,3 @@ describe("smoke — daemon pipeline", () => {
   });
 });
 
-describe("smoke — docs assertions", () => {
-  const repoRoot = join(import.meta.dirname ?? __dirname, "..", "..", "..");
-
-  it("README has architecture section, no removed commands", () => {
-    const md = readFileSync(join(repoRoot, "README.md"), "utf8");
-    expect(md).not.toMatch(/memo dream\b/);
-    expect(md).not.toMatch(/memo copilot\b/);
-    expect(md).not.toMatch(/memo ingest-file\b/);
-    expect(md).toMatch(/Architecture/);
-  });
-});

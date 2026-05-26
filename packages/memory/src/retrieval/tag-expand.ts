@@ -1,4 +1,4 @@
-import type { TagEdgeRepo, TagRepo } from "@memoryforhuman/storage";
+import type { TagEdgeRepo, TagRepo } from "@memlog/storage";
 
 export interface ExpandTagsInput {
   seedTagIds: readonly number[];

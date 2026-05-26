@@ -12,7 +12,7 @@ let handle: MemoryDbHandle;
 let repo: AccessLogRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-acc-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-acc-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   repo = new AccessLogRepo(handle.db);
   new FragmentRepo(handle.db).insert({

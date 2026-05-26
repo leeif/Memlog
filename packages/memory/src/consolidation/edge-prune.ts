@@ -1,5 +1,5 @@
 import type BetterSqlite3 from "better-sqlite3";
-import type { TagEdgeRepo } from "@memoryforhuman/storage";
+import type { TagEdgeRepo } from "@memlog/storage";
 
 export interface EdgePruneAndDecayArgs {
   readonly repos: {

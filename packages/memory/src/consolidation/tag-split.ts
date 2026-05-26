@@ -1,7 +1,7 @@
 import type BetterSqlite3 from "better-sqlite3";
-import type { CanonicalTag } from "@memoryforhuman/core";
-import type { TagRepo, FragmentRepo } from "@memoryforhuman/storage";
-import type { EmbeddingProvider } from "@memoryforhuman/embedding";
+import type { CanonicalTag } from "@memlog/core";
+import type { TagRepo, FragmentRepo } from "@memlog/storage";
+import type { EmbeddingProvider } from "@memlog/embedding";
 import { canonicalizeTags } from "../ingest/canonicalize.js";
 
 export interface TagSplitRepos {

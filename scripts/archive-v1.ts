@@ -11,11 +11,11 @@ interface ArchiveResult {
 }
 
 function resolveAppDir(env: NodeJS.ProcessEnv): string {
-  const explicit = env.MEMORYFORHUMAN_APP_DIR;
+  const explicit = env.MEMLOG_APP_DIR;
   if (explicit && explicit.length > 0) {
     return resolve(explicit);
   }
-  return join(homedir(), ".memoryforhuman");
+  return join(homedir(), ".memlog");
 }
 
 function isoTimestampNoColons(now: Date): string {

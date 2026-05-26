@@ -1,5 +1,5 @@
 import type BetterSqlite3 from "better-sqlite3";
-import type { TagRepo } from "@memoryforhuman/storage";
+import type { TagRepo } from "@memlog/storage";
 
 export interface ColdMarkArgs {
   readonly repos: {

@@ -1,7 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 
-import type { Logger } from "@memoryforhuman/core/logger.js";
-import type { EmbeddingConfig } from "@memoryforhuman/storage";
+import type { Logger } from "@memlog/core/logger.js";
+import type { EmbeddingConfig } from "@memlog/storage";
 import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
 import { registerRoutes } from "./routes/index.js";
 import type { DaemonContext } from "./routes/types.js";

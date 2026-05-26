@@ -1,5 +1,5 @@
 import type BetterSqlite3 from "better-sqlite3";
-import type { TagEdgeRepo, FragmentRepo, TagRepo } from "@memoryforhuman/storage";
+import type { TagEdgeRepo, FragmentRepo, TagRepo } from "@memlog/storage";
 
 export interface NpmiRecomputeArgs {
   readonly repos: {

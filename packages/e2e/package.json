@@ -1,5 +1,5 @@
 {
-  "name": "@memoryforhuman/e2e",
+  "name": "@memlog/e2e",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,11 +10,11 @@
     "bench": "vitest run --dir src perf.bench.ts"
   },
   "dependencies": {
-    "@memoryforhuman/daemon": "workspace:*",
-    "@memoryforhuman/embedding": "workspace:*",
-    "@memoryforhuman/llm": "workspace:*",
-    "@memoryforhuman/memory": "workspace:*",
-    "@memoryforhuman/storage": "workspace:*",
-    "memoryforhuman": "workspace:*"
+    "@memlog/daemon": "workspace:*",
+    "@memlog/embedding": "workspace:*",
+    "@memlog/llm": "workspace:*",
+    "@memlog/memory": "workspace:*",
+    "@memlog/storage": "workspace:*",
+    "memlog": "workspace:*"
   }
 }

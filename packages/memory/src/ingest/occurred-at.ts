@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { StructuredLLMClient } from "@memoryforhuman/llm/client.js";
+import { StructuredLLMClient } from "@memlog/llm/client.js";
 
 const OccurredAtSchema = z.object({
   occurredAt: z.string().datetime({ offset: true }).nullable(),

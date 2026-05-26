@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Launcher for the memoryforhuman CLI.
+// Launcher for the memlog CLI.
 // Enforces Node version, then hands off to the bundled entry inside ./dist/.
 
 import { homedir } from "node:os";
@@ -10,7 +10,7 @@ const REQUIRED_MAJOR = 20;
 const [major] = process.versions.node.split(".").map(Number);
 if (Number.isFinite(major) && major < REQUIRED_MAJOR) {
   process.stderr.write(
-    `memoryforhuman requires Node.js >= ${REQUIRED_MAJOR}. Current version: ${process.versions.node}\n`,
+    `memlog requires Node.js >= ${REQUIRED_MAJOR}. Current version: ${process.versions.node}\n`,
   );
   process.exit(1);
 }
@@ -21,7 +21,7 @@ function resolveAppDir(argv) {
     return argv[index + 1];
   }
 
-  return process.env.MEMORYFORHUMAN_APP_DIR ?? join(homedir(), ".memoryforhuman");
+  return process.env.MEMLOG_APP_DIR ?? join(homedir(), ".memlog");
 }
 
 async function maybeRunDaemonSubcommand(argv) {
@@ -77,6 +77,6 @@ try {
     process.exit(await main(process.argv.slice(2)));
   }
 } catch (error) {
-  process.stderr.write(`memoryforhuman failed to start: ${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+  process.stderr.write(`memlog failed to start: ${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
   process.exit(1);
 }

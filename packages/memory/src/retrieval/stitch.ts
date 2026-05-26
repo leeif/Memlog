@@ -1,5 +1,5 @@
-import type { Fragment, FragmentId } from "@memoryforhuman/core";
-import type { FragmentRepo } from "@memoryforhuman/storage";
+import type { Fragment, FragmentId } from "@memlog/core";
+import type { FragmentRepo } from "@memlog/storage";
 import type { RerankHit } from "./rerank.js";
 
 export interface StitchInput {

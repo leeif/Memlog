@@ -1,6 +1,6 @@
 import type BetterSqlite3 from "better-sqlite3";
-import type { CanonicalTag } from "@memoryforhuman/core";
-import type { TagRepo, TagEdgeRepo } from "@memoryforhuman/storage";
+import type { CanonicalTag } from "@memlog/core";
+import type { TagRepo, TagEdgeRepo } from "@memlog/storage";
 
 export interface TagMergeRepos {
   readonly db: BetterSqlite3.Database;

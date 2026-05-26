@@ -1,5 +1,5 @@
 import type BetterSqlite3 from "better-sqlite3";
-import { TagEdgeSchema, type TagEdge } from "@memoryforhuman/core";
+import { TagEdgeSchema, type TagEdge } from "@memlog/core";
 
 function rowToEdge(row: Record<string, unknown>): TagEdge {
   return TagEdgeSchema.parse({

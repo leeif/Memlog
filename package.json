@@ -1,5 +1,5 @@
 {
-  "name": "memoryforhuman-workspace",
+  "name": "memlog-workspace",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "test:e2e": "vitest run --dir packages/e2e/src",
     "bench": "vitest run --dir packages/e2e/src perf.bench.ts",
     "typecheck": "tsc -p tsconfig.base.json --noEmit",
-    "build": "pnpm --filter memoryforhuman build"
+    "build": "pnpm --filter memlog build"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^2.0.0",

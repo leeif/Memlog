@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { JobRepo, openMemoryDb, type MemoryDbHandle } from "@memoryforhuman/storage";
+import { JobRepo, openMemoryDb, type MemoryDbHandle } from "@memlog/storage";
 import { InProcessJobWorker, type JobHandler } from "../src/jobs/worker.js";
 
 let tmpRoot: string;
@@ -10,7 +10,7 @@ let handle: MemoryDbHandle;
 let repo: JobRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-worker-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-worker-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   repo = new JobRepo(handle.db);
   vi.useFakeTimers({ now: new Date("2026-05-25T00:00:00.000Z") });

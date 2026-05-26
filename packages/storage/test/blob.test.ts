@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { getBlob, putBlob } from "../src/blob.js";
 
 async function tempRawDir(): Promise<string> {
-  return mkdtemp(join(tmpdir(), "memoryforhuman-blob-"));
+  return mkdtemp(join(tmpdir(), "memlog-blob-"));
 }
 
 describe("blob store", () => {

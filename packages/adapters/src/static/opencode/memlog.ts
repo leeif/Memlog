@@ -1,5 +1,5 @@
-// memoryforhuman managed plugin — do not edit by hand. Regenerate via `memoryforhuman hooks install`.
-// This plugin forwards selected OpenCode session events to the local memoryforhuman daemon.
+// memlog managed plugin — do not edit by hand. Regenerate via `memlog hooks install`.
+// This plugin forwards selected OpenCode session events to the local memlog daemon.
 
 type ShellCommand = { quiet(): Promise<void> };
 type Shell = (strings: TemplateStringsArray, ...values: unknown[]) => ShellCommand;
@@ -9,16 +9,16 @@ type Plugin = (context: { $: Shell; client: SessionMessagesClient }) => Promise<
 
 const FORWARDED = new Set(["session.idle"]);
 
-const memoryforhuman: Plugin = async ({ $, client }) => {
+const memlog: Plugin = async ({ $, client }) => {
   const ingest = async (eventType: string, sessionID: string, messages: unknown[]) => {
     if (messages.length === 0) return;
     const payload = JSON.stringify({ event: eventType, input: { sessionID, messages } });
     try {
       await $`echo ${payload} | {{RUNNER}} ingest --source opencode --event-json -`.quiet();
-      // console.error(`[memoryforhuman] ingested event=${eventType}`);
+      // console.error(`[memlog] ingested event=${eventType}`);
     } catch (err) {
       // fail-open: ingestion failures must never block the agent loop.
-      // console.error(`[memoryforhuman] ingest failed event=${eventType} err=${(err as Error)?.message ?? err}`);
+      // console.error(`[memlog] ingest failed event=${eventType} err=${(err as Error)?.message ?? err}`);
     }
   };
 
@@ -37,4 +37,4 @@ const memoryforhuman: Plugin = async ({ $, client }) => {
   };
 };
 
-export default memoryforhuman;
+export default memlog;

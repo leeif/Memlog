@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ulid } from "ulid";
-import { EMBEDDING_DIM } from "@memoryforhuman/embedding";
-import type { Fragment, FragmentId } from "@memoryforhuman/core";
-import { FragmentRepo, openMemoryDb, type MemoryDbHandle } from "@memoryforhuman/storage";
+import { EMBEDDING_DIM } from "@memlog/embedding";
+import type { Fragment, FragmentId } from "@memlog/core";
+import { FragmentRepo, openMemoryDb, type MemoryDbHandle } from "@memlog/storage";
 import { stitchContext } from "../src/retrieval/stitch.js";
 import type { RerankHit } from "../src/retrieval/rerank.js";
 
@@ -14,7 +14,7 @@ let handle: MemoryDbHandle;
 let fragmentRepo: FragmentRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-st-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-st-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   fragmentRepo = new FragmentRepo(handle.db);
 });

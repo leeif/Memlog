@@ -10,7 +10,7 @@ let repo: ActivityRepo;
 let tagId: number;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-act-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-act-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   repo = new ActivityRepo(handle.db);
   const tagRepo = new TagRepo(handle.db);

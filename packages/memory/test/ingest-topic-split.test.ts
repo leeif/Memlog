@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { StructuredLLMClient, type StructuredLLMProvider } from "@memoryforhuman/llm/client.js";
+import { StructuredLLMClient, type StructuredLLMProvider } from "@memlog/llm/client.js";
 import { splitConversationTurn } from "../src/ingest/topic-split.js";
 
 function stubLLM(text: string, spy?: (req: unknown) => Promise<{ text: string }>): StructuredLLMClient {

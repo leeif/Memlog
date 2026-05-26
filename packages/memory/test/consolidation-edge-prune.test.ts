@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { TagEdgeRepo, openMemoryDb, type MemoryDbHandle } from "@memoryforhuman/storage";
+import { TagEdgeRepo, openMemoryDb, type MemoryDbHandle } from "@memlog/storage";
 import { runEdgePruneAndDecay } from "../src/consolidation/edge-prune.js";
 
 let tmpRoot: string;
@@ -10,7 +10,7 @@ let handle: MemoryDbHandle;
 let tagEdgeRepo: TagEdgeRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-prune-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-prune-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagEdgeRepo = new TagEdgeRepo(handle.db);
   // Seed two canonical tags to satisfy FK.

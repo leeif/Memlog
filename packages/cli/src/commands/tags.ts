@@ -1,4 +1,4 @@
-import { TagsListResponseSchema } from "@memoryforhuman/daemon";
+import { TagsListResponseSchema } from "@memlog/daemon";
 import type { CliIO } from "./ingest.js";
 
 export async function tagsCommand(rest: string[], io: CliIO): Promise<number> {

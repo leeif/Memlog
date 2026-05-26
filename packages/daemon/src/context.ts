@@ -1,5 +1,5 @@
-import { openMemoryDb, JobRepo, TagRepo, TagEdgeRepo, type EmbeddingConfig } from "@memoryforhuman/storage";
-import { Scheduler, InProcessJobWorker, SqliteJobQueue, CONSOLIDATION_JOB_TYPES, REPORT_JOB_TYPES } from "@memoryforhuman/memory";
+import { openMemoryDb, JobRepo, TagRepo, TagEdgeRepo, type EmbeddingConfig } from "@memlog/storage";
+import { Scheduler, InProcessJobWorker, SqliteJobQueue, CONSOLIDATION_JOB_TYPES, REPORT_JOB_TYPES } from "@memlog/memory";
 import type { DaemonContext, DaemonLifecycleStatus } from "./routes/types.js";
 
 export interface DaemonHandles {

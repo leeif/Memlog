@@ -6,7 +6,7 @@ import { createDaemonServer } from "../src/server.js";
 
 describe("daemon lifecycle", () => {
   it("healthz reports running, then stopped after close", async () => {
-    const appDir = mkdtempSync(join(tmpdir(), "mfh-lifecycle-"));
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-lifecycle-"));
     try {
       const server = createDaemonServer({ appDir, embedding: { enable: false } });
       const start = await server.inject({ method: "GET", url: "/v2/healthz" });

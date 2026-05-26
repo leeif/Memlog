@@ -1,5 +1,5 @@
-import type { Fragment } from "@memoryforhuman/core";
-import type { FragmentRepo } from "@memoryforhuman/storage";
+import type { Fragment } from "@memlog/core";
+import type { FragmentRepo } from "@memlog/storage";
 
 export interface RecallEmbeddingIndex {
   searchTopK(args: {

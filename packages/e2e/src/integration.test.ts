@@ -19,10 +19,10 @@ import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { createDaemonServer } from "@memoryforhuman/daemon";
-import type { DaemonContext } from "@memoryforhuman/daemon";
+import { createDaemonServer } from "@memlog/daemon";
+import type { DaemonContext } from "@memlog/daemon";
 
-import { FakeEmbeddingProvider } from "@memoryforhuman/embedding";
+import { FakeEmbeddingProvider } from "@memlog/embedding";
 import {
   AccessLogRepo,
   ActivityRepo,
@@ -32,7 +32,7 @@ import {
   TagRepo,
   openMemoryDb,
   type MemoryDbHandle,
-} from "@memoryforhuman/storage";
+} from "@memlog/storage";
 import {
   StructuredLLMClient,
   type StructuredLLMProvider,
@@ -41,7 +41,7 @@ import {
   retrieve,
   runNpmiRecompute,
   SqliteJobQueue,
-} from "@memoryforhuman/memory";
+} from "@memlog/memory";
 
 import { ingestCommand } from "../../cli/src/commands/ingest.js";
 import { recallCommand } from "../../cli/src/commands/recall.js";
@@ -101,7 +101,7 @@ let baseUrl: string;
 const counter = { i: 0 };
 
 beforeAll(async () => {
-  appDir = mkdtempSync(join(tmpdir(), "mfh-e2e-int-"));
+  appDir = mkdtempSync(join(tmpdir(), "memlog-e2e-int-"));
   handle = openMemoryDb({ appDir, embedding: { enable: false } });
 
   const fragmentRepo = new FragmentRepo(handle.db);

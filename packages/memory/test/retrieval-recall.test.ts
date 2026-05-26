@@ -3,14 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ulid } from "ulid";
-import { EMBEDDING_DIM } from "@memoryforhuman/embedding";
-import type { Fragment, FragmentId } from "@memoryforhuman/core";
+import { EMBEDDING_DIM } from "@memlog/embedding";
+import type { Fragment, FragmentId } from "@memlog/core";
 import {
   FragmentRepo,
   TagRepo,
   openMemoryDb,
   type MemoryDbHandle,
-} from "@memoryforhuman/storage";
+} from "@memlog/storage";
 import { recall, type RecallEmbeddingIndex } from "../src/retrieval/recall.js";
 
 let tmpRoot: string;
@@ -19,7 +19,7 @@ let fragmentRepo: FragmentRepo;
 let tagRepo: TagRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-rc-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-rc-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   fragmentRepo = new FragmentRepo(handle.db);
   tagRepo = new TagRepo(handle.db);

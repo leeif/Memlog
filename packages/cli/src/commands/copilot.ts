@@ -36,7 +36,7 @@ export async function fetchCopilotModels(accessToken: string): Promise<CopilotMo
       headers: {
         Authorization: `Bearer ${accessToken}`,
         Accept: "application/json",
-        "User-Agent": "memoryforhuman/0.0.0",
+        "User-Agent": "memlog/0.0.0",
       },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });

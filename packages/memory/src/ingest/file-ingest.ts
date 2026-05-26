@@ -3,7 +3,7 @@ import type {
   FileProvenance,
   Fragment,
   FragmentId,
-} from "@memoryforhuman/core/domain/index.js";
+} from "@memlog/core/domain/index.js";
 import { canonicalizeTags } from "./canonicalize.js";
 import { chunkFile, type CodeLang, type FileType } from "./chunk-file.js";
 import { updateCoOccurrenceOnInsert } from "./co-occurrence.js";

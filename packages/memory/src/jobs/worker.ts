@@ -1,4 +1,4 @@
-import type { JobRepo, JobRow } from "@memoryforhuman/storage";
+import type { JobRepo, JobRow } from "@memlog/storage";
 import type { EnqueueJobArgs, JobQueue } from "./types.js";
 
 export class SqliteJobQueue implements JobQueue {

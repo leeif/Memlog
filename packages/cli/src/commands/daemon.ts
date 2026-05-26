@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { startDaemonServer } from "@memoryforhuman/daemon/server.js";
+import { startDaemonServer } from "@memlog/daemon/server.js";
 
 export interface StartDaemonResult {
   ok: boolean;
@@ -47,8 +47,8 @@ const STATUS_TIMEOUT_MS = 1_000;
 
 export function resolveDaemonConnection(env: Record<string, string | undefined> = process.env): Required<DaemonConnectionOptions> {
   return {
-    host: env.MEMORYFORHUMAN_DAEMON_HOST ?? DAEMON_HOST,
-    port: readPort(env.MEMORYFORHUMAN_DAEMON_PORT) ?? DAEMON_PORT,
+    host: env.MEMLOG_DAEMON_HOST ?? DAEMON_HOST,
+    port: readPort(env.MEMLOG_DAEMON_PORT) ?? DAEMON_PORT,
   };
 }
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { StructuredLLMClient } from "@memoryforhuman/llm/client.js";
-import { CanonicalTagNameSchema } from "@memoryforhuman/core";
+import { StructuredLLMClient } from "@memlog/llm/client.js";
+import { CanonicalTagNameSchema } from "@memlog/core";
 
 const TagExtractionSchema = z.object({
   tags: z.array(CanonicalTagNameSchema).min(1).max(32),

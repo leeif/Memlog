@@ -4,7 +4,7 @@ import {
   getSupportedAdapters,
   installHooks,
   type SourceId,
-} from "@memoryforhuman/adapters";
+} from "@memlog/adapters";
 
 export interface HooksInstallResult {
   ok: boolean;
@@ -70,7 +70,7 @@ export async function runHooksInstallCommand(options: {
     return { ok: false, error: "requires_tty" };
   }
 
-  clack.intro("memoryforhuman hooks install");
+  clack.intro("memlog hooks install");
 
   const adapters = getSupportedAdapters();
   const detections = await Promise.all(

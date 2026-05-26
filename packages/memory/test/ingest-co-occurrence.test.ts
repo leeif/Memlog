@@ -7,7 +7,7 @@ import {
   TagRepo,
   openMemoryDb,
   type MemoryDbHandle,
-} from "@memoryforhuman/storage";
+} from "@memlog/storage";
 import { updateCoOccurrenceOnInsert } from "../src/ingest/co-occurrence.js";
 
 let tmpRoot: string;
@@ -16,7 +16,7 @@ let tagRepo: TagRepo;
 let edgeRepo: TagEdgeRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-cooc-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-cooc-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagRepo = new TagRepo(handle.db);
   edgeRepo = new TagEdgeRepo(handle.db);

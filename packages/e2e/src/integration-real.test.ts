@@ -10,12 +10,12 @@
  *
  * Gated by env vars so CI doesn't pay the API / model-download cost:
  *
- *   MFH_E2E_REAL=1                  # opt-in switch
- *   MFH_E2E_LLM_MODEL=openai/gpt-4o-mini   # any ai-sdk model id
+ *   MEMLOG_E2E_REAL=1                  # opt-in switch
+ *   MEMLOG_E2E_LLM_MODEL=openai/gpt-4o-mini   # any ai-sdk model id
  *   OPENAI_API_KEY=sk-...           # whatever the chosen provider needs
- *   MFH_E2E_EMBEDDING_MODEL=Xenova/bge-base-en-v1.5   # optional override
+ *   MEMLOG_E2E_EMBEDDING_MODEL=Xenova/bge-base-en-v1.5   # optional override
  *
- * If `MFH_E2E_REAL` is not set, this suite is skipped — `pnpm test` stays
+ * If `MEMLOG_E2E_REAL` is not set, this suite is skipped — `pnpm test` stays
  * fast and hermetic.
  */
 
@@ -25,12 +25,12 @@ import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { createDaemonServer } from "@memoryforhuman/daemon";
-import type { DaemonContext } from "@memoryforhuman/daemon";
+import { createDaemonServer } from "@memlog/daemon";
+import type { DaemonContext } from "@memlog/daemon";
 
 import {
   TransformersEmbeddingProvider,
-} from "@memoryforhuman/embedding";
+} from "@memlog/embedding";
 import {
   AccessLogRepo,
   ActivityRepo,
@@ -40,7 +40,7 @@ import {
   TagRepo,
   openMemoryDb,
   type MemoryDbHandle,
-} from "@memoryforhuman/storage";
+} from "@memlog/storage";
 import {
   createAiSdkStructuredLLMClient,
   ingestConversationTurn,
@@ -49,7 +49,7 @@ import {
   runNpmiRecompute,
   SqliteJobQueue,
   type StructuredLLMClient,
-} from "@memoryforhuman/memory";
+} from "@memlog/memory";
 
 import { ingestCommand } from "../../cli/src/commands/ingest.js";
 import { recallCommand } from "../../cli/src/commands/recall.js";
@@ -58,10 +58,10 @@ import { jobsCommand } from "../../cli/src/commands/jobs.js";
 
 // ---------- gate ----------
 
-const REAL = process.env.MFH_E2E_REAL === "1";
-const LLM_MODEL = process.env.MFH_E2E_LLM_MODEL ?? "openai/gpt-4o-mini";
+const REAL = process.env.MEMLOG_E2E_REAL === "1";
+const LLM_MODEL = process.env.MEMLOG_E2E_LLM_MODEL ?? "openai/gpt-4o-mini";
 const EMBED_MODEL =
-  process.env.MFH_E2E_EMBEDDING_MODEL ?? "Xenova/bge-base-en-v1.5"; // dim 768, fits MAX_EMBEDDING_DIM
+  process.env.MEMLOG_E2E_EMBEDDING_MODEL ?? "Xenova/bge-base-en-v1.5"; // dim 768, fits MAX_EMBEDDING_DIM
 
 // ---------- helpers ----------
 
@@ -90,7 +90,7 @@ const counter = { i: 0 };
 beforeAll(async () => {
   if (!REAL) return;
 
-  appDir = mkdtempSync(join(tmpdir(), "mfh-e2e-real-"));
+  appDir = mkdtempSync(join(tmpdir(), "memlog-e2e-real-"));
 
   // Real DB with sqlite-vec extension + vec0 ANN table.
   // We're using the local transformers provider, so we tell the DB layer

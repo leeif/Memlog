@@ -7,7 +7,7 @@ import {
   TagRepo,
   openMemoryDb,
   type MemoryDbHandle,
-} from "@memoryforhuman/storage";
+} from "@memlog/storage";
 import { expandTags } from "../src/retrieval/tag-expand.js";
 
 let tmpRoot: string;
@@ -16,7 +16,7 @@ let tagRepo: TagRepo;
 let tagEdgeRepo: TagEdgeRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-te-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-te-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagRepo = new TagRepo(handle.db);
   tagEdgeRepo = new TagEdgeRepo(handle.db);

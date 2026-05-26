@@ -18,7 +18,7 @@ function makeFetch(response: unknown, status = 200) {
 
 describe("P3V22 — memo recall", () => {
   it("AC-P3V22.3: -k 3 posts with k=3 and prints rows", async () => {
-    const appDir = mkdtempSync(join(tmpdir(), "mfh-cli-"));
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-cli-"));
     let out = "";
     const fetchMock = makeFetch({
       fragments: [
@@ -28,7 +28,7 @@ describe("P3V22 — memo recall", () => {
       ],
     });
     const code = await main(["recall", "rust", "async", "-k", "3", "--app-dir", appDir], {
-      env: { MEMORYFORHUMAN_APP_DIR: appDir },
+      env: { MEMLOG_APP_DIR: appDir },
       stdout: { write: (s) => { out += s; return true; } },
       stderr: { write: () => true },
       fetch: fetchMock.fetch,
@@ -41,14 +41,14 @@ describe("P3V22 — memo recall", () => {
   });
 
   it("AC-P3V22.4: --debug prints reasoning + tags", async () => {
-    const appDir = mkdtempSync(join(tmpdir(), "mfh-cli-"));
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-cli-"));
     let out = "";
     const fetchMock = makeFetch({
       fragments: [],
       debug: { reasoning: "because", expandedTags: ["a", "b"] },
     });
     const code = await main(["recall", "q", "--debug", "--app-dir", appDir], {
-      env: { MEMORYFORHUMAN_APP_DIR: appDir },
+      env: { MEMLOG_APP_DIR: appDir },
       stdout: { write: (s) => { out += s; return true; } },
       stderr: { write: () => true },
       fetch: fetchMock.fetch,

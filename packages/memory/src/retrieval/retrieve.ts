@@ -1,5 +1,5 @@
-import type { TagRepo, FragmentRepo, AccessLogRepo, ActivityRepo, TagEdgeRepo } from "@memoryforhuman/storage";
-import type { EmbeddingProvider } from "@memoryforhuman/embedding";
+import type { TagRepo, FragmentRepo, AccessLogRepo, ActivityRepo, TagEdgeRepo } from "@memlog/storage";
+import type { EmbeddingProvider } from "@memlog/embedding";
 import * as parseQueryMod from "./query-parse.js";
 import * as expandTagsMod from "./tag-expand.js";
 import * as recallMod from "./recall.js";

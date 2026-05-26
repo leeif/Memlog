@@ -1,5 +1,5 @@
 {
-  "name": "@memoryforhuman/daemon",
+  "name": "@memlog/daemon",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,11 +10,11 @@
     "./*": "./src/*"
   },
   "dependencies": {
-    "@memoryforhuman/core": "workspace:*",
-    "@memoryforhuman/embedding": "workspace:*",
-    "@memoryforhuman/llm": "workspace:*",
-    "@memoryforhuman/memory": "workspace:*",
-    "@memoryforhuman/storage": "workspace:*",
+    "@memlog/core": "workspace:*",
+    "@memlog/embedding": "workspace:*",
+    "@memlog/llm": "workspace:*",
+    "@memlog/memory": "workspace:*",
+    "@memlog/storage": "workspace:*",
     "fastify": "^5.6.2",
     "zod": "^4.0.0"
   }

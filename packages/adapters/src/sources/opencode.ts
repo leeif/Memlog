@@ -6,10 +6,10 @@ import type { HookAdapter } from "../index.js";
 
 const SOURCE = "opencode" as const;
 const DISPLAY_NAME = "OpenCode";
-const PLUGIN_FILENAME = "memoryforhuman.ts";
-const MANAGED_MARKER = "memoryforhuman managed plugin";
+const PLUGIN_FILENAME = "memlog.ts";
+const MANAGED_MARKER = "memlog managed plugin";
 const PLUGIN_TEMPLATE_PATHS = [
-  fileURLToPath(new URL("../static/opencode/memoryforhuman.ts", import.meta.url)),
+  fileURLToPath(new URL("../static/opencode/memlog.ts", import.meta.url)),
 ];
 
 export const opencodeAdapter: HookAdapter = {
@@ -105,7 +105,7 @@ function opencodeConfigPath(configDir: string): string {
 }
 
 async function renderPluginFile(cliBinPath?: string): Promise<string> {
-  const runner = cliBinPath ? `node ${JSON.stringify(cliBinPath)}` : "memoryforhuman";
+  const runner = cliBinPath ? `node ${JSON.stringify(cliBinPath)}` : "memlog";
   const template = await readPluginTemplate();
   return template.replace("{{RUNNER}}", runner);
 }

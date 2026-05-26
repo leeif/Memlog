@@ -1,18 +1,18 @@
 import type { Database } from "better-sqlite3";
 import { ulid } from "ulid";
-import type { EmbeddingProvider } from "@memoryforhuman/embedding";
+import type { EmbeddingProvider } from "@memlog/embedding";
 import type {
   ConversationProvenance,
   Fragment,
   FragmentId,
   TagNamespace,
-} from "@memoryforhuman/core/domain/index.js";
-import type { StructuredLLMClient } from "@memoryforhuman/llm/client.js";
-import type { ActivityRepo } from "@memoryforhuman/storage/repos/activity-repo.js";
-import type { EmbeddingIndex } from "@memoryforhuman/storage/repos/embedding-index.js";
-import type { FragmentRepo } from "@memoryforhuman/storage/repos/fragment-repo.js";
-import type { TagEdgeRepo } from "@memoryforhuman/storage/repos/tag-edge-repo.js";
-import type { TagRepo } from "@memoryforhuman/storage/repos/tag-repo.js";
+} from "@memlog/core/domain/index.js";
+import type { StructuredLLMClient } from "@memlog/llm/client.js";
+import type { ActivityRepo } from "@memlog/storage/repos/activity-repo.js";
+import type { EmbeddingIndex } from "@memlog/storage/repos/embedding-index.js";
+import type { FragmentRepo } from "@memlog/storage/repos/fragment-repo.js";
+import type { TagEdgeRepo } from "@memlog/storage/repos/tag-edge-repo.js";
+import type { TagRepo } from "@memlog/storage/repos/tag-repo.js";
 import { canonicalizeTags, type CanonicalEmbeddingEntry } from "./canonicalize.js";
 import { updateCoOccurrenceOnInsert } from "./co-occurrence.js";
 import { extractOccurredAt } from "./occurred-at.js";

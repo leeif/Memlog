@@ -6,7 +6,7 @@ import {
   type Fragment,
   type FragmentId,
   type FragmentStatus,
-} from "@memoryforhuman/core";
+} from "@memlog/core";
 
 function rowToFragment(row: Record<string, unknown>): Fragment {
   const embedding = row.embedding;

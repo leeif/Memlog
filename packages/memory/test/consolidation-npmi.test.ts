@@ -8,7 +8,7 @@ import {
   TagRepo,
   openMemoryDb,
   type MemoryDbHandle,
-} from "@memoryforhuman/storage";
+} from "@memlog/storage";
 import { runNpmiRecompute } from "../src/consolidation/npmi-recompute.js";
 
 let tmpRoot: string;
@@ -18,7 +18,7 @@ let tagEdgeRepo: TagEdgeRepo;
 let fragmentRepo: FragmentRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-npmi-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-npmi-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagRepo = new TagRepo(handle.db);
   tagEdgeRepo = new TagEdgeRepo(handle.db);

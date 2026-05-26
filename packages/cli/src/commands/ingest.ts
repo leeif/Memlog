@@ -4,7 +4,7 @@ import {
   IngestResponseSchema,
   type IngestConversationRequest,
   type IngestFileRequest,
-} from "@memoryforhuman/daemon";
+} from "@memlog/daemon";
 
 export interface CliIO {
   stdin?: Readable;

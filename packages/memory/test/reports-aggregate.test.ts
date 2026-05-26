@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMBEDDING_DIM } from "@memoryforhuman/embedding";
+import { EMBEDDING_DIM } from "@memlog/embedding";
 import {
   AccessLogRepo,
   ActivityRepo,
@@ -10,8 +10,8 @@ import {
   TagRepo,
   openMemoryDb,
   type MemoryDbHandle,
-} from "@memoryforhuman/storage";
-import type { Fragment, FragmentId } from "@memoryforhuman/core";
+} from "@memlog/storage";
+import type { Fragment, FragmentId } from "@memlog/core";
 import { aggregateReportData } from "../src/reports/aggregate.js";
 
 let tmpRoot: string;
@@ -22,7 +22,7 @@ let tagRepo: TagRepo;
 let activityRepo: ActivityRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-rep-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-rep-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   fragmentRepo = new FragmentRepo(handle.db);
   accessLogRepo = new AccessLogRepo(handle.db);

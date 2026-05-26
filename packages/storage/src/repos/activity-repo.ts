@@ -3,7 +3,7 @@ import {
   IsoDateSchema,
   TagActivitySchema,
   type TagActivity,
-} from "@memoryforhuman/core";
+} from "@memlog/core";
 
 function rowToActivity(row: Record<string, unknown>): TagActivity {
   return TagActivitySchema.parse({

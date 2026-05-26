@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { StructuredLLMClient, type StructuredLLMProvider } from "@memoryforhuman/llm/client.js";
+import { StructuredLLMClient, type StructuredLLMProvider } from "@memlog/llm/client.js";
 import { extractTagsFromText } from "../src/ingest/tag-extractor.js";
 
 function stubLLM(text: string): StructuredLLMClient {

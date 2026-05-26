@@ -4,8 +4,8 @@ import type {
   ActivityRepo,
   FragmentRepo,
   TagRepo,
-} from "@memoryforhuman/storage";
-import type { Fragment } from "@memoryforhuman/core";
+} from "@memlog/storage";
+import type { Fragment } from "@memlog/core";
 
 export type ReportPeriod = "daily" | "weekly";
 

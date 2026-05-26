@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { StructuredLLMClient } from "@memoryforhuman/llm/client.js";
+import { StructuredLLMClient } from "@memlog/llm/client.js";
 
 const SplitSchema = z.object({
   fragments: z.array(z.object({ text: z.string().min(1) })).min(1).max(20),

@@ -9,7 +9,7 @@ let handle: MemoryDbHandle;
 let repo: JobRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-jobs-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-jobs-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   repo = new JobRepo(handle.db);
 });

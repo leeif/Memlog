@@ -1,4 +1,4 @@
-import { RetrieveResponseSchema, type RetrieveRequest } from "@memoryforhuman/daemon";
+import { RetrieveResponseSchema, type RetrieveRequest } from "@memlog/daemon";
 import type { CliIO } from "./ingest.js";
 
 export async function recallCommand(rest: string[], io: CliIO): Promise<number> {

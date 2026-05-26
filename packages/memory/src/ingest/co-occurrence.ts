@@ -1,4 +1,4 @@
-import type { TagEdgeRepo } from "@memoryforhuman/storage/repos/tag-edge-repo.js";
+import type { TagEdgeRepo } from "@memlog/storage/repos/tag-edge-repo.js";
 
 export interface UpdateCoOccurrenceArgs {
   readonly tagIds: readonly number[];

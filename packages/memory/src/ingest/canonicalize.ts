@@ -1,7 +1,7 @@
-import type { CanonicalTag, TagNamespace } from "@memoryforhuman/core";
-import { CanonicalTagNameSchema } from "@memoryforhuman/core";
-import type { EmbeddingProvider } from "@memoryforhuman/embedding";
-import type { TagRepo } from "@memoryforhuman/storage";
+import type { CanonicalTag, TagNamespace } from "@memlog/core";
+import { CanonicalTagNameSchema } from "@memlog/core";
+import type { EmbeddingProvider } from "@memlog/embedding";
+import type { TagRepo } from "@memlog/storage";
 
 const GENERIC_STOPLIST = new Set([
   "code",

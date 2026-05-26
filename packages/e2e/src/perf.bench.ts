@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { FakeEmbeddingProvider } from "@memoryforhuman/embedding";
+import { FakeEmbeddingProvider } from "@memlog/embedding";
 
 const runPerf = process.env.MEMO_RUN_PERF === "1";
 const runRemote =
@@ -19,7 +19,7 @@ describe("P3V24 — perf benchmark", () => {
   it.skipIf(!runPerf)(
     "AC-P3V24.4/6: deterministic perf within thresholds",
     async () => {
-      const appDir = mkdtempSync(join(tmpdir(), "mfh-perf-"));
+      const appDir = mkdtempSync(join(tmpdir(), "memlog-perf-"));
       const provider = new FakeEmbeddingProvider();
       const fragments = Array.from({ length: 1000 }, (_, i) => `synthetic fragment ${i}`);
       const ingestTimings: number[] = [];

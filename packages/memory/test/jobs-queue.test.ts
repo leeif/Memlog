@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FragmentRepo, JobRepo, openMemoryDb, type MemoryDbHandle } from "@memoryforhuman/storage";
-import { FragmentSchema, type Fragment } from "@memoryforhuman/core";
+import { FragmentRepo, JobRepo, openMemoryDb, type MemoryDbHandle } from "@memlog/storage";
+import { FragmentSchema, type Fragment } from "@memlog/core";
 import { ulid } from "ulid";
 import { SqliteJobQueue } from "../src/jobs/worker.js";
 import { trustRecomputeHandler } from "../src/jobs/trust-job.js";
@@ -41,7 +41,7 @@ function makeFragment(overrides: Partial<Fragment> = {}): Fragment {
 }
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-trustjob-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-trustjob-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   jobRepo = new JobRepo(handle.db);
   fragmentRepo = new FragmentRepo(handle.db);

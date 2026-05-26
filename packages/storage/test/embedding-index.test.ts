@@ -28,7 +28,7 @@ let tmpRoot: string;
 let handle: MemoryDbHandle;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-v26-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-v26-"));
 });
 
 afterEach(() => {

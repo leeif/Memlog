@@ -13,7 +13,7 @@ import {
 } from "../src/model-config.js";
 
 async function createTempAppDir(): Promise<string> {
-  return mkdtemp(join(tmpdir(), "memoryforhuman-models-"));
+  return mkdtemp(join(tmpdir(), "memlog-models-"));
 }
 
 async function fileExists(path: string): Promise<boolean> {

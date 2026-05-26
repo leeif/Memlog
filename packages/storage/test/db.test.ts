@@ -7,7 +7,7 @@ import { openMemoryDb } from "../src/index.js";
 let tmpRoot: string;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-db-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-db-"));
 });
 
 afterEach(() => {

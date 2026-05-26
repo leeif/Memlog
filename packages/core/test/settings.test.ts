@@ -15,7 +15,7 @@ describe("settings module", () => {
   let appDir: string;
 
   beforeEach(() => {
-    appDir = mkdtempSync(join(tmpdir(), "mfh-settings-"));
+    appDir = mkdtempSync(join(tmpdir(), "memlog-settings-"));
   });
 
   afterEach(() => {

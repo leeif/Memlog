@@ -1,4 +1,4 @@
-import { ReportResponseSchema } from "@memoryforhuman/daemon";
+import { ReportResponseSchema } from "@memlog/daemon";
 import type { CliIO } from "./ingest.js";
 
 function isoWeekFromDate(iso: string): string {

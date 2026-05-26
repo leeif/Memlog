@@ -2,13 +2,13 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FakeEmbeddingProvider, EMBEDDING_DIM } from "@memoryforhuman/embedding";
+import { FakeEmbeddingProvider, EMBEDDING_DIM } from "@memlog/embedding";
 import {
   TagEdgeRepo,
   TagRepo,
   openMemoryDb,
   type MemoryDbHandle,
-} from "@memoryforhuman/storage";
+} from "@memlog/storage";
 import { runTagMerge } from "../src/consolidation/tag-merge.js";
 
 let tmpRoot: string;
@@ -18,7 +18,7 @@ let tagEdgeRepo: TagEdgeRepo;
 let embed: FakeEmbeddingProvider;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-merge-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-merge-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagRepo = new TagRepo(handle.db);
   tagEdgeRepo = new TagEdgeRepo(handle.db);

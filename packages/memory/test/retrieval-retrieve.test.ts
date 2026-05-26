@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ulid } from "ulid";
-import { EMBEDDING_DIM, type EmbeddingProvider } from "@memoryforhuman/embedding";
-import type { Fragment, FragmentId } from "@memoryforhuman/core";
+import { EMBEDDING_DIM, type EmbeddingProvider } from "@memlog/embedding";
+import type { Fragment, FragmentId } from "@memlog/core";
 import {
   AccessLogRepo,
   ActivityRepo,
@@ -13,7 +13,7 @@ import {
   TagRepo,
   openMemoryDb,
   type MemoryDbHandle,
-} from "@memoryforhuman/storage";
+} from "@memlog/storage";
 import { retrieve } from "../src/retrieval/retrieve.js";
 import * as parseQueryMod from "../src/retrieval/query-parse.js";
 import * as expandTagsMod from "../src/retrieval/tag-expand.js";
@@ -31,7 +31,7 @@ let accessLogRepo: AccessLogRepo;
 let activityRepo: ActivityRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-rt-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-rt-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   fragmentRepo = new FragmentRepo(handle.db);
   tagRepo = new TagRepo(handle.db);

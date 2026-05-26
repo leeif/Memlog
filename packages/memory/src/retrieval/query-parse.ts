@@ -1,6 +1,6 @@
-import type { EmbeddingProvider } from "@memoryforhuman/embedding";
-import type { TagRepo } from "@memoryforhuman/storage";
-import type { TagNamespace } from "@memoryforhuman/core";
+import type { EmbeddingProvider } from "@memlog/embedding";
+import type { TagRepo } from "@memlog/storage";
+import type { TagNamespace } from "@memlog/core";
 import { canonicalizeTags } from "../ingest/canonicalize.js";
 
 export type QueryTagLlm = (text: string) => Promise<readonly string[]>;

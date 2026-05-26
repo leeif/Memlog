@@ -14,7 +14,7 @@ let edgeRepo: TagEdgeRepo;
 let tagIds: number[];
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-edge-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-edge-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagRepo = new TagRepo(handle.db);
   edgeRepo = new TagEdgeRepo(handle.db);

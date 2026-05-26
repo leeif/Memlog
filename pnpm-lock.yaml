@@ -51,7 +51,7 @@ importers:
 
   packages/adapters:
     dependencies:
-      '@memoryforhuman/core':
+      '@memlog/core':
         specifier: workspace:*
         version: link:../core
 
@@ -60,22 +60,22 @@ importers:
       '@clack/prompts':
         specifier: ^0.11.0
         version: 0.11.0
-      '@memoryforhuman/adapters':
+      '@memlog/adapters':
         specifier: workspace:*
         version: link:../adapters
-      '@memoryforhuman/core':
+      '@memlog/core':
         specifier: workspace:*
         version: link:../core
-      '@memoryforhuman/daemon':
+      '@memlog/daemon':
         specifier: workspace:*
         version: link:../daemon
-      '@memoryforhuman/llm':
+      '@memlog/llm':
         specifier: workspace:*
         version: link:../llm
-      '@memoryforhuman/memory':
+      '@memlog/memory':
         specifier: workspace:*
         version: link:../memory
-      '@memoryforhuman/storage':
+      '@memlog/storage':
         specifier: workspace:*
         version: link:../storage
       better-sqlite3:
@@ -105,19 +105,19 @@ importers:
 
   packages/daemon:
     dependencies:
-      '@memoryforhuman/core':
+      '@memlog/core':
         specifier: workspace:*
         version: link:../core
-      '@memoryforhuman/embedding':
+      '@memlog/embedding':
         specifier: workspace:*
         version: link:../embedding
-      '@memoryforhuman/llm':
+      '@memlog/llm':
         specifier: workspace:*
         version: link:../llm
-      '@memoryforhuman/memory':
+      '@memlog/memory':
         specifier: workspace:*
         version: link:../memory
-      '@memoryforhuman/storage':
+      '@memlog/storage':
         specifier: workspace:*
         version: link:../storage
       fastify:
@@ -129,28 +129,28 @@ importers:
 
   packages/e2e:
     dependencies:
-      '@memoryforhuman/daemon':
+      '@memlog/daemon':
         specifier: workspace:*
         version: link:../daemon
-      '@memoryforhuman/embedding':
+      '@memlog/embedding':
         specifier: workspace:*
         version: link:../embedding
-      '@memoryforhuman/llm':
+      '@memlog/llm':
         specifier: workspace:*
         version: link:../llm
-      '@memoryforhuman/memory':
+      '@memlog/memory':
         specifier: workspace:*
         version: link:../memory
-      '@memoryforhuman/storage':
+      '@memlog/storage':
         specifier: workspace:*
         version: link:../storage
-      memoryforhuman:
+      memlog:
         specifier: workspace:*
         version: link:../cli
 
   packages/embedding:
     dependencies:
-      '@memoryforhuman/storage':
+      '@memlog/storage':
         specifier: workspace:*
         version: link:../storage
       '@xenova/transformers':
@@ -159,7 +159,7 @@ importers:
 
   packages/llm:
     dependencies:
-      '@memoryforhuman/core':
+      '@memlog/core':
         specifier: workspace:*
         version: link:../core
 
@@ -168,16 +168,16 @@ importers:
       '@js-temporal/polyfill':
         specifier: ^0.5.1
         version: 0.5.1
-      '@memoryforhuman/core':
+      '@memlog/core':
         specifier: workspace:*
         version: link:../core
-      '@memoryforhuman/embedding':
+      '@memlog/embedding':
         specifier: workspace:*
         version: link:../embedding
-      '@memoryforhuman/llm':
+      '@memlog/llm':
         specifier: workspace:*
         version: link:../llm
-      '@memoryforhuman/storage':
+      '@memlog/storage':
         specifier: workspace:*
         version: link:../storage
       ulid:
@@ -186,7 +186,7 @@ importers:
 
   packages/storage:
     dependencies:
-      '@memoryforhuman/core':
+      '@memlog/core':
         specifier: workspace:*
         version: link:../core
       better-sqlite3:

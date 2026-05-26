@@ -7,7 +7,7 @@ import { isoWeekFromDate } from "../src/commands/report.js";
 
 describe("P3V22 — memo report", () => {
   it("AC-P3V22.6: daily writes markdown verbatim", async () => {
-    const appDir = mkdtempSync(join(tmpdir(), "mfh-cli-"));
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-cli-"));
     let out = "";
     let url = "";
     const f: typeof fetch = async (input) => {
@@ -18,7 +18,7 @@ describe("P3V22 — memo report", () => {
       );
     };
     const code = await main(["report", "--daily", "--date", "2026-05-25", "--app-dir", appDir], {
-      env: { MEMORYFORHUMAN_APP_DIR: appDir },
+      env: { MEMLOG_APP_DIR: appDir },
       stdout: { write: (s) => { out += s; return true; } },
       stderr: { write: () => true },
       fetch: f,
@@ -33,7 +33,7 @@ describe("P3V22 — memo report", () => {
   it("AC-P3V22.7: weekly resolves to ISO week", async () => {
     expect(isoWeekFromDate("2026-05-25")).toBe("2026-W22");
     // (Note: the plan example says 2026-W21 but it may be off by one — verify the function.)
-    const appDir = mkdtempSync(join(tmpdir(), "mfh-cli-"));
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-cli-"));
     let url = "";
     const f: typeof fetch = async (input) => {
       url = typeof input === "string" ? input : (input as URL).toString();
@@ -42,7 +42,7 @@ describe("P3V22 — memo report", () => {
       });
     };
     await main(["report", "--weekly", "--date", "2026-05-25", "--app-dir", appDir], {
-      env: { MEMORYFORHUMAN_APP_DIR: appDir },
+      env: { MEMLOG_APP_DIR: appDir },
       stdout: { write: () => true },
       stderr: { write: () => true },
       fetch: f,

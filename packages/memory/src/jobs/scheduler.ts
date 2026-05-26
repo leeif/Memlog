@@ -1,5 +1,5 @@
 import { Temporal } from "@js-temporal/polyfill";
-import type { JobRepo } from "@memoryforhuman/storage";
+import type { JobRepo } from "@memlog/storage";
 
 export type SchedulerTimer = ReturnType<typeof setTimeout>;
 

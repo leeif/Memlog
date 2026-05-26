@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { FragmentRepo, TagRepo, openMemoryDb, type MemoryDbHandle } from "../src/index.js";
-import type { Fragment } from "@memoryforhuman/core";
+import type { Fragment } from "@memlog/core";
 
 const ISO = "2026-05-25T10:00:00Z";
 
@@ -44,7 +44,7 @@ let repo: FragmentRepo;
 let tagRepo: TagRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-fragrepo-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-fragrepo-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   repo = new FragmentRepo(handle.db);
   tagRepo = new TagRepo(handle.db);

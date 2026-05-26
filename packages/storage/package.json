@@ -1,5 +1,5 @@
 {
-  "name": "@memoryforhuman/storage",
+  "name": "@memlog/storage",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "./*": "./src/*"
   },
   "dependencies": {
-    "@memoryforhuman/core": "workspace:*",
+    "@memlog/core": "workspace:*",
     "better-sqlite3": "^11.10.0",
     "sqlite-vec": "0.1.9"
   },

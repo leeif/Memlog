@@ -1,7 +1,7 @@
 import * as clack from "@clack/prompts";
 
-import { updateSettings } from "@memoryforhuman/core/settings.js";
-import { configureSummaryModel } from "@memoryforhuman/llm/model-config.js";
+import { updateSettings } from "@memlog/core/settings.js";
+import { configureSummaryModel } from "@memlog/llm/model-config.js";
 import { saveAuth } from "./auth.js";
 import { CopilotModelsError, fetchCopilotModels } from "./copilot.js";
 
@@ -37,7 +37,7 @@ export async function runModelsCommand(options: {
     return { ok: false, error: "requires_tty" };
   }
 
-  clack.intro("memoryforhuman models");
+  clack.intro("memlog models");
 
   // --- Step 1: Configure LLM (summary) provider via GitHub Copilot OAuth ---
   const provider = await clack.select({

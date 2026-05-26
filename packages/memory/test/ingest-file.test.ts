@@ -4,11 +4,11 @@ import { join } from "node:path";
 import BetterSqlite3 from "better-sqlite3";
 import * as sqliteVec from "sqlite-vec";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FakeEmbeddingProvider } from "@memoryforhuman/embedding";
+import { FakeEmbeddingProvider } from "@memlog/embedding";
 import {
   StructuredLLMClient,
   type StructuredLLMProvider,
-} from "@memoryforhuman/llm/client.js";
+} from "@memlog/llm/client.js";
 import {
   ActivityRepo,
   FragmentRepo,
@@ -16,7 +16,7 @@ import {
   TagRepo,
   openMemoryDb,
   type MemoryDbHandle,
-} from "@memoryforhuman/storage";
+} from "@memlog/storage";
 import { ingestFile } from "../src/ingest/file-ingest.js";
 import type { JobQueue, EnqueueJobArgs } from "../src/jobs/types.js";
 
@@ -60,7 +60,7 @@ let tmpRoot: string;
 let handle: MemoryDbHandle;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-file-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-file-"));
 });
 
 afterEach(() => {

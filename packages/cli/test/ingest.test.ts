@@ -42,14 +42,14 @@ function makeIO() {
 
 describe("P3V22 — memo ingest", () => {
   it("AC-P3V22.1: --stdin posts to /v2/ingest/conversation", async () => {
-    const appDir = mkdtempSync(join(tmpdir(), "mfh-cli-"));
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-cli-"));
     const io = makeIO();
     const fetchMock = makeFetch({
       fragments: [{ id: "f1", contentSummary: "x", tagIds: [1, 2] }],
     });
     const stdin = Readable.from(["hello world"]);
     const code = await main(["ingest", "--source", "manual", "--stdin", "--app-dir", appDir], {
-      env: { MEMORYFORHUMAN_APP_DIR: appDir },
+      env: { MEMLOG_APP_DIR: appDir },
       stdin,
       stdout: io.stdout,
       stderr: io.stderr,
@@ -63,7 +63,7 @@ describe("P3V22 — memo ingest", () => {
   });
 
   it("AC-P3V22.2: --file posts to /v2/ingest/file", async () => {
-    const appDir = mkdtempSync(join(tmpdir(), "mfh-cli-"));
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-cli-"));
     const filePath = join(appDir, "note.md");
     writeFileSync(filePath, "hello");
     const io = makeIO();
@@ -71,7 +71,7 @@ describe("P3V22 — memo ingest", () => {
       fragments: [{ id: "ff1", contentSummary: "y", tagIds: [3] }],
     });
     const code = await main(["ingest", "--source", "notes", "--file", filePath, "--app-dir", appDir], {
-      env: { MEMORYFORHUMAN_APP_DIR: appDir },
+      env: { MEMLOG_APP_DIR: appDir },
       stdout: io.stdout,
       stderr: io.stderr,
       fetch: fetchMock.fetch,
@@ -84,12 +84,12 @@ describe("P3V22 — memo ingest", () => {
   });
 
   it("AC-P3V22.9: non-2xx → non-zero exit + stderr", async () => {
-    const appDir = mkdtempSync(join(tmpdir(), "mfh-cli-"));
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-cli-"));
     const io = makeIO();
     const fetchMock = makeFetch({ error: "boom" }, 500);
     const stdin = Readable.from(["x"]);
     const code = await main(["ingest", "--source", "manual", "--stdin", "--app-dir", appDir], {
-      env: { MEMORYFORHUMAN_APP_DIR: appDir },
+      env: { MEMLOG_APP_DIR: appDir },
       stdin,
       stdout: io.stdout,
       stderr: io.stderr,

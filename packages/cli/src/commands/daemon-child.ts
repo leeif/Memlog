@@ -1,8 +1,8 @@
 import { mkdirSync } from "node:fs";
 import process from "node:process";
 
-import { createLogger, loadSettings, type Logger } from "@memoryforhuman/core";
-import { startDaemonServer } from "@memoryforhuman/daemon/server.js";
+import { createLogger, loadSettings, type Logger } from "@memlog/core";
+import { startDaemonServer } from "@memlog/daemon/server.js";
 
 const appDir = process.argv[2];
 const port = Number.parseInt(process.argv[3] ?? "39397", 10);

@@ -1,4 +1,4 @@
-import { JobsRunResponseSchema } from "@memoryforhuman/daemon";
+import { JobsRunResponseSchema } from "@memlog/daemon";
 import type { CliIO } from "./ingest.js";
 
 export async function jobsCommand(rest: string[], io: CliIO): Promise<number> {

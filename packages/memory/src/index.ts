@@ -1,13 +1,13 @@
-export { LLMStageError, StructuredLLMClient } from "@memoryforhuman/llm/client.js";
-export type { LLMStageErrorCode, LLMUsage, StageResult, StructuredLLMProvider, StructuredLLMProviderResult } from "@memoryforhuman/llm/client.js";
-export { DEFAULT_RETRY_POLICY, normalizeRetryPolicy } from "@memoryforhuman/llm/retry.js";
-export type { RetryPolicy } from "@memoryforhuman/llm/retry.js";
-export { createAiSdkStructuredLLMClient } from "@memoryforhuman/llm/adapters/ai-sdk.js";
-export type { AiSdkStructuredLLMClientOptions } from "@memoryforhuman/llm/adapters/ai-sdk.js";
-export { createGitHubCopilotStructuredLLMClient } from "@memoryforhuman/llm/adapters/github-copilot.js";
-export type { GitHubCopilotStructuredLLMClientOptions } from "@memoryforhuman/llm/adapters/github-copilot.js";
-export { createAuthFailureClient, createMemoryStructuredLLMClient } from "@memoryforhuman/llm/factory.js";
-export type { CreateMemoryStructuredLLMClientOptions, MemoryLLMModelStatus } from "@memoryforhuman/llm/factory.js";
+export { LLMStageError, StructuredLLMClient } from "@memlog/llm/client.js";
+export type { LLMStageErrorCode, LLMUsage, StageResult, StructuredLLMProvider, StructuredLLMProviderResult } from "@memlog/llm/client.js";
+export { DEFAULT_RETRY_POLICY, normalizeRetryPolicy } from "@memlog/llm/retry.js";
+export type { RetryPolicy } from "@memlog/llm/retry.js";
+export { createAiSdkStructuredLLMClient } from "@memlog/llm/adapters/ai-sdk.js";
+export type { AiSdkStructuredLLMClientOptions } from "@memlog/llm/adapters/ai-sdk.js";
+export { createGitHubCopilotStructuredLLMClient } from "@memlog/llm/adapters/github-copilot.js";
+export type { GitHubCopilotStructuredLLMClientOptions } from "@memlog/llm/adapters/github-copilot.js";
+export { createAuthFailureClient, createMemoryStructuredLLMClient } from "@memlog/llm/factory.js";
+export type { CreateMemoryStructuredLLMClientOptions, MemoryLLMModelStatus } from "@memlog/llm/factory.js";
 export { canonicalizeTags } from "./ingest/canonicalize.js";
 export type {
   CanonicalizeTagsInput,

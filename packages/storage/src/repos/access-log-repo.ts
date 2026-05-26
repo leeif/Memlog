@@ -4,7 +4,7 @@ import {
   FragmentIdSchema,
   type AccessLogEntry,
   type FragmentId,
-} from "@memoryforhuman/core";
+} from "@memlog/core";
 
 export class AccessLogRepo {
   private readonly db: BetterSqlite3.Database;

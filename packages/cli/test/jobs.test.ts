@@ -6,7 +6,7 @@ import { main } from "../src/entry.js";
 
 describe("P3V22 — memo jobs", () => {
   it("AC-P3V22.8: run posts and prints jobId", async () => {
-    const appDir = mkdtempSync(join(tmpdir(), "mfh-cli-"));
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-cli-"));
     let out = "";
     let url = "";
     const f: typeof fetch = async (input) => {
@@ -14,7 +14,7 @@ describe("P3V22 — memo jobs", () => {
       return new Response(JSON.stringify({ jobId: 42 }), { status: 200 });
     };
     const code = await main(["jobs", "run", "runTagMerge", "--app-dir", appDir], {
-      env: { MEMORYFORHUMAN_APP_DIR: appDir },
+      env: { MEMLOG_APP_DIR: appDir },
       stdout: { write: (s) => { out += s; return true; } },
       stderr: { write: () => true },
       fetch: f,

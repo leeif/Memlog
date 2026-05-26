@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { TagRepo, TagEdgeRepo, openMemoryDb, type MemoryDbHandle } from "@memoryforhuman/storage";
+import { TagRepo, TagEdgeRepo, openMemoryDb, type MemoryDbHandle } from "@memlog/storage";
 import { runColdMark } from "../src/consolidation/cold-mark.js";
 import { expandTags } from "../src/retrieval/tag-expand.js";
 
@@ -12,7 +12,7 @@ let tagRepo: TagRepo;
 let tagEdgeRepo: TagEdgeRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-cold-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-cold-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagRepo = new TagRepo(handle.db);
   tagEdgeRepo = new TagEdgeRepo(handle.db);

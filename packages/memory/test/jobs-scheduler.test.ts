@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { JobRepo, openMemoryDb, type MemoryDbHandle } from "@memoryforhuman/storage";
+import { JobRepo, openMemoryDb, type MemoryDbHandle } from "@memlog/storage";
 import { Scheduler } from "../src/jobs/scheduler.js";
 
 let tmpRoot: string;
@@ -10,7 +10,7 @@ let handle: MemoryDbHandle;
 let jobRepo: JobRepo;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-sched-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-sched-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   jobRepo = new JobRepo(handle.db);
 });

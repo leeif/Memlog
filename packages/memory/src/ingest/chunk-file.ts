@@ -1,4 +1,4 @@
-import type { FileProvenance } from "@memoryforhuman/core";
+import type { FileProvenance } from "@memlog/core";
 
 export type FileType = "markdown" | "mdx" | "code" | "config" | "text";
 export type CodeLang = "ts" | "tsx" | "js" | "jsx" | "py" | "rs" | "go";

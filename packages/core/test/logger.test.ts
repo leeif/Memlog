@@ -18,7 +18,7 @@ describe("logger", () => {
   let appDir: string;
 
   beforeEach(() => {
-    appDir = mkdtempSync(join(tmpdir(), "mfh-logger-"));
+    appDir = mkdtempSync(join(tmpdir(), "memlog-logger-"));
   });
 
   afterEach(() => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { StructuredLLMClient, type StructuredLLMProvider } from "@memoryforhuman/llm/client.js";
+import { StructuredLLMClient, type StructuredLLMProvider } from "@memlog/llm/client.js";
 import { extractOccurredAt } from "../src/ingest/occurred-at.js";
 
 const OBSERVED = "2026-05-25T10:00:00Z";

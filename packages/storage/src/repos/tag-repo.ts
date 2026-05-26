@@ -8,7 +8,7 @@ import {
   type CanonicalTagStatus,
   type FragmentId,
   type TagNamespace,
-} from "@memoryforhuman/core";
+} from "@memlog/core";
 function bufferToFloat32(buf: Buffer): Float32Array {
   return new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4);
 }

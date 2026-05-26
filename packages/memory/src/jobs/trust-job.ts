@@ -1,5 +1,5 @@
-import type { FragmentRepo } from "@memoryforhuman/storage";
-import type { Fragment, Provenance } from "@memoryforhuman/core";
+import type { FragmentRepo } from "@memlog/storage";
+import type { Fragment, Provenance } from "@memlog/core";
 import { scoreTrust, type TrustSourceType, type TrustSpeaker } from "../ingest/trust.js";
 import type { JobHandler } from "./worker.js";
 

@@ -2,9 +2,9 @@ import { z } from "zod";
 import type {
   FragmentRepo,
   TagRepo,
-} from "@memoryforhuman/storage";
-import type { Fragment, FragmentId } from "@memoryforhuman/core";
-import type { EmbeddingProvider } from "@memoryforhuman/embedding";
+} from "@memlog/storage";
+import type { Fragment, FragmentId } from "@memlog/core";
+import type { EmbeddingProvider } from "@memlog/embedding";
 import type BetterSqlite3 from "better-sqlite3";
 import type { JobHandler } from "./worker.js";
 

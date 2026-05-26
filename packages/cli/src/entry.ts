@@ -14,10 +14,10 @@ import {
   daemonStatus,
 } from "./index.js";
 
-const HELP_TEXT = `memoryforhuman — local memory daemon CLI
+const HELP_TEXT = `memlog — local memory daemon CLI
 
 Usage:
-  memoryforhuman <command> [options]
+  memlog <command> [options]
 
 Commands:
   daemon start|stop|status   Manage the local daemon HTTP server
@@ -25,15 +25,15 @@ Commands:
   hooks install|list         Install agent hooks (opencode)
 
 Global options:
-  --app-dir <path>   Override the app data directory (default: ~/.memoryforhuman)
+  --app-dir <path>   Override the app data directory (default: ~/.memlog)
   -h, --help         Show this help
   -v, --version      Show CLI version
 `;
 
-const DAEMON_HELP_TEXT = `memoryforhuman daemon — manage the local daemon
+const DAEMON_HELP_TEXT = `memlog daemon — manage the local daemon
 
 Usage:
-  memoryforhuman daemon <subcommand>
+  memlog daemon <subcommand>
 
 Subcommands:
   start                 Start the daemon
@@ -41,10 +41,10 @@ Subcommands:
   status                Check daemon status
 `;
 
-const HOOKS_HELP_TEXT = `memoryforhuman hooks — manage hook adapters
+const HOOKS_HELP_TEXT = `memlog hooks — manage hook adapters
 
 Usage:
-  memoryforhuman hooks <subcommand>
+  memlog hooks <subcommand>
 
 Subcommands:
   install               Install hooks for supported sources
@@ -66,7 +66,7 @@ function resolveAppDir(argv: string[], env: Record<string, string | undefined>):
   if (index >= 0 && argv[index + 1]) {
     return argv[index + 1]!;
   }
-  return env.MEMORYFORHUMAN_APP_DIR ?? join(homedir(), ".memoryforhuman");
+  return env.MEMLOG_APP_DIR ?? join(homedir(), ".memlog");
 }
 
 function stripGlobalFlags(argv: string[]): string[] {
@@ -91,7 +91,7 @@ export async function main(rawArgv: string[], options: MainOptions = {}): Promis
     return 0;
   }
   if (rawArgv[0] === "-v" || rawArgv[0] === "--version") {
-    stdout.write("memoryforhuman 0.0.0\n");
+    stdout.write("memlog 0.0.0\n");
     return 0;
   }
 

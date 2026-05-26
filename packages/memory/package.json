@@ -1,5 +1,5 @@
 {
-  "name": "@memoryforhuman/memory",
+  "name": "@memlog/memory",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1",
-    "@memoryforhuman/core": "workspace:*",
-    "@memoryforhuman/embedding": "workspace:*",
-    "@memoryforhuman/llm": "workspace:*",
-    "@memoryforhuman/storage": "workspace:*",
+    "@memlog/core": "workspace:*",
+    "@memlog/embedding": "workspace:*",
+    "@memlog/llm": "workspace:*",
+    "@memlog/storage": "workspace:*",
     "ulid": "^3.0.2"
   }
 }

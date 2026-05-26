@@ -1,13 +1,13 @@
 {
-  "name": "memoryforhuman",
+  "name": "memlog",
   "version": "0.0.0",
   "type": "module",
   "bin": {
-    "memoryforhuman": "memoryforhuman.mjs"
+    "memlog": "memlog.mjs"
   },
   "main": "dist/entry.js",
   "files": [
-    "memoryforhuman.mjs",
+    "memlog.mjs",
     "dist",
     "static"
   ],
@@ -20,12 +20,12 @@
   },
   "dependencies": {
     "@clack/prompts": "^0.11.0",
-    "@memoryforhuman/adapters": "workspace:*",
-    "@memoryforhuman/core": "workspace:*",
-    "@memoryforhuman/daemon": "workspace:*",
-    "@memoryforhuman/llm": "workspace:*",
-    "@memoryforhuman/memory": "workspace:*",
-    "@memoryforhuman/storage": "workspace:*",
+    "@memlog/adapters": "workspace:*",
+    "@memlog/core": "workspace:*",
+    "@memlog/daemon": "workspace:*",
+    "@memlog/llm": "workspace:*",
+    "@memlog/memory": "workspace:*",
+    "@memlog/storage": "workspace:*",
     "better-sqlite3": "^11.10.0",
     "fastify": "^5.6.2",
     "zod": "^4.0.0"

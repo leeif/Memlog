@@ -1,5 +1,5 @@
-import type { Fragment } from "@memoryforhuman/core";
-import type { TagRepo } from "@memoryforhuman/storage";
+import type { Fragment } from "@memlog/core";
+import type { TagRepo } from "@memlog/storage";
 
 export interface RerankWeights {
   vector: number;

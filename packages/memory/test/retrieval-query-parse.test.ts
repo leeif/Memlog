@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FakeEmbeddingProvider, EMBEDDING_DIM } from "@memoryforhuman/embedding";
-import { TagRepo, openMemoryDb, type MemoryDbHandle } from "@memoryforhuman/storage";
+import { FakeEmbeddingProvider, EMBEDDING_DIM } from "@memlog/embedding";
+import { TagRepo, openMemoryDb, type MemoryDbHandle } from "@memlog/storage";
 import { parseQuery } from "../src/retrieval/query-parse.js";
 
 let tmpRoot: string;
@@ -12,7 +12,7 @@ let tagRepo: TagRepo;
 let embed: FakeEmbeddingProvider;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-qp-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-qp-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagRepo = new TagRepo(handle.db);
   embed = new FakeEmbeddingProvider();

@@ -2,15 +2,15 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMBEDDING_DIM, FakeEmbeddingProvider } from "@memoryforhuman/embedding";
+import { EMBEDDING_DIM, FakeEmbeddingProvider } from "@memlog/embedding";
 import {
   FragmentRepo,
   JobRepo,
   TagRepo,
   openMemoryDb,
   type MemoryDbHandle,
-} from "@memoryforhuman/storage";
-import type { Fragment, FragmentId } from "@memoryforhuman/core";
+} from "@memlog/storage";
+import type { Fragment, FragmentId } from "@memlog/core";
 import {
   conflictDetectHandler,
   ConflictVerdictSchema,
@@ -27,7 +27,7 @@ let jobRepo: JobRepo;
 let embed: FakeEmbeddingProvider;
 
 beforeEach(() => {
-  tmpRoot = mkdtempSync(join(tmpdir(), "memforh-conflict-"));
+  tmpRoot = mkdtempSync(join(tmpdir(), "memlog-conflict-"));
   handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   fragmentRepo = new FragmentRepo(handle.db);
   tagRepo = new TagRepo(handle.db);

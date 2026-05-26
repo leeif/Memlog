@@ -1,6 +1,6 @@
-# `@memoryforhuman/e2e` — End-to-End Tests
+# `@memlog/e2e` — End-to-End Tests
 
-This package contains the cross-package integration tests for memoryforhuman.
+This package contains the cross-package integration tests for memlog.
 It exercises the full CLI ↔ daemon HTTP ↔ storage pipeline against either
 stubbed providers (default, hermetic) or real LLM + embedding providers
 (opt-in, gated by environment variables).
@@ -36,7 +36,7 @@ pnpm test:e2e
 Equivalent to:
 
 ```bash
-pnpm --filter @memoryforhuman/e2e exec vitest run --dir src
+pnpm --filter @memlog/e2e exec vitest run --dir src
 ```
 
 Expected output:
@@ -52,7 +52,7 @@ The `1 skipped` is `integration-real.test.ts`, which only runs when you opt in
 ### 2. Single test file
 
 ```bash
-pnpm --filter @memoryforhuman/e2e exec vitest run src/integration.test.ts
+pnpm --filter @memlog/e2e exec vitest run src/integration.test.ts
 ```
 
 ### 3. Real LLM + real embedding (opt-in)
@@ -61,8 +61,8 @@ This actually calls a hosted LLM and downloads a local transformers embedding
 model (a few hundred MB, cached after the first run).
 
 ```bash
-MFH_E2E_REAL=1 \
-MFH_E2E_LLM_MODEL=openai/gpt-4o-mini \
+MEMLOG_E2E_REAL=1 \
+MEMLOG_E2E_LLM_MODEL=openai/gpt-4o-mini \
 OPENAI_API_KEY=sk-... \
 pnpm test:e2e
 ```
@@ -71,10 +71,10 @@ Environment variables:
 
 | Var | Required | Default | Notes |
 |-----|----------|---------|-------|
-| `MFH_E2E_REAL` | yes (to enable) | unset → suite skipped | Set to `1` to run `integration-real.test.ts` |
-| `MFH_E2E_LLM_MODEL` | no | `openai/gpt-4o-mini` | Any model id the Vercel `ai` SDK recognises (`openai/...`, `anthropic/...`, etc.) |
+| `MEMLOG_E2E_REAL` | yes (to enable) | unset → suite skipped | Set to `1` to run `integration-real.test.ts` |
+| `MEMLOG_E2E_LLM_MODEL` | no | `openai/gpt-4o-mini` | Any model id the Vercel `ai` SDK recognises (`openai/...`, `anthropic/...`, etc.) |
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / … | depends on model | — | Whatever the chosen provider needs |
-| `MFH_E2E_EMBEDDING_MODEL` | no | `Xenova/bge-base-en-v1.5` (768-d) | Must be present in `packages/storage/src/embedding-config.ts → KNOWN_MODEL_DIMS` |
+| `MEMLOG_E2E_EMBEDDING_MODEL` | no | `Xenova/bge-base-en-v1.5` (768-d) | Must be present in `packages/storage/src/embedding-config.ts → KNOWN_MODEL_DIMS` |
 
 Expected first-run output (numbers approximate):
 
@@ -91,7 +91,7 @@ the cache.
 ### 4. Benchmarks (optional)
 
 ```bash
-pnpm --filter @memoryforhuman/e2e exec vitest bench --dir src
+pnpm --filter @memlog/e2e exec vitest bench --dir src
 ```
 
 ## What the integration tests actually exercise
@@ -131,7 +131,7 @@ real model" sanity check.
 
 ## Troubleshooting
 
-- **`Cannot find package '@memoryforhuman/storage'`** — run `pnpm install`
+- **`Cannot find package '@memlog/storage'`** — run `pnpm install`
   from the repo root; this package depends on workspace siblings.
 - **`failed to load sqlite-vec extension`** in real mode — your platform may
   not have a prebuilt `sqlite-vec` binary. The fake mode does not require it
