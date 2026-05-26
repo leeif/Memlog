@@ -56,12 +56,12 @@ medium
 ## Task P1V23: Tag canonicalization at write
 
 ### Acceptance Criteria
-- [ ] AC-P1V23.1: `canonicalizeTags({ rawTags, tagRepo, embeddingProvider, llm? })` drops every raw tag whose lowercased form is in the generic stoplist and reports them in `droppedGeneric`.
-- [ ] AC-P1V23.2: Alias hit path: a raw tag with an existing alias resolves to the matching canonical without invoking the embedding provider (verified by a spy).
-- [ ] AC-P1V23.3: Embedding fallback path: with the alias miss + a canonical tag whose embedding cosine to the raw tag is > 0.92, the function emits a new alias entry with `confidence = cosine` and reuses that canonical (no new canonical created).
-- [ ] AC-P1V23.4: Namespace inference path: with no alias and no canonical above 0.92, a new canonical tag is created using `"<namespace>:<slug(rawTag)>"`; when neither hint nor LLM is provided, namespace defaults to `"topic"`.
-- [ ] AC-P1V23.5: Slugging produces lowercase, hyphenated, `[a-z0-9-]`-only values; an input that cannot be slugged into a valid `CanonicalTagName` (e.g., empty after slugging) throws a clear error.
-- [ ] AC-P1V23.6: Output `canonicalTagIds` is deduplicated, preserving first-occurrence order.
+- [x] AC-P1V23.1: `canonicalizeTags({ rawTags, tagRepo, embeddingProvider, llm? })` drops every raw tag whose lowercased form is in the generic stoplist and reports them in `droppedGeneric`.
+- [x] AC-P1V23.2: Alias hit path: a raw tag with an existing alias resolves to the matching canonical without invoking the embedding provider (verified by a spy).
+- [x] AC-P1V23.3: Embedding fallback path: with the alias miss + a canonical tag whose embedding cosine to the raw tag is > 0.92, the function emits a new alias entry with `confidence = cosine` and reuses that canonical (no new canonical created).
+- [x] AC-P1V23.4: Namespace inference path: with no alias and no canonical above 0.92, a new canonical tag is created using `"<namespace>:<slug(rawTag)>"`; when neither hint nor LLM is provided, namespace defaults to `"topic"`.
+- [x] AC-P1V23.5: Slugging produces lowercase, hyphenated, `[a-z0-9-]`-only values; an input that cannot be slugged into a valid `CanonicalTagName` (e.g., empty after slugging) throws a clear error.
+- [x] AC-P1V23.6: Output `canonicalTagIds` is deduplicated, preserving first-occurrence order.
 
 ### Architectural Constraints
 - `canonicalizeTags` is a pure orchestration function — no `openMemoryDb`, no fs.

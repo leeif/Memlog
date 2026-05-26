@@ -8,3 +8,9 @@ export { createGitHubCopilotStructuredLLMClient } from "@memoryforhuman/llm/adap
 export type { GitHubCopilotStructuredLLMClientOptions } from "@memoryforhuman/llm/adapters/github-copilot.js";
 export { createAuthFailureClient, createMemoryStructuredLLMClient } from "@memoryforhuman/llm/factory.js";
 export type { CreateMemoryStructuredLLMClientOptions, MemoryLLMModelStatus } from "@memoryforhuman/llm/factory.js";
+export { canonicalizeTags } from "./ingest/canonicalize.js";
+export type {
+  CanonicalizeTagsInput,
+  CanonicalizeTagsResult,
+  CanonicalEmbeddingEntry,
+} from "./ingest/canonicalize.js";

@@ -159,7 +159,7 @@ Tests:
 
 **Verification:** `pnpm test -- packages/embedding && pnpm typecheck`
 
-### Task P1V23: Tag canonicalization at write (alias + stoplist + namespace inference)
+### Task P1V23: Tag canonicalization at write (alias + stoplist + namespace inference) ✅ DONE
 
 **Files:**
 - Create: `packages/memory/src/ingest/canonicalize.ts`

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@memoryforhuman/core": "workspace:*",
+    "@memoryforhuman/embedding": "workspace:*",
     "@memoryforhuman/llm": "workspace:*",
     "@memoryforhuman/storage": "workspace:*"
   }

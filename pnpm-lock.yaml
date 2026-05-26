@@ -129,6 +129,9 @@ importers:
       '@memoryforhuman/core':
         specifier: workspace:*
         version: link:../core
+      '@memoryforhuman/embedding':
+        specifier: workspace:*
+        version: link:../embedding
       '@memoryforhuman/llm':
         specifier: workspace:*
         version: link:../llm

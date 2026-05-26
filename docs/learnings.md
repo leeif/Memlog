@@ -75,3 +75,9 @@
 - **Pattern**: `EmbeddingDimMismatchError` carries both expected and actual dims in the message — quick triage when a model id is swapped without updating storage's `EMBEDDING_DIM`.
 - **Gotcha**: `@xenova/transformers` install pulls `sharp` (~native binary, ~100MB unpack). One-time cost.
 - **Architectural note**: Real `@xenova/transformers` is dynamically imported (`await import(...)`) inside `defaultPipelineFactory` only — no top-level await, no eager parse of the heavy module.
+
+### Task P1V23: canonicalizeTags — PASS
+- **Pattern**: Pure-function orchestrator over `TagRepo` + `EmbeddingProvider` keeps ingest paths testable with in-memory sqlite + fake embeddings.
+- **Decision**: `getCanonicalEmbeddings` injected as optional callback to avoid coupling to P1V28's `canonical_tags.embedding` column. When P1V28 lands, callers can wire it via `() => tagRepo.listActiveWithEmbeddings()`.
+- **Gotcha**: `CanonicalTagNamespace` is exported as `TagNamespace` in core/v2; ts-types in plan text were aspirational.
+- **Stoplist preserves original casing** in `droppedGeneric` (case-insensitive match), so callers can log/show the user the exact raw value they dropped.
