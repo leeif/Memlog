@@ -17,7 +17,6 @@ describe("P0V22 — v1 files deleted from disk (Scenario P0V22.1)", () => {
     "packages/daemon/src/spool.ts",
     "packages/daemon/src/routes",
     "packages/adapters",
-    "packages/core/src/domain.ts",
     "packages/core/src/validation.ts",
     "packages/cli/src/commands/ingest.ts",
     "packages/cli/src/commands/dream.ts",

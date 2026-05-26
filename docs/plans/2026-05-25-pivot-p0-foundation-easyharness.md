@@ -284,7 +284,7 @@ No cross-restart dim validation. If the user changes `MEMO_EMBEDDING_PROVIDER` a
 
 **Verification:** `pnpm test -- packages/storage/test/v2-embedding-config.test.ts packages/storage/test/v2-embedding-index.test.ts && pnpm typecheck`
 
-### Task P0V27: Domain types + Zod schemas
+### Task P0V27: Domain types + Zod schemas ✅ DONE
 
 **Files:**
 - Create: `packages/core/src/domain/v2/fragment.ts`

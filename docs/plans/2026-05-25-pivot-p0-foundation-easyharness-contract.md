@@ -155,14 +155,14 @@ complex
 ## Task P0V27: Domain types + Zod schemas
 
 ### Acceptance Criteria
-- [ ] AC-P0V27.1: `FragmentId` schema rejects any string not matching the 26-char Crockford ULID alphabet pattern.
-- [ ] AC-P0V27.2: `Provenance` schema is a discriminated union on `source_type` and round-trips through `JSON.parse(JSON.stringify(...))` without loss.
-- [ ] AC-P0V27.3: `Fragment` schema rejects `trust < 0` or `trust > 1` and rejects any `status` outside `{active, superseded, conflicted}`.
-- [ ] AC-P0V27.4: `CanonicalTag.name` schema accepts `"topic:auth"` and rejects `"Auth"`, `"topic:Auth"`, `"topic_auth"`, `"topic:"`, and `":auth"`.
-- [ ] AC-P0V27.5: `CanonicalTag.namespace` schema is restricted to the ten namespaces listed in the brainstorm §Tag 命名规范.
-- [ ] AC-P0V27.6: `TagEdge` schema rejects rows where `tagAId >= tagBId`.
-- [ ] AC-P0V27.7: `TagActivity.date` accepts only `YYYY-MM-DD` strings.
-- [ ] AC-P0V27.8: `packages/core/src/index.ts` re-exports every v2 domain symbol; `packages/core/src/domain.ts` is reduced to `export * from "./domain/v2";`.
+- [x] AC-P0V27.1: `FragmentId` schema rejects any string not matching the 26-char Crockford ULID alphabet pattern.
+- [x] AC-P0V27.2: `Provenance` schema is a discriminated union on `source_type` and round-trips through `JSON.parse(JSON.stringify(...))` without loss.
+- [x] AC-P0V27.3: `Fragment` schema rejects `trust < 0` or `trust > 1` and rejects any `status` outside `{active, superseded, conflicted}`.
+- [x] AC-P0V27.4: `CanonicalTag.name` schema accepts `"topic:auth"` and rejects `"Auth"`, `"topic:Auth"`, `"topic_auth"`, `"topic:"`, and `":auth"`.
+- [x] AC-P0V27.5: `CanonicalTag.namespace` schema is restricted to the ten namespaces listed in the brainstorm §Tag 命名规范.
+- [x] AC-P0V27.6: `TagEdge` schema rejects rows where `tagAId >= tagBId`.
+- [x] AC-P0V27.7: `TagActivity.date` accepts only `YYYY-MM-DD` strings.
+- [x] AC-P0V27.8: `packages/core/src/index.ts` re-exports every v2 domain symbol; `packages/core/src/domain.ts` is reduced to `export * from "./domain/v2";`.
 
 ### Architectural Constraints
 - All schemas live under `packages/core/src/domain/v2/`; no schema may be defined elsewhere.

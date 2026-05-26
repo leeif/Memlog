@@ -48,3 +48,8 @@
 - **Pattern**: vec0 query syntax: `WHERE embedding MATCH ? AND k = ? ORDER BY distance` — k passed as separate column predicate, not LIMIT.
 - **Codebase note**: defaultRegistry now registers migration003 too, so consumers that don't use vector should pass `skipVector: true` or use buildRegistry({ includeVector: false }).
 - **Gotcha**: Float32Array → SQLite BLOB conversion via `Buffer.from(vec.buffer, vec.byteOffset, vec.byteLength)`.
+
+### Task P0V27: Domain types + Zod schemas — PASS
+- **Pattern**: Zod 4 discriminated union via `z.discriminatedUnion("source_type", [conv, file])` gives precise narrowing for Provenance.
+- **Pattern**: Float32Array validated via `z.custom<Float32Array>(v => v instanceof Float32Array)` since Zod has no built-in.
+- **Codebase note**: `packages/core/src/domain.ts` re-exists as a single re-export `export * from "./domain/v2"`. Removed from v1-deleted test allowlist.
