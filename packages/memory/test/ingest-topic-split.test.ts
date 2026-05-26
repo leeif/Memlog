@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { StructuredLLMClient, type StructuredLLMProvider } from "@memoryforhuman/llm/client.js";
 import { splitConversationTurn } from "../src/ingest/topic-split.js";
 
-function stubLLM(text: string, spy?: ReturnType<typeof vi.fn>): StructuredLLMClient {
-  const gen = spy ?? vi.fn(async () => ({ text }));
+function stubLLM(text: string, spy?: (req: unknown) => Promise<{ text: string }>): StructuredLLMClient {
+  const gen = (spy ?? (async () => ({ text }))) as StructuredLLMProvider["generateText"];
   const provider: StructuredLLMProvider = { generateText: gen };
   return new StructuredLLMClient({ provider, retry: { maxAttempts: 1 } });
 }
@@ -11,7 +11,7 @@ function stubLLM(text: string, spy?: ReturnType<typeof vi.fn>): StructuredLLMCli
 describe("splitConversationTurn (P1V25)", () => {
   it("AC-P1V25.1: short text returns single fragment, LLM not invoked", async () => {
     const spy = vi.fn(async () => ({ text: "{}" }));
-    const llm = stubLLM("", spy);
+    const llm = stubLLM("", spy as unknown as (req: unknown) => Promise<{ text: string }>);
     const out = await splitConversationTurn({ text: "hi", llm });
     expect(out).toEqual([{ text: "hi" }]);
     expect(spy).not.toHaveBeenCalled();
