@@ -328,7 +328,7 @@ Tests:
 
 **Verification:** `pnpm test -- packages/storage/test/v2-job-repo.test.ts packages/memory/test/jobs-queue.test.ts packages/memory/test/jobs-worker.test.ts && pnpm typecheck`
 
-### Task P1V28: Canonical tag embedding column + tag embedding upsert
+### Task P1V28: Canonical tag embedding column + tag embedding upsert ✅ DONE
 
 **Files:**
 - Modify: `packages/storage/src/v2/migrations/001_core_tables.ts` — **NOT** modified; instead add migration 005.

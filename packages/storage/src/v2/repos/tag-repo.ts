@@ -9,9 +9,32 @@ import {
   type FragmentId,
   type TagNamespace,
 } from "@memoryforhuman/core";
+import { LOCAL_EMBEDDING_DIM } from "../embedding-config.js";
+
+function bufferToFloat32(buf: Buffer): Float32Array {
+  return new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4);
+}
+
+function float32ToBuffer(vec: Float32Array): Buffer {
+  return Buffer.from(vec.buffer, vec.byteOffset, vec.byteLength);
+}
+
+function cosine(a: Float32Array, b: Float32Array): number {
+  const n = Math.min(a.length, b.length);
+  let dot = 0;
+  let na = 0;
+  let nb = 0;
+  for (let i = 0; i < n; i++) {
+    dot += a[i] * b[i];
+    na += a[i] * a[i];
+    nb += b[i] * b[i];
+  }
+  const denom = Math.sqrt(na) * Math.sqrt(nb);
+  return denom === 0 ? 0 : dot / denom;
+}
 
 function rowToCanonicalTag(row: Record<string, unknown>): CanonicalTag {
-  return CanonicalTagSchema.parse({
+  const parsed: Record<string, unknown> = {
     id: Number(row.id),
     name: row.name,
     namespace: row.namespace,
@@ -19,7 +42,17 @@ function rowToCanonicalTag(row: Record<string, unknown>): CanonicalTag {
     fragment_count: Number(row.fragment_count ?? 0),
     last_seen_at: (row.last_seen_at as string | null) ?? null,
     created_at: row.created_at,
-  });
+  };
+  if (row.embedding instanceof Buffer) {
+    parsed.embedding = bufferToFloat32(row.embedding);
+  }
+  return CanonicalTagSchema.parse(parsed);
+}
+
+export interface TagSimilarityHit {
+  readonly id: number;
+  readonly name: string;
+  readonly cosine: number;
 }
 
 export class TagRepo {
@@ -35,6 +68,9 @@ export class TagRepo {
   private readonly listActiveStmt: BetterSqlite3.Statement;
   private readonly listActiveByNsStmt: BetterSqlite3.Statement;
   private readonly setStatusStmt: BetterSqlite3.Statement;
+  private readonly upsertEmbeddingStmt: BetterSqlite3.Statement;
+  private readonly listActiveWithEmbStmt: BetterSqlite3.Statement;
+  private readonly listAllEmbeddingsStmt: BetterSqlite3.Statement;
 
   constructor(private readonly db: BetterSqlite3.Database) {
     this.findByNameStmt = db.prepare("SELECT * FROM canonical_tags WHERE name = ?");
@@ -73,6 +109,17 @@ export class TagRepo {
       ORDER BY fragment_count DESC LIMIT ?
     `);
     this.setStatusStmt = db.prepare("UPDATE canonical_tags SET status = ? WHERE id = ?");
+    this.upsertEmbeddingStmt = db.prepare(
+      "UPDATE canonical_tags SET embedding = ? WHERE id = ?",
+    );
+    this.listActiveWithEmbStmt = db.prepare(`
+      SELECT id, name, embedding FROM canonical_tags
+      WHERE status = 'active'
+      ORDER BY fragment_count DESC LIMIT ?
+    `);
+    this.listAllEmbeddingsStmt = db.prepare(
+      "SELECT id, name, embedding FROM canonical_tags WHERE embedding IS NOT NULL",
+    );
   }
 
   findByName(name: string): CanonicalTag | null {
@@ -124,4 +171,56 @@ export class TagRepo {
     CanonicalTagStatusSchema.parse(args.status);
     this.setStatusStmt.run(args.status, args.canonicalTagId);
   }
+
+  upsertEmbedding(args: { canonicalTagId: number; vector: Float32Array }): void {
+    if (args.vector.length !== LOCAL_EMBEDDING_DIM) {
+      throw new Error(
+        `upsertEmbedding: vector length ${args.vector.length} !== ${LOCAL_EMBEDDING_DIM}`,
+      );
+    }
+    this.upsertEmbeddingStmt.run(float32ToBuffer(args.vector), args.canonicalTagId);
+  }
+
+  listActiveWithEmbeddings(args: {
+    limit: number;
+  }): Array<{ id: number; name: string; embedding: Float32Array | null }> {
+    const rows = this.listActiveWithEmbStmt.all(args.limit) as Array<{
+      id: number;
+      name: string;
+      embedding: Buffer | null;
+    }>;
+    return rows.map((r) => ({
+      id: Number(r.id),
+      name: r.name,
+      embedding: r.embedding instanceof Buffer ? bufferToFloat32(r.embedding) : null,
+    }));
+  }
+
+  findSimilar(args: {
+    vector: Float32Array;
+    threshold: number;
+    limit: number;
+  }): TagSimilarityHit[] {
+    if (args.vector.length !== LOCAL_EMBEDDING_DIM) {
+      throw new Error(
+        `findSimilar: vector length ${args.vector.length} !== ${LOCAL_EMBEDDING_DIM}`,
+      );
+    }
+    const rows = this.listAllEmbeddingsStmt.all() as Array<{
+      id: number;
+      name: string;
+      embedding: Buffer;
+    }>;
+    const hits: TagSimilarityHit[] = [];
+    for (const r of rows) {
+      const raw = cosine(args.vector, bufferToFloat32(r.embedding));
+      const sim = Math.max(0, Math.min(1, raw));
+      if (sim >= args.threshold) {
+        hits.push({ id: Number(r.id), name: r.name, cosine: sim });
+      }
+    }
+    hits.sort((a, b) => b.cosine - a.cosine);
+    return hits.slice(0, args.limit);
+  }
 }
+

@@ -35,5 +35,6 @@ export type {
   SearchTopKResult,
   JobRow,
   JobStatus,
+  TagSimilarityHit,
 } from "./v2/index.js";
 

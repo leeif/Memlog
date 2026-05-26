@@ -29,7 +29,7 @@ export type {
   SearchTopKResult,
 } from "./repos/embedding-index.js";
 export { FragmentRepo } from "./repos/fragment-repo.js";
-export { TagRepo } from "./repos/tag-repo.js";
+export { TagRepo, type TagSimilarityHit } from "./repos/tag-repo.js";
 export { TagEdgeRepo } from "./repos/tag-edge-repo.js";
 export { ActivityRepo } from "./repos/activity-repo.js";
 export { AccessLogRepo } from "./repos/access-log-repo.js";

@@ -3,6 +3,7 @@ import { migration001 } from "./001_core_tables.js";
 import { migration002 } from "./002_graph_tables.js";
 import { migration003 } from "./003_vector_index.js";
 import { migration004 } from "./004_jobs.js";
+import { migration005 } from "./005_canonical_tag_embedding.js";
 
 export interface Migration<Ctx = unknown> {
   readonly id: number;
@@ -75,6 +76,7 @@ defaultRegistry.register(migration001);
 defaultRegistry.register(migration002);
 defaultRegistry.register(migration003 as Migration<unknown>);
 defaultRegistry.register(migration004);
+defaultRegistry.register(migration005);
 
 export function buildRegistry(
   options: { includeVector: boolean },
@@ -86,6 +88,7 @@ export function buildRegistry(
     registry.register(migration003 as Migration<unknown>);
   }
   registry.register(migration004);
+  registry.register(migration005);
   return registry;
 }
 

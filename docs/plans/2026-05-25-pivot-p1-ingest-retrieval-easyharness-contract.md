@@ -175,13 +175,13 @@ complex
 ## Task P1V28: Canonical tag embedding column + tag embedding upsert
 
 ### Acceptance Criteria
-- [ ] AC-P1V28.1: Migration 005 adds `canonical_tags.embedding BLOB` (nullable) via `ALTER TABLE`; existing rows have `embedding = NULL`.
-- [ ] AC-P1V28.2: `TagRepo.upsertEmbedding({ canonicalTagId, vector })` throws when `vector.length !== EMBEDDING_DIM`.
-- [ ] AC-P1V28.3: `TagRepo.upsertEmbedding` is idempotent and updates the existing row on the second call.
-- [ ] AC-P1V28.4: `TagRepo.findSimilar({ vector, threshold: 0.92, limit: 5 })` returns canonical tags whose stored embedding cosine to `vector` is `>= 0.92`, sorted by cosine descending, capped at `limit`.
-- [ ] AC-P1V28.5: `canonicalizeTags` invokes `findSimilar` exactly once per raw tag that misses the alias table.
-- [ ] AC-P1V28.6: `canonicalizeTags` calls `upsertEmbedding` exactly once for each newly created canonical tag.
-- [ ] AC-P1V28.7: The `CanonicalTag` Zod schema includes `embedding?: Float32Array` validated via a custom check, with no schema break for existing P0 tests.
+- [x] AC-P1V28.1: Migration 005 adds `canonical_tags.embedding BLOB` (nullable) via `ALTER TABLE`; existing rows have `embedding = NULL`.
+- [x] AC-P1V28.2: `TagRepo.upsertEmbedding({ canonicalTagId, vector })` throws when `vector.length !== EMBEDDING_DIM`.
+- [x] AC-P1V28.3: `TagRepo.upsertEmbedding` is idempotent and updates the existing row on the second call.
+- [x] AC-P1V28.4: `TagRepo.findSimilar({ vector, threshold: 0.92, limit: 5 })` returns canonical tags whose stored embedding cosine to `vector` is `>= 0.92`, sorted by cosine descending, capped at `limit`.
+- [x] AC-P1V28.5: `canonicalizeTags` invokes `findSimilar` exactly once per raw tag that misses the alias table.
+- [x] AC-P1V28.6: `canonicalizeTags` calls `upsertEmbedding` exactly once for each newly created canonical tag.
+- [x] AC-P1V28.7: The `CanonicalTag` Zod schema includes `embedding?: Float32Array` validated via a custom check, with no schema break for existing P0 tests.
 
 ### Architectural Constraints
 - `findSimilar` uses JS-side cosine (no sqlite-vec dependency for canonical tag similarity).

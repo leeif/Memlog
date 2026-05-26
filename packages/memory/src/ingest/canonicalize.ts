@@ -99,16 +99,34 @@ export async function canonicalizeTags(
     }
 
     let matched: { tag: CanonicalEmbeddingEntry; cosine: number } | null = null;
+    let rawEmbedding: Float32Array | null = null;
     if (getCanonicalEmbeddings) {
       const canonicals = getCanonicalEmbeddings();
       if (canonicals.length > 0) {
         const [embedding] = await embeddingProvider.embed([raw]);
+        rawEmbedding = embedding;
         for (const c of canonicals) {
           const sim = cosine(embedding, c.embedding);
           if (sim > COSINE_THRESHOLD && (!matched || sim > matched.cosine)) {
             matched = { tag: c, cosine: sim };
           }
         }
+      }
+    } else {
+      const [embedding] = await embeddingProvider.embed([raw]);
+      rawEmbedding = embedding;
+      const hits = tagRepo.findSimilar({
+        vector: embedding,
+        threshold: COSINE_THRESHOLD,
+        limit: 1,
+      });
+      if (hits.length > 0) {
+        const best = hits[0];
+        const namespace = best.name.split(":")[0] as TagNamespace;
+        matched = {
+          tag: { id: best.id, name: best.name, namespace, embedding },
+          cosine: best.cosine,
+        };
       }
     }
 
@@ -136,9 +154,14 @@ export async function canonicalizeTags(
       throw new Error(`canonicalizeTags: cannot slug raw tag "${raw}" into a valid name`);
     }
     const existing = tagRepo.findByName(candidate);
-    const created: CanonicalTag = existing
-      ? existing
-      : tagRepo.createCanonical({ name: candidate, namespace });
+    let created: CanonicalTag;
+    if (existing) {
+      created = existing;
+    } else {
+      created = tagRepo.createCanonical({ name: candidate, namespace });
+      const embedding = rawEmbedding ?? (await embeddingProvider.embed([raw]))[0];
+      tagRepo.upsertEmbedding({ canonicalTagId: created.id, vector: embedding });
+    }
     pushUnique(created.id);
   }
 

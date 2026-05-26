@@ -33,6 +33,7 @@ export const CanonicalTagSchema = z.object({
   fragment_count: z.number().int().nonnegative(),
   last_seen_at: IsoDateTimeSchema.nullable(),
   created_at: IsoDateTimeSchema,
+  embedding: z.custom<Float32Array>((v) => v instanceof Float32Array, "expected Float32Array").optional(),
 });
 
 export const TagAliasSchema = z.object({
