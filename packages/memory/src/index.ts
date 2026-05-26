@@ -32,3 +32,14 @@ export type {
 } from "./ingest/topic-split.js";
 export { chunkFile } from "./ingest/chunk-file.js";
 export type { ChunkFileInput, FileChunk, FileType, CodeLang } from "./ingest/chunk-file.js";
+export { updateCoOccurrenceOnInsert } from "./ingest/co-occurrence.js";
+export type { UpdateCoOccurrenceArgs } from "./ingest/co-occurrence.js";
+export { ingestConversationTurn } from "./ingest/conversation-ingest.js";
+export type {
+  ConversationTurn,
+  IngestDeps,
+  IngestedFragmentRef,
+} from "./ingest/conversation-ingest.js";
+export { ingestFile } from "./ingest/file-ingest.js";
+export type { IngestFileArgs } from "./ingest/file-ingest.js";
+export type { EnqueueJobArgs, JobKind, JobQueue } from "./jobs/types.js";

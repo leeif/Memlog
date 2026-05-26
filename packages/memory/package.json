@@ -13,6 +13,7 @@
     "@memoryforhuman/core": "workspace:*",
     "@memoryforhuman/embedding": "workspace:*",
     "@memoryforhuman/llm": "workspace:*",
-    "@memoryforhuman/storage": "workspace:*"
+    "@memoryforhuman/storage": "workspace:*",
+    "ulid": "^3.0.2"
   }
 }

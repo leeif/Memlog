@@ -124,14 +124,14 @@ medium
 ## Task P1V26: Conversation + file ingest pipelines
 
 ### Acceptance Criteria
-- [ ] AC-P1V26.1: `ingestConversationTurn` with a stubbed LLM returning a single tag set produces exactly one `Fragment` row in `fragments`, one row per canonical tag in `fragment_tags`, and one row per ordered pair in `tag_edges`.
-- [ ] AC-P1V26.2: The inserted `Fragment.provenance` is `{ source_type: "conversation", session_id, turn_id, speaker, agent_id? }` matching the input.
-- [ ] AC-P1V26.3: `ingestConversationTurn` enqueues one `trust-recompute` job and one `conflict-detect` job per inserted fragment (verified via `JobRepo.countByStatus()`).
-- [ ] AC-P1V26.4: All writes for a single fragment occur inside one SQLite transaction; a forced failure inside `EmbeddingIndex.upsert` leaves zero rows in `fragments`, `fragment_tags`, `tag_edges`, and `tag_activity` for that fragment (rollback verification).
-- [ ] AC-P1V26.5: `ingestFile` on a 3-section markdown file produces 3 fragments with `source_type === "file"` and `provenance.file_path` set; trust equals `0.85`.
-- [ ] AC-P1V26.6: Co-occurrence updates: ingesting one fragment with canonical tag ids `[3, 7, 5]` results in `tag_edges` rows with `(3,5)`, `(3,7)`, `(5,7)` each with `co_occurrence_count = 1`.
-- [ ] AC-P1V26.7: `ActivityRepo.bumpNewFragment` is called once per canonical tag id per inserted fragment (asserted via final row counts).
-- [ ] AC-P1V26.8: An injected `now()` is used for all timestamps written by the pipeline (asserted by injecting a frozen clock and reading the row back).
+- [x] AC-P1V26.1: `ingestConversationTurn` with a stubbed LLM returning a single tag set produces exactly one `Fragment` row in `fragments`, one row per canonical tag in `fragment_tags`, and one row per ordered pair in `tag_edges`.
+- [x] AC-P1V26.2: The inserted `Fragment.provenance` is `{ source_type: "conversation", session_id, turn_id, speaker, agent_id? }` matching the input.
+- [x] AC-P1V26.3: `ingestConversationTurn` enqueues one `trust-recompute` job and one `conflict-detect` job per inserted fragment (verified via `JobRepo.countByStatus()`).
+- [x] AC-P1V26.4: All writes for a single fragment occur inside one SQLite transaction; a forced failure inside `EmbeddingIndex.upsert` leaves zero rows in `fragments`, `fragment_tags`, `tag_edges`, and `tag_activity` for that fragment (rollback verification).
+- [x] AC-P1V26.5: `ingestFile` on a 3-section markdown file produces 3 fragments with `source_type === "file"` and `provenance.file_path` set; trust equals `0.85`.
+- [x] AC-P1V26.6: Co-occurrence updates: ingesting one fragment with canonical tag ids `[3, 7, 5]` results in `tag_edges` rows with `(3,5)`, `(3,7)`, `(5,7)` each with `co_occurrence_count = 1`.
+- [x] AC-P1V26.7: `ActivityRepo.bumpNewFragment` is called once per canonical tag id per inserted fragment (asserted via final row counts).
+- [x] AC-P1V26.8: An injected `now()` is used for all timestamps written by the pipeline (asserted by injecting a frozen clock and reading the row back).
 
 ### Architectural Constraints
 - The pipeline accepts a `deps` bag (`llm`, `embeddingProvider`, `repos`, `jobQueue`, `now`); no globals.

@@ -238,7 +238,7 @@ Pure functions; no FS reads (caller supplies content); no LLM calls in the file 
 
 **Verification:** `pnpm test -- packages/memory/test/ingest-topic-split.test.ts packages/memory/test/ingest-chunk-file.test.ts && pnpm typecheck`
 
-### Task P1V26: Conversation + file ingest pipelines
+### Task P1V26: Conversation + file ingest pipelines ✅ DONE
 
 **Files:**
 - Create: `packages/memory/src/ingest/co-occurrence.ts`

@@ -1,0 +1,131 @@
+import type { Database } from "better-sqlite3";
+import { ulid } from "ulid";
+import type { EmbeddingProvider } from "@memoryforhuman/embedding";
+import type {
+  ConversationProvenance,
+  Fragment,
+  FragmentId,
+  TagNamespace,
+} from "@memoryforhuman/core/domain.js";
+import type { StructuredLLMClient } from "@memoryforhuman/llm/client.js";
+import type { ActivityRepo } from "@memoryforhuman/storage/v2/repos/activity-repo.js";
+import type { EmbeddingIndex } from "@memoryforhuman/storage/v2/repos/embedding-index.js";
+import type { FragmentRepo } from "@memoryforhuman/storage/v2/repos/fragment-repo.js";
+import type { TagEdgeRepo } from "@memoryforhuman/storage/v2/repos/tag-edge-repo.js";
+import type { TagRepo } from "@memoryforhuman/storage/v2/repos/tag-repo.js";
+import { canonicalizeTags, type CanonicalEmbeddingEntry } from "./canonicalize.js";
+import { updateCoOccurrenceOnInsert } from "./co-occurrence.js";
+import { extractOccurredAt } from "./occurred-at.js";
+import { extractTagsFromText } from "./tag-extractor.js";
+import { splitConversationTurn } from "./topic-split.js";
+import { scoreTrust } from "./trust.js";
+import type { JobQueue } from "../jobs/types.js";
+
+export interface ConversationTurn {
+  readonly sessionId: string;
+  readonly turnId: number;
+  readonly speaker: "user" | "assistant";
+  readonly agentId?: string;
+  readonly text: string;
+}
+
+export interface IngestDeps {
+  readonly db: Database;
+  readonly llm: StructuredLLMClient;
+  readonly embeddingProvider: EmbeddingProvider;
+  readonly repos: {
+    readonly fragmentRepo: FragmentRepo;
+    readonly tagRepo: TagRepo;
+    readonly tagEdgeRepo: TagEdgeRepo;
+    readonly activityRepo: ActivityRepo;
+    readonly embeddingIndex: EmbeddingIndex;
+  };
+  readonly jobQueue: JobQueue;
+  readonly now?: () => Date;
+  readonly namespaceHints?: Record<string, TagNamespace>;
+  readonly getCanonicalEmbeddings?: () => readonly CanonicalEmbeddingEntry[];
+}
+
+export interface IngestedFragmentRef {
+  readonly fragmentId: FragmentId;
+  readonly canonicalTagIds: readonly number[];
+}
+
+export async function ingestConversationTurn(args: {
+  readonly turn: ConversationTurn;
+  readonly deps: IngestDeps;
+}): Promise<IngestedFragmentRef[]> {
+  const { turn, deps } = args;
+  const now = (deps.now ?? (() => new Date()))();
+  const observedAt = now.toISOString();
+
+  const fragments = await splitConversationTurn({ text: turn.text, llm: deps.llm });
+
+  const refs: IngestedFragmentRef[] = [];
+
+  for (const frag of fragments) {
+    const rawTags = await extractTagsFromText({ text: frag.text, llm: deps.llm });
+    const canon = await canonicalizeTags({
+      rawTags,
+      tagRepo: deps.repos.tagRepo,
+      embeddingProvider: deps.embeddingProvider,
+      namespaceHints: deps.namespaceHints,
+      getCanonicalEmbeddings: deps.getCanonicalEmbeddings,
+    });
+    const trust = scoreTrust({ source_type: "conversation", speaker: turn.speaker });
+    const occurredAt = await extractOccurredAt({ text: frag.text, llm: deps.llm, observedAt });
+
+    const provenance: ConversationProvenance = {
+      source_type: "conversation",
+      session_id: turn.sessionId,
+      turn_id: turn.turnId,
+      speaker: turn.speaker,
+      ...(turn.agentId !== undefined ? { agent_id: turn.agentId } : {}),
+    };
+
+    const [vector] = await deps.embeddingProvider.embed([frag.text]);
+
+    const fragmentId = ulid(now.getTime()) as FragmentId;
+    const fragment: Fragment = {
+      id: fragmentId,
+      content: frag.text,
+      embedding: vector,
+      source_type: "conversation",
+      trust,
+      status: "active",
+      occurred_at: occurredAt,
+      observed_at: observedAt,
+      prev_id: null,
+      next_id: null,
+      supersedes: null,
+      superseded_by: null,
+      provenance,
+      raw_tags: rawTags,
+      accessed_count: 0,
+      created_at: observedAt,
+    };
+
+    const dateOnly = observedAt.slice(0, 10);
+
+    deps.db.transaction(() => {
+      deps.repos.fragmentRepo.insert(fragment);
+      for (const tagId of canon.canonicalTagIds) {
+        deps.repos.tagRepo.linkFragment({ fragmentId, canonicalTagId: tagId });
+        deps.repos.activityRepo.bumpNewFragment({ canonicalTagId: tagId, date: dateOnly });
+      }
+      updateCoOccurrenceOnInsert({
+        tagIds: canon.canonicalTagIds,
+        tagEdgeRepo: deps.repos.tagEdgeRepo,
+        at: observedAt,
+      });
+      deps.repos.embeddingIndex.upsert(fragmentId, vector);
+    })();
+
+    deps.jobQueue.enqueue({ kind: "trust-recompute", fragmentId });
+    deps.jobQueue.enqueue({ kind: "conflict-detect", fragmentId });
+
+    refs.push({ fragmentId, canonicalTagIds: canon.canonicalTagIds });
+  }
+
+  return refs;
+}

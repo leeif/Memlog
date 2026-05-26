@@ -92,3 +92,10 @@
 - **splitConversationTurn**: <600 chars OR missing LLM → bypass (no I/O). On malformed LLM output, swallow + fall back to single fragment (per AC, no throw). Different from extractTagsFromText which throws — splitter has a safe fallback.
 - **chunkFile**: regex-based code chunker hits ~80% of real symbol patterns without an AST parser; line_span uses 1-indexed inclusive ranges to match common editor conventions.
 - **Token approximation**: `chars/4` as a fast stand-in for tokenizer count; good enough for chunk-size gates.
+
+### Task P1V26: conversation + file ingest pipelines — PASS
+- **JobQueue interface defined here, impl in P1V27**: decoupled types in `jobs/types.ts` so ingest can ship before queue persistence.
+- **Provider stage routing**: integration tests use a single `StructuredLLMProvider` whose `generateText` switches on `req.stage` to return per-stage canned JSON — cleaner than per-call mocks.
+- **`db.transaction(fn)()`**: better-sqlite3 returns a wrapped fn; must invoke `()` to actually run.
+- **`ulid(now.getTime())`**: monotonic ULID seeded with current epoch ms — needs the `ulid` npm dep added to `@memoryforhuman/memory`.
+- **`extractOccurredAt` field is `observedAt`, not `now`**: caught at typecheck.
