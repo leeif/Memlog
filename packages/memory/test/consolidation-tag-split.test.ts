@@ -23,7 +23,7 @@ let embed: FakeEmbeddingProvider;
 
 beforeEach(() => {
   tmpRoot = mkdtempSync(join(tmpdir(), "memforh-split-"));
-  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), skipVector: true });
+  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagRepo = new TagRepo(handle.db);
   fragmentRepo = new FragmentRepo(handle.db);
   embed = new FakeEmbeddingProvider();

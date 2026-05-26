@@ -1,10 +1,11 @@
 import Fastify, { type FastifyInstance } from "fastify";
 
 import type { Logger } from "@memoryforhuman/core/logger.js";
+import type { EmbeddingConfig } from "@memoryforhuman/storage";
 import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
-import { registerV2Routes } from "./routes/v2/index.js";
-import type { V2Context } from "./routes/v2/types.js";
-import { buildProductionV2Context, type ProductionV2Handles } from "./v2-context.js";
+import { registerRoutes } from "./routes/index.js";
+import type { DaemonContext } from "./routes/types.js";
+import { buildDaemonContext, type DaemonHandles } from "./context.js";
 
 export interface CreateDaemonServerOptions {
   appDir?: string;
@@ -12,12 +13,14 @@ export interface CreateDaemonServerOptions {
   logger?: Logger;
   host?: string;
   port?: number;
-  /** Inject a V2 context (used by tests). If absent and `appDir` is provided, a production context is built. */
-  v2Context?: V2Context;
+  /** Inject a daemon context (used by tests). If absent and `appDir` is provided, a production context is built. */
+  daemonContext?: DaemonContext;
+  /** Embedding configuration forwarded to `openMemoryDb`. Defaults to disabled (keyword-only) unless callers opt in. */
+  embedding?: EmbeddingConfig;
 }
 
 export interface DaemonServer extends FastifyInstance {
-  v2?: ProductionV2Handles;
+  handles?: DaemonHandles;
 }
 
 export function createDaemonServer(options: CreateDaemonServerOptions = {}): DaemonServer {
@@ -38,19 +41,19 @@ export function createDaemonServer(options: CreateDaemonServerOptions = {}): Dae
 
   server.get("/healthz", async () => ({ ok: true }));
 
-  let v2Ctx: V2Context | undefined = options.v2Context;
-  if (!v2Ctx && options.appDir) {
-    const built = buildProductionV2Context({ appDir: options.appDir });
-    v2Ctx = built.context;
-    server.v2 = built;
+  let ctx: DaemonContext | undefined = options.daemonContext;
+  if (!ctx && options.appDir) {
+    const built = buildDaemonContext({ appDir: options.appDir, ...(options.embedding ? { embedding: options.embedding } : {}) });
+    ctx = built.context;
+    server.handles = built;
   }
-  if (v2Ctx) {
-    registerV2Routes(server, v2Ctx);
+  if (ctx) {
+    registerRoutes(server, ctx);
   }
 
   server.addHook("onClose", async () => {
-    if (server.v2) {
-      await server.v2.shutdown();
+    if (server.handles) {
+      await server.handles.shutdown();
     }
   });
 

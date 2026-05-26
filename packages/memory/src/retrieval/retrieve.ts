@@ -19,6 +19,8 @@ export interface RetrieveDeps {
   accessLogRepo: AccessLogRepo;
   activityRepo: ActivityRepo;
   llm: QueryTagLlm;
+  /** When false, skip vector embedding generation + ANN recall; recall falls back to keyword + tag hits. Default true. */
+  embeddingEnabled?: boolean;
 }
 
 export interface RetrieveInput {
@@ -50,11 +52,14 @@ export async function retrieve(input: RetrieveInput): Promise<StitchedFragment[]
     now,
   } = input;
 
+  const embeddingEnabled = deps.embeddingEnabled !== false;
+
   const parsed = await parseQueryMod.parseQuery({
     text: query,
     embeddingProvider: deps.embeddingProvider,
     tagRepo: deps.tagRepo,
     llm: deps.llm,
+    embeddingEnabled,
   });
 
   const expanded = expandTagsMod.expandTags({
@@ -68,12 +73,14 @@ export async function retrieve(input: RetrieveInput): Promise<StitchedFragment[]
 
   const recalled = recallMod.recall({
     embedding: parsed.embedding,
+    queryText: query,
     seedTagIds: parsed.seedTagIds,
     expandedTagIds: expandedIds,
     fragmentRepo: deps.fragmentRepo,
     embeddingIndex: deps.embeddingIndex,
     vectorTopK,
     perTagLimit,
+    embeddingEnabled,
   });
 
   const ranked = rerankMod.rerank({

@@ -20,7 +20,7 @@ let tagRepo: TagRepo;
 
 beforeEach(() => {
   tmpRoot = mkdtempSync(join(tmpdir(), "memforh-rc-"));
-  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), skipVector: true });
+  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   fragmentRepo = new FragmentRepo(handle.db);
   tagRepo = new TagRepo(handle.db);
 });
@@ -80,6 +80,7 @@ describe("recall (P1V29)", () => {
 
     const out = recall({
       embedding: new Float32Array(EMBEDDING_DIM),
+      queryText: "",
       seedTagIds: [tagA.id],
       expandedTagIds: [],
       fragmentRepo,
@@ -109,6 +110,7 @@ describe("recall (P1V29)", () => {
 
     recall({
       embedding: new Float32Array(EMBEDDING_DIM),
+      queryText: "",
       seedTagIds: [t1.id, t2.id],
       expandedTagIds: [999, 888],
       fragmentRepo,

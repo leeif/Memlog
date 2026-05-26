@@ -13,7 +13,7 @@ let tagEdgeRepo: TagEdgeRepo;
 
 beforeEach(() => {
   tmpRoot = mkdtempSync(join(tmpdir(), "memforh-cold-"));
-  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), skipVector: true });
+  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagRepo = new TagRepo(handle.db);
   tagEdgeRepo = new TagEdgeRepo(handle.db);
 });

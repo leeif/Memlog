@@ -42,7 +42,7 @@ function makeFragment(overrides: Partial<Fragment> = {}): Fragment {
 
 beforeEach(() => {
   tmpRoot = mkdtempSync(join(tmpdir(), "memforh-trustjob-"));
-  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), skipVector: true });
+  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   jobRepo = new JobRepo(handle.db);
   fragmentRepo = new FragmentRepo(handle.db);
 });

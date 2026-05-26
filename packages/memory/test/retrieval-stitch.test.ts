@@ -15,7 +15,7 @@ let fragmentRepo: FragmentRepo;
 
 beforeEach(() => {
   tmpRoot = mkdtempSync(join(tmpdir(), "memforh-st-"));
-  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), skipVector: true });
+  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   fragmentRepo = new FragmentRepo(handle.db);
 });
 
@@ -68,7 +68,7 @@ describe("stitchContext (P1V210)", () => {
     const hit: RerankHit = {
       fragment: center,
       score: 1,
-      breakdown: { vectorSimilarity: 0, seedTagOverlap: 0, expandedTagOverlap: 0, trust: 0, recencyScore: 0 },
+      breakdown: { vectorSimilarity: 0, keywordScore: 0, seedTagOverlap: 0, expandedTagOverlap: 0, trust: 0, recencyScore: 0 },
     };
     const out = stitchContext({ ranked: [hit], fragmentRepo, maxPrev: 2, maxNext: 2 });
     expect(out).toHaveLength(1);
@@ -82,7 +82,7 @@ describe("stitchContext (P1V210)", () => {
         {
           fragment: lone,
           score: 1,
-          breakdown: { vectorSimilarity: 0, seedTagOverlap: 0, expandedTagOverlap: 0, trust: 0, recencyScore: 0 },
+          breakdown: { vectorSimilarity: 0, keywordScore: 0, seedTagOverlap: 0, expandedTagOverlap: 0, trust: 0, recencyScore: 0 },
         },
       ],
       fragmentRepo,
@@ -101,7 +101,7 @@ describe("stitchContext (P1V210)", () => {
     const hit: RerankHit = {
       fragment: original,
       score: 0.5,
-      breakdown: { vectorSimilarity: 0, seedTagOverlap: 0, expandedTagOverlap: 0, trust: 0, recencyScore: 0 },
+      breakdown: { vectorSimilarity: 0, keywordScore: 0, seedTagOverlap: 0, expandedTagOverlap: 0, trust: 0, recencyScore: 0 },
     };
     const out = stitchContext({ ranked: [hit], fragmentRepo });
     expect(out[0].supersedeNote).toBeDefined();

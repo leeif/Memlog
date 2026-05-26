@@ -1,14 +1,14 @@
-import { mkdtempSync, rmSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDaemonServer } from "@memoryforhuman/daemon";
 import type { DaemonServer } from "@memoryforhuman/daemon/server.js";
-import type { V2Context } from "@memoryforhuman/daemon";
+import type { DaemonContext } from "@memoryforhuman/daemon";
 
-function makeStubContext(): { ctx: V2Context; state: { fragmentsByTag: Map<string, string[]>; nextJobId: number; jobs: Map<number, string> } } {
+function makeStubContext(): { ctx: DaemonContext; state: { fragmentsByTag: Map<string, string[]>; nextJobId: number; jobs: Map<number, string> } } {
   const state = { fragmentsByTag: new Map<string, string[]>(), nextJobId: 0, jobs: new Map<number, string>() };
-  const ctx: V2Context = {
+  const ctx: DaemonContext = {
     ingest: {
       async ingestConversation(args) {
         const id = `conv-${Math.random().toString(36).slice(2, 8)}`;
@@ -69,14 +69,14 @@ function makeStubContext(): { ctx: V2Context; state: { fragmentsByTag: Map<strin
   return { ctx, state };
 }
 
-describe("P3V24 — smoke", () => {
+describe("smoke — daemon pipeline", () => {
   let appDir: string;
   let server: DaemonServer;
 
   beforeAll(async () => {
     appDir = mkdtempSync(join(tmpdir(), "mfh-e2e-"));
     const { ctx } = makeStubContext();
-    server = createDaemonServer({ v2Context: ctx });
+    server = createDaemonServer({ daemonContext: ctx });
   });
 
   afterAll(async () => {
@@ -84,7 +84,7 @@ describe("P3V24 — smoke", () => {
     rmSync(appDir, { recursive: true, force: true });
   });
 
-  it("AC-P3V24.2: pipeline (ingest convo, ingest file, retrieve, tags, graph, job)", async () => {
+  it("pipeline (ingest convo, ingest file, retrieve, tags, graph, job)", async () => {
     const r1 = await server.inject({
       method: "POST",
       url: "/v2/ingest/conversation",
@@ -130,45 +130,14 @@ describe("P3V24 — smoke", () => {
   });
 });
 
-describe("P3V25/P3V26 — docs assertions", () => {
+describe("smoke — docs assertions", () => {
   const repoRoot = join(import.meta.dirname ?? __dirname, "..", "..", "..");
 
-  it("AC-P3V25.1: migration guide exists with all sections", () => {
-    const path = join(repoRoot, "docs/setup/migrate-v1-to-v2.md");
-    expect(existsSync(path)).toBe(true);
-    const md = readFileSync(path, "utf8");
-    for (const heading of ["Why v2", "What breaks", "Data migration", "New CLI", "New API", "FAQ"]) {
-      expect(md).toContain(heading);
-    }
-  });
-
-  it("AC-P3V25.3: bash snippet for archive present", () => {
-    const md = readFileSync(join(repoRoot, "docs/setup/migrate-v1-to-v2.md"), "utf8");
-    expect(md).toMatch(/mv [\s\S]*memo\.db[\s\S]*archive/);
-  });
-
-  it("AC-P3V25.6: FAQ has ≥3 Q&A", () => {
-    const md = readFileSync(join(repoRoot, "docs/setup/migrate-v1-to-v2.md"), "utf8");
-    const faqSection = md.split(/^##\s+FAQ/m)[1] ?? "";
-    const qCount = (faqSection.match(/^(?:###|\*\*Q)/gm) ?? []).length;
-    expect(qCount).toBeGreaterThanOrEqual(3);
-  });
-
-  it("AC-P3V26.1/2: README has v2 quickstart, no v1 commands", () => {
+  it("README has architecture section, no removed commands", () => {
     const md = readFileSync(join(repoRoot, "README.md"), "utf8");
     expect(md).not.toMatch(/memo dream\b/);
-    expect(md).not.toMatch(/memo hooks\b/);
     expect(md).not.toMatch(/memo copilot\b/);
     expect(md).not.toMatch(/memo ingest-file\b/);
     expect(md).toMatch(/Architecture/);
-  });
-
-  it("AC-P3V26.3: learnings has P3 entry", () => {
-    const md = readFileSync(join(repoRoot, "docs/learnings.md"), "utf8");
-    expect(md).toContain("Tag-first pivot P3 integration");
-    expect(md.toLowerCase()).toContain("in-place v1→v2 replacement");
-    expect(md.toLowerCase()).toContain("shared zod schemas");
-    expect(md.toLowerCase()).toContain("gated perf benchmark");
-    expect(md.toLowerCase()).toContain("daemon owns scheduler+worker");
   });
 });

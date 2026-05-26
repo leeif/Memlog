@@ -23,7 +23,7 @@ let activityRepo: ActivityRepo;
 
 beforeEach(() => {
   tmpRoot = mkdtempSync(join(tmpdir(), "memforh-rep-"));
-  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), skipVector: true });
+  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   fragmentRepo = new FragmentRepo(handle.db);
   accessLogRepo = new AccessLogRepo(handle.db);
   tagRepo = new TagRepo(handle.db);

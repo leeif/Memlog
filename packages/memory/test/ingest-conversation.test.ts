@@ -79,7 +79,7 @@ afterEach(() => {
 
 describe.skipIf(!HAS_VEC)("ingestConversationTurn (P1V26)", () => {
   it("AC-P1V26.5: inserts fragment, links tags, bumps activity, enqueues jobs", async () => {
-    handle = openMemoryDb({ appDir: join(tmpRoot, "app") });
+    handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: true, provider: "local" } });
     const fragmentRepo = new FragmentRepo(handle.db);
     const tagRepo = new TagRepo(handle.db);
     const tagEdgeRepo = new TagEdgeRepo(handle.db);
@@ -123,7 +123,7 @@ describe.skipIf(!HAS_VEC)("ingestConversationTurn (P1V26)", () => {
   });
 
   it("AC-P1V26.6: multiple fragments from a long turn each ingest independently", async () => {
-    handle = openMemoryDb({ appDir: join(tmpRoot, "app") });
+    handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: true, provider: "local" } });
     const fragmentRepo = new FragmentRepo(handle.db);
     const tagRepo = new TagRepo(handle.db);
     const tagEdgeRepo = new TagEdgeRepo(handle.db);

@@ -7,34 +7,34 @@ export {
   fileSize,
   withFileLock,
 } from "./fs-util.js";
+export { openMemoryDb } from "./db.js";
+export type { OpenMemoryDbOptions, MemoryDbHandle } from "./db.js";
+export { MAX_EMBEDDING_DIM, initSchema } from "./schema.js";
+export type { InitSchemaOptions } from "./schema.js";
 export {
-  openMemoryDb,
-  LOCAL_EMBEDDING_DIM,
-  OPENAI_EMBEDDING_DIM,
-  EMBEDDING_PROVIDER_SPEC,
+  DEFAULT_LOCAL_MODEL,
+  DEFAULT_OPENAI_MODEL,
+  DEFAULT_OPENAI_BASE_URL,
   EmbeddingConfigError,
   VectorUnavailableError,
-  embeddingDimFor,
+  dimensionsForModel,
   loadEmbeddingConfigFromEnv,
   resolveEmbeddingConfig,
-  EmbeddingIndex,
-  FragmentRepo,
-  TagRepo,
-  TagEdgeRepo,
-  ActivityRepo,
-  AccessLogRepo,
-  JobRepo,
-} from "./v2/index.js";
+} from "./embedding-config.js";
 export type {
-  OpenMemoryDbOptions,
-  MemoryDbHandle,
   EmbeddingProvider,
   EmbeddingConfig,
   ResolvedEmbeddingSpec,
+} from "./embedding-config.js";
+export { EmbeddingIndex } from "./repos/embedding-index.js";
+export type {
   SearchTopKArgs,
   SearchTopKResult,
-  JobRow,
-  JobStatus,
-  TagSimilarityHit,
-} from "./v2/index.js";
-
+} from "./repos/embedding-index.js";
+export { FragmentRepo } from "./repos/fragment-repo.js";
+export { TagRepo, type TagSimilarityHit } from "./repos/tag-repo.js";
+export { TagEdgeRepo } from "./repos/tag-edge-repo.js";
+export { ActivityRepo } from "./repos/activity-repo.js";
+export { AccessLogRepo } from "./repos/access-log-repo.js";
+export { JobRepo } from "./repos/job-repo.js";
+export type { JobRow, JobStatus } from "./repos/job-repo.js";

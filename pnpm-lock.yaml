@@ -49,11 +49,20 @@ importers:
         specifier: ^4.0.0
         version: 4.1.6(@opentelemetry/api@1.9.1)(@types/node@20.19.41)(vite@8.0.13(@types/node@20.19.41)(esbuild@0.28.0)(jiti@2.7.0)(tsx@4.22.3))
 
+  packages/adapters:
+    dependencies:
+      '@memoryforhuman/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/cli:
     dependencies:
       '@clack/prompts':
         specifier: ^0.11.0
         version: 0.11.0
+      '@memoryforhuman/adapters':
+        specifier: workspace:*
+        version: link:../adapters
       '@memoryforhuman/core':
         specifier: workspace:*
         version: link:../core

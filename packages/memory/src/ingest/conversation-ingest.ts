@@ -6,13 +6,13 @@ import type {
   Fragment,
   FragmentId,
   TagNamespace,
-} from "@memoryforhuman/core/domain.js";
+} from "@memoryforhuman/core/domain/index.js";
 import type { StructuredLLMClient } from "@memoryforhuman/llm/client.js";
-import type { ActivityRepo } from "@memoryforhuman/storage/v2/repos/activity-repo.js";
-import type { EmbeddingIndex } from "@memoryforhuman/storage/v2/repos/embedding-index.js";
-import type { FragmentRepo } from "@memoryforhuman/storage/v2/repos/fragment-repo.js";
-import type { TagEdgeRepo } from "@memoryforhuman/storage/v2/repos/tag-edge-repo.js";
-import type { TagRepo } from "@memoryforhuman/storage/v2/repos/tag-repo.js";
+import type { ActivityRepo } from "@memoryforhuman/storage/repos/activity-repo.js";
+import type { EmbeddingIndex } from "@memoryforhuman/storage/repos/embedding-index.js";
+import type { FragmentRepo } from "@memoryforhuman/storage/repos/fragment-repo.js";
+import type { TagEdgeRepo } from "@memoryforhuman/storage/repos/tag-edge-repo.js";
+import type { TagRepo } from "@memoryforhuman/storage/repos/tag-repo.js";
 import { canonicalizeTags, type CanonicalEmbeddingEntry } from "./canonicalize.js";
 import { updateCoOccurrenceOnInsert } from "./co-occurrence.js";
 import { extractOccurredAt } from "./occurred-at.js";
@@ -44,6 +44,8 @@ export interface IngestDeps {
   readonly now?: () => Date;
   readonly namespaceHints?: Record<string, TagNamespace>;
   readonly getCanonicalEmbeddings?: () => readonly CanonicalEmbeddingEntry[];
+  /** When false, skip embedding generation, fragment.embedding column, and embeddingIndex.upsert. Default true. */
+  readonly embeddingEnabled?: boolean;
 }
 
 export interface IngestedFragmentRef {
@@ -83,13 +85,16 @@ export async function ingestConversationTurn(args: {
       ...(turn.agentId !== undefined ? { agent_id: turn.agentId } : {}),
     };
 
-    const [vector] = await deps.embeddingProvider.embed([frag.text]);
+    const embeddingEnabled = deps.embeddingEnabled !== false;
+    const vector = embeddingEnabled
+      ? (await deps.embeddingProvider.embed([frag.text]))[0]
+      : new Float32Array(0);
 
     const fragmentId = ulid(now.getTime()) as FragmentId;
     const fragment: Fragment = {
       id: fragmentId,
       content: frag.text,
-      embedding: vector,
+      ...(embeddingEnabled ? { embedding: vector } : {}),
       source_type: "conversation",
       trust,
       status: "active",
@@ -118,7 +123,9 @@ export async function ingestConversationTurn(args: {
         tagEdgeRepo: deps.repos.tagEdgeRepo,
         at: observedAt,
       });
-      deps.repos.embeddingIndex.upsert(fragmentId, vector);
+      if (embeddingEnabled) {
+        deps.repos.embeddingIndex.upsert(fragmentId, vector);
+      }
     })();
 
     deps.jobQueue.enqueue({ kind: "trust-recompute", fragmentId });

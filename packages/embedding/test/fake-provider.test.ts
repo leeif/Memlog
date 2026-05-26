@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { EMBEDDING_DIM, FakeEmbeddingProvider } from "../src/index.js";
-import { LOCAL_EMBEDDING_DIM } from "@memoryforhuman/storage";
 
-describe("FakeEmbeddingProvider (P1V21)", () => {
-  it("AC-P1V21.3: EMBEDDING_DIM matches storage LOCAL_EMBEDDING_DIM", () => {
-    expect(EMBEDDING_DIM).toBe(LOCAL_EMBEDDING_DIM);
+describe("FakeEmbeddingProvider", () => {
+  it("EMBEDDING_DIM is 768 (bge-base)", () => {
+    expect(EMBEDDING_DIM).toBe(768);
   });
 
   it("AC-P1V21.4: returns Float32Array of EMBEDDING_DIM length", async () => {

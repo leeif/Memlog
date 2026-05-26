@@ -74,7 +74,7 @@ afterEach(() => {
 
 describe.skipIf(!HAS_VEC)("ingestFile (P1V26)", () => {
   it("AC-P1V26.7: markdown ingest produces one fragment per heading with file trust", async () => {
-    handle = openMemoryDb({ appDir: join(tmpRoot, "app") });
+    handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: true, provider: "local" } });
     const queue = new InMemoryQueue();
 
     const md = "## Alpha\nbody A about rust\n\n## Beta\nbody B about tokio\n";

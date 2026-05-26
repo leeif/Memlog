@@ -19,7 +19,7 @@ let fragmentRepo: FragmentRepo;
 
 beforeEach(() => {
   tmpRoot = mkdtempSync(join(tmpdir(), "memforh-npmi-"));
-  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), skipVector: true });
+  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagRepo = new TagRepo(handle.db);
   tagEdgeRepo = new TagEdgeRepo(handle.db);
   fragmentRepo = new FragmentRepo(handle.db);

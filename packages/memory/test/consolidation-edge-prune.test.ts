@@ -11,7 +11,7 @@ let tagEdgeRepo: TagEdgeRepo;
 
 beforeEach(() => {
   tmpRoot = mkdtempSync(join(tmpdir(), "memforh-prune-"));
-  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), skipVector: true });
+  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   tagEdgeRepo = new TagEdgeRepo(handle.db);
   // Seed two canonical tags to satisfy FK.
   for (let i = 1; i <= 4; i++) {

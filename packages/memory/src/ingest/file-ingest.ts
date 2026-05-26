@@ -3,7 +3,7 @@ import type {
   FileProvenance,
   Fragment,
   FragmentId,
-} from "@memoryforhuman/core/domain.js";
+} from "@memoryforhuman/core/domain/index.js";
 import { canonicalizeTags } from "./canonicalize.js";
 import { chunkFile, type CodeLang, type FileType } from "./chunk-file.js";
 import { updateCoOccurrenceOnInsert } from "./co-occurrence.js";
@@ -51,12 +51,13 @@ export async function ingestFile(args: IngestFileArgs): Promise<IngestedFragment
     const provenance: FileProvenance = chunk.provenance;
 
     const [vector] = await deps.embeddingProvider.embed([chunk.text]);
+    const embeddingEnabled = deps.embeddingEnabled !== false;
 
     const fragmentId = ulid(now.getTime()) as FragmentId;
     const fragment: Fragment = {
       id: fragmentId,
       content: chunk.text,
-      embedding: vector,
+      ...(embeddingEnabled ? { embedding: vector } : {}),
       source_type: "file",
       trust,
       status: "active",
@@ -85,7 +86,9 @@ export async function ingestFile(args: IngestFileArgs): Promise<IngestedFragment
         tagEdgeRepo: deps.repos.tagEdgeRepo,
         at: observedAt,
       });
-      deps.repos.embeddingIndex.upsert(fragmentId, vector);
+      if (embeddingEnabled) {
+        deps.repos.embeddingIndex.upsert(fragmentId, vector);
+      }
     })();
 
     deps.jobQueue.enqueue({ kind: "trust-recompute", fragmentId });

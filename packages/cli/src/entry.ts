@@ -20,17 +20,14 @@ Usage:
   memoryforhuman <command> [options]
 
 Commands:
-  daemon start|stop|status          Manage the local daemon HTTP server
+  daemon start|stop|status   Manage the local daemon HTTP server
+  models                     Configure summary LLM + embedding providers
+  hooks install|list         Install agent hooks (opencode)
 
 Global options:
   --app-dir <path>   Override the app data directory (default: ~/.memoryforhuman)
   -h, --help         Show this help
   -v, --version      Show CLI version
-
-Examples:
-  memoryforhuman daemon start
-  memoryforhuman daemon stop
-  memoryforhuman daemon status
 `;
 
 const DAEMON_HELP_TEXT = `memoryforhuman daemon — manage the local daemon
@@ -42,6 +39,16 @@ Subcommands:
   start                 Start the daemon
   stop                  Stop the daemon
   status                Check daemon status
+`;
+
+const HOOKS_HELP_TEXT = `memoryforhuman hooks — manage hook adapters
+
+Usage:
+  memoryforhuman hooks <subcommand>
+
+Subcommands:
+  install               Install hooks for supported sources
+  list                  List supported adapters and hook status
 `;
 
 interface MainOptions {
@@ -145,6 +152,44 @@ export async function main(rawArgv: string[], options: MainOptions = {}): Promis
       }
     }
 
+    case "models": {
+      const { runModelsCommand } = await import("./commands/models.js");
+      const stdinLike = (options.stdin ?? process.stdin) as { isTTY?: boolean };
+      const isTTY = Boolean(stdinLike.isTTY) && Boolean(stdout.isTTY);
+      const result = await runModelsCommand({ appDir, isTTY });
+      return result.ok ? 0 : 1;
+    }
+
+    case "hooks": {
+      const { runHooksInstallCommand, runHooksListCommand, formatHooksList } = await import(
+        "./commands/hooks.js"
+      );
+      const subcommand = rest[0];
+      if (!subcommand || subcommand === "-h" || subcommand === "--help") {
+        stdout.write(HOOKS_HELP_TEXT);
+        return 0;
+      }
+
+      const configDir = homedir();
+      if (subcommand === "list") {
+        const list = await runHooksListCommand({ configDir });
+        stdout.write(formatHooksList(list));
+        return 0;
+      }
+      if (subcommand === "install") {
+        const stdinLike2 = (options.stdin ?? process.stdin) as { isTTY?: boolean };
+        const isTTY = Boolean(stdinLike2.isTTY) && Boolean(stdout.isTTY);
+        const result = await runHooksInstallCommand({
+          configDir,
+          isTTY,
+          ...(options.cliBinPath ? { cliBinPath: options.cliBinPath } : {}),
+        });
+        return result.ok ? 0 : 1;
+      }
+      stderr.write(`Unknown hooks subcommand: ${subcommand}\n\n${HOOKS_HELP_TEXT}`);
+      return 2;
+    }
+
     case "recall":
     case "tags":
     case "report":
@@ -157,18 +202,18 @@ export async function main(rawArgv: string[], options: MainOptions = {}): Promis
         ...(options.daemonUrl ? { daemonUrl: options.daemonUrl } : env.MEMO_DAEMON_URL ? { daemonUrl: env.MEMO_DAEMON_URL } : {}),
       };
       if (command === "recall") {
-        const { recallCommand } = await import("./commands/v2/recall.js");
+        const { recallCommand } = await import("./commands/recall.js");
         return await recallCommand(rest, io);
       }
       if (command === "tags") {
-        const { tagsCommand } = await import("./commands/v2/tags.js");
+        const { tagsCommand } = await import("./commands/tags.js");
         return await tagsCommand(rest, io);
       }
       if (command === "report") {
-        const { reportCommand } = await import("./commands/v2/report.js");
+        const { reportCommand } = await import("./commands/report.js");
         return await reportCommand(rest, io);
       }
-      const { jobsCommand } = await import("./commands/v2/jobs.js");
+      const { jobsCommand } = await import("./commands/jobs.js");
       return await jobsCommand(rest, io);
     }
 
@@ -180,16 +225,8 @@ export async function main(rawArgv: string[], options: MainOptions = {}): Promis
         ...(options.fetch ? { fetch: options.fetch } : {}),
         ...(options.daemonUrl ? { daemonUrl: options.daemonUrl } : env.MEMO_DAEMON_URL ? { daemonUrl: env.MEMO_DAEMON_URL } : {}),
       };
-      const { ingestCommand } = await import("./commands/v2/ingest.js");
+      const { ingestCommand } = await import("./commands/ingest.js");
       return await ingestCommand(rest, io);
-    }
-
-    case "dream":
-    case "models":
-    case "hooks":
-    case "copilot": {
-      stderr.write(`command removed in v2 pivot: ${command}\n`);
-      return 2;
     }
 
     default: {

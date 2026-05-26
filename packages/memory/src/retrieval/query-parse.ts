@@ -11,6 +11,8 @@ export interface ParseQueryInput {
   tagRepo: TagRepo;
   llm: QueryTagLlm;
   namespaceHints?: Record<string, TagNamespace>;
+  /** When false, skip embedding generation (returns an empty Float32Array). Default true. */
+  embeddingEnabled?: boolean;
 }
 
 export interface ParseQueryResult {
@@ -20,8 +22,10 @@ export interface ParseQueryResult {
 }
 
 export async function parseQuery(input: ParseQueryInput): Promise<ParseQueryResult> {
-  const { text, embeddingProvider, tagRepo, llm, namespaceHints } = input;
-  const [embedding] = await embeddingProvider.embed([text]);
+  const { text, embeddingProvider, tagRepo, llm, namespaceHints, embeddingEnabled = true } = input;
+  const embedding = embeddingEnabled
+    ? (await embeddingProvider.embed([text]))[0]
+    : new Float32Array(0);
 
   const rawTags = await llm(text);
   const cleaned = rawTags

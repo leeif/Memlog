@@ -91,7 +91,7 @@ afterEach(() => {
 
 describe.skipIf(!HAS_VEC)("retrieve end-to-end (P1V210)", () => {
   it("AC-P1V210.8: ingest 10 fragments, retrieve obviously-on-topic query, top-1 overlaps query tags", async () => {
-    handle = openMemoryDb({ appDir: join(tmpRoot, "app") });
+    handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: true, provider: "local" } });
     const fragmentRepo = new FragmentRepo(handle.db);
     const tagRepo = new TagRepo(handle.db);
     const tagEdgeRepo = new TagEdgeRepo(handle.db);

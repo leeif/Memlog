@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@clack/prompts": "^0.11.0",
+    "@memoryforhuman/adapters": "workspace:*",
     "@memoryforhuman/core": "workspace:*",
     "@memoryforhuman/daemon": "workspace:*",
     "@memoryforhuman/llm": "workspace:*",

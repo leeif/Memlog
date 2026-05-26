@@ -11,7 +11,7 @@ let repo: JobRepo;
 
 beforeEach(() => {
   tmpRoot = mkdtempSync(join(tmpdir(), "memforh-worker-"));
-  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), skipVector: true });
+  handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: false } });
   repo = new JobRepo(handle.db);
   vi.useFakeTimers({ now: new Date("2026-05-25T00:00:00.000Z") });
 });

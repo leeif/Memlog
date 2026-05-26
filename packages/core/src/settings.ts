@@ -7,6 +7,18 @@ export const LOG_LEVELS = ["debug", "info", "warn", "error"] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
 export const DEFAULT_LOG_LEVEL: LogLevel = "debug";
 
+export const EmbeddingSettingsSchema = z
+  .object({
+    enable: z.boolean().optional(),
+    provider: z.enum(["local", "openai"]),
+    model: z.string().optional(),
+    apiKey: z.string().optional(),
+    baseUrl: z.string().optional(),
+  })
+  .loose();
+
+export type EmbeddingSettings = z.infer<typeof EmbeddingSettingsSchema>;
+
 export const SettingsSchema = z
   .object({
     model: z
@@ -14,6 +26,7 @@ export const SettingsSchema = z
       .regex(/^[^/]+\/[^/].*$/, "model must be in the form '<providerId>/<modelId>'")
       .optional(),
     logLevel: z.enum(LOG_LEVELS).optional(),
+    embedding: EmbeddingSettingsSchema.optional(),
   })
   .loose();
 

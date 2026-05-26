@@ -59,20 +59,35 @@ function cosine(a: Float32Array, b: Float32Array): number {
   return Math.max(0, Math.min(1, dot / denom));
 }
 
+/**
+ * Score and order candidates by the brainstorm formula:
+ *
+ *   score = 0.50 * vectorSimilarity
+ *         + 0.25 * seedTagOverlap
+ *         + 0.10 * expandedTagOverlap
+ *         + 0.10 * trust
+ *         + 0.05 * recencyScore
+ *
+ * BM25 keyword signal is used by the recall layer to gather candidates only;
+ * it does not enter the rerank score so this function stays a faithful
+ * implementation of AC-P1V29.8.
+ */
 export function rerank(input: RerankInput): RerankHit[] {
   const weights: RerankWeights = { ...DEFAULT_RERANK_WEIGHTS, ...input.weights };
   const nowMs = (input.now ?? new Date()).getTime();
   const lambda = input.recencyLambda ?? 1 / 30;
   const seedSet = new Set(input.query.seedTagIds);
   const expandedSet = new Set(input.query.expandedTagIds);
+  const hasVector = input.query.embedding.length > 0;
 
   const hits: RerankHit[] = input.candidates.map((fragment) => {
     const fragTagIds = input.tagRepo.tagsForFragment(fragment.id);
     const fragTagSet = new Set(fragTagIds);
 
-    const vectorSim = fragment.embedding
-      ? cosine(input.query.embedding, fragment.embedding)
-      : 0;
+    const vectorSim =
+      hasVector && fragment.embedding
+        ? cosine(input.query.embedding, fragment.embedding)
+        : 0;
 
     let seedOv = 0;
     if (seedSet.size > 0) {
