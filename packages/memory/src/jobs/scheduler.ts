@@ -1,0 +1,124 @@
+import { Temporal } from "@js-temporal/polyfill";
+import type { JobRepo } from "@memoryforhuman/storage";
+
+export type SchedulerTimer = ReturnType<typeof setTimeout>;
+
+export interface SchedulerIntervals {
+  /** Hour-of-day (local) for the consolidation batch. Default 3. */
+  consolidationHour?: number;
+  /** Hour-of-day (local) for the daily report. Default 6. */
+  dailyReportHour?: number;
+  /** Hour-of-day (local) for the weekly report. Default 6. */
+  weeklyReportHour?: number;
+  /** ISO weekday for the weekly report (1=Mon..7=Sun). Default 1. */
+  weeklyReportWeekday?: number;
+  /** IANA timezone, default "UTC". */
+  timezone?: string;
+  /** Tick frequency in ms. Default 60_000. */
+  tickIntervalMs?: number;
+}
+
+export interface SchedulerArgs {
+  readonly jobRepo: JobRepo;
+  readonly now: () => Date;
+  readonly intervals?: SchedulerIntervals;
+  readonly setTimeoutFn?: (cb: () => void, ms: number) => SchedulerTimer;
+  readonly clearTimeoutFn?: (handle: SchedulerTimer) => void;
+}
+
+export const CONSOLIDATION_JOB_TYPES = [
+  "runTagMerge",
+  "runTagSplit",
+  "runNpmiRecompute",
+  "runEdgePruneAndDecay",
+  "runColdMark",
+] as const;
+
+export const REPORT_JOB_TYPES = ["dailyReport", "weeklyReport"] as const;
+
+export class Scheduler {
+  private readonly args: SchedulerArgs;
+  private readonly timezone: string;
+  private readonly consolidationHour: number;
+  private readonly dailyReportHour: number;
+  private readonly weeklyReportHour: number;
+  private readonly weeklyReportWeekday: number;
+  private readonly tickIntervalMs: number;
+  private readonly setTimeoutFn: (cb: () => void, ms: number) => SchedulerTimer;
+  private readonly clearTimeoutFn: (h: SchedulerTimer) => void;
+  private timer: SchedulerTimer | null = null;
+  private running = false;
+
+  constructor(args: SchedulerArgs) {
+    this.args = args;
+    const i = args.intervals ?? {};
+    this.timezone = i.timezone ?? "UTC";
+    this.consolidationHour = i.consolidationHour ?? 3;
+    this.dailyReportHour = i.dailyReportHour ?? 6;
+    this.weeklyReportHour = i.weeklyReportHour ?? 6;
+    this.weeklyReportWeekday = i.weeklyReportWeekday ?? 1;
+    this.tickIntervalMs = i.tickIntervalMs ?? 60_000;
+    this.setTimeoutFn = args.setTimeoutFn ?? ((cb, ms) => setTimeout(cb, ms));
+    this.clearTimeoutFn = args.clearTimeoutFn ?? ((h) => clearTimeout(h));
+  }
+
+  start(): void {
+    if (this.running) return;
+    this.running = true;
+    this.tickOnce();
+    this.scheduleNextTick();
+  }
+
+  async stop(): Promise<void> {
+    this.running = false;
+    if (this.timer !== null) {
+      this.clearTimeoutFn(this.timer);
+      this.timer = null;
+    }
+  }
+
+  tickOnce(): void {
+    const nowMs = this.args.now().getTime();
+    const zNow = Temporal.Instant.fromEpochMilliseconds(nowMs).toZonedDateTimeISO(
+      this.timezone,
+    );
+    const dateKey = zNow.toPlainDate().toString();
+    if (zNow.hour >= this.consolidationHour) {
+      for (const t of CONSOLIDATION_JOB_TYPES) {
+        this.enqueueIfMissing(t, dateKey, zNow);
+      }
+    }
+    if (zNow.hour >= this.dailyReportHour) {
+      this.enqueueIfMissing("dailyReport", dateKey, zNow);
+    }
+    if (
+      zNow.dayOfWeek === this.weeklyReportWeekday &&
+      zNow.hour >= this.weeklyReportHour
+    ) {
+      this.enqueueIfMissing("weeklyReport", dateKey, zNow);
+    }
+  }
+
+  private enqueueIfMissing(
+    type: string,
+    dateKey: string,
+    z: Temporal.ZonedDateTime,
+  ): void {
+    if (this.args.jobRepo.findByTypeAndDay({ type, dateKey })) return;
+    this.args.jobRepo.enqueue({
+      type,
+      payload: { scheduledFor: dateKey },
+      scheduledAt: z.toInstant().toString(),
+    });
+  }
+
+  private scheduleNextTick(): void {
+    if (!this.running) return;
+    this.timer = this.setTimeoutFn(() => {
+      this.timer = null;
+      if (!this.running) return;
+      this.tickOnce();
+      this.scheduleNextTick();
+    }, this.tickIntervalMs);
+  }
+}

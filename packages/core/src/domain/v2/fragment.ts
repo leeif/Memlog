@@ -2,7 +2,7 @@ import { z } from "zod";
 import { FragmentIdSchema } from "./fragment-id.js";
 import { ProvenanceSchema } from "./provenance.js";
 
-export const FragmentStatusSchema = z.enum(["active", "superseded", "conflicted"]);
+export const FragmentStatusSchema = z.enum(["active", "superseded", "conflicted", "duplicate"]);
 export const FragmentSourceTypeSchema = z.enum(["conversation", "file"]);
 
 export const IsoDateTimeSchema = z

@@ -65,7 +65,7 @@ docs/learnings.md
 
 ## Tasks
 
-### Task P2V21: Tag merge consolidation job
+### Task P2V21: ✅ DONE: Tag merge consolidation job
 
 **Files:**
 - Create: `packages/memory/src/consolidation/tag-merge.ts`
@@ -80,7 +80,7 @@ docs/learnings.md
 
 **Verification:** `pnpm test -- packages/memory/test/consolidation-tag-merge.test.ts`
 
-### Task P2V22: Tag split consolidation job
+### Task P2V22: ✅ DONE: Tag split consolidation job
 
 **Files:**
 - Create: `packages/memory/src/consolidation/tag-split.ts`
@@ -95,7 +95,7 @@ docs/learnings.md
 
 **Verification:** `pnpm test -- packages/memory/test/consolidation-tag-split.test.ts`
 
-### Task P2V23: NPMI recompute job
+### Task P2V23: ✅ DONE: NPMI recompute job
 
 **Files:**
 - Create: `packages/memory/src/consolidation/npmi-recompute.ts`
@@ -110,7 +110,7 @@ docs/learnings.md
 
 **Verification:** `pnpm test -- packages/memory/test/consolidation-npmi.test.ts`
 
-### Task P2V24: Edge prune + decay job
+### Task P2V24: ✅ DONE: Edge prune + decay job
 
 **Files:**
 - Create: `packages/memory/src/consolidation/edge-prune.ts`
@@ -125,7 +125,7 @@ docs/learnings.md
 
 **Verification:** `pnpm test -- packages/memory/test/consolidation-edge-prune.test.ts`
 
-### Task P2V25: Cold tag marking job
+### Task P2V25: ✅ DONE: Cold tag marking job
 
 **Files:**
 - Create: `packages/memory/src/consolidation/cold-mark.ts`
@@ -140,7 +140,7 @@ docs/learnings.md
 
 **Verification:** `pnpm test -- packages/memory/test/consolidation-cold-mark.test.ts`
 
-### Task P2V26: Conflict-detect job handler
+### Task P2V26: ✅ DONE: Conflict-detect job handler
 
 **Files:**
 - Create: `packages/memory/src/jobs/conflict-detect.ts`
@@ -155,7 +155,7 @@ docs/learnings.md
 
 **Verification:** `pnpm test -- packages/memory/test/jobs-conflict-detect.test.ts`
 
-### Task P2V27: Report generator (aggregate + render)
+### Task P2V27: ✅ DONE: Report generator (aggregate + render)
 
 **Files:**
 - Create: `packages/memory/src/reports/types.ts`
@@ -173,7 +173,7 @@ docs/learnings.md
 
 **Verification:** `pnpm test -- packages/memory/test/reports-aggregate.test.ts packages/memory/test/reports-render.test.ts`
 
-### Task P2V28: Scheduler integration
+### Task P2V28: ✅ DONE: Scheduler integration
 
 **Files:**
 - Create: `packages/memory/src/jobs/scheduler.ts`
@@ -200,4 +200,4 @@ Idempotency: before enqueueing, check that no `pending`/`running`/`done` job of 
 
 - [ ] All 8 tasks `✅ DONE` with corresponding contract ACs `[x]`.
 - [ ] `pnpm test`, `pnpm typecheck`, `pnpm build` all pass.
-- [ ] `docs/learnings.md` entry added per P2V28.
+- [x] `docs/learnings.md` entry added per P2V28.

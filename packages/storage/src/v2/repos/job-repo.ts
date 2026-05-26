@@ -138,4 +138,20 @@ export class JobRepo {
     for (const r of rows) counts[r.status] = r.n;
     return counts;
   }
+
+  findByTypeAndDay(args: { type: string; dateKey: string }): boolean {
+    const row = this.db
+      .prepare(
+        "SELECT 1 FROM jobs WHERE type = ? AND payload LIKE ? AND status IN ('pending','running','done') LIMIT 1",
+      )
+      .get(args.type, `%"scheduledFor":"${args.dateKey}"%`);
+    return !!row;
+  }
+
+  listRecent(limit: number): JobRow[] {
+    const rows = this.db
+      .prepare("SELECT * FROM jobs ORDER BY id DESC LIMIT ?")
+      .all(limit) as RawRow[];
+    return rows.map(rowToJob);
+  }
 }

@@ -157,4 +157,31 @@ export class FragmentRepo {
   incrementAccessCount(id: FragmentId): void {
     this.bumpAccessStmt.run(id);
   }
+
+  countAll(): number {
+    const r = this.db.prepare("SELECT COUNT(*) AS n FROM fragments").get() as { n: number };
+    return Number(r.n);
+  }
+
+  countActive(): number {
+    const r = this.db
+      .prepare("SELECT COUNT(*) AS n FROM fragments WHERE status = 'active'")
+      .get() as { n: number };
+    return Number(r.n);
+  }
+
+  listByIds(ids: readonly FragmentId[]): Fragment[] {
+    if (ids.length === 0) return [];
+    const placeholders = ids.map(() => "?").join(",");
+    const rows = this.db
+      .prepare(`SELECT * FROM fragments WHERE id IN (${placeholders})`)
+      .all(...(ids as readonly string[])) as Array<Record<string, unknown>>;
+    return rows.map(rowToFragment);
+  }
+
+  setSupersedes(args: { id: FragmentId; supersedes: FragmentId | null }): void {
+    this.db
+      .prepare("UPDATE fragments SET supersedes = ? WHERE id = ?")
+      .run(args.supersedes, args.id);
+  }
 }

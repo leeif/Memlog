@@ -37,7 +37,7 @@ export function expandTags(input: ExpandTagsInput): ExpandTagsResult {
       if (kept >= perTagLimit) break;
       if (seen.has(n.tagId)) continue;
       const meta = tagRepo.findById(n.tagId);
-      if (!meta || meta.status === "broad") continue;
+      if (!meta || meta.status === "broad" || meta.status === "cold") continue;
       candidates.push({ tagId: n.tagId, npmi: n.npmi });
       seen.add(n.tagId);
       kept++;

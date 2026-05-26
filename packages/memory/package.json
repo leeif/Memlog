@@ -10,6 +10,7 @@
     "./*": "./src/*"
   },
   "dependencies": {
+    "@js-temporal/polyfill": "^0.5.1",
     "@memoryforhuman/core": "workspace:*",
     "@memoryforhuman/embedding": "workspace:*",
     "@memoryforhuman/llm": "workspace:*",

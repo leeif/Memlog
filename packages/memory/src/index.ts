@@ -74,3 +74,20 @@ export type {
   StitchInput,
   StitchedFragment,
 } from "./retrieval/index.js";
+export * from "./consolidation/index.js";
+export * from "./reports/index.js";
+export {
+  conflictDetectHandler,
+  ConflictVerdictSchema,
+  Scheduler,
+  CONSOLIDATION_JOB_TYPES,
+  REPORT_JOB_TYPES,
+} from "./jobs/index.js";
+export type {
+  ConflictDetectDeps,
+  ConflictJudge,
+  ConflictVerdict,
+  SchedulerArgs,
+  SchedulerIntervals,
+  SchedulerTimer,
+} from "./jobs/index.js";

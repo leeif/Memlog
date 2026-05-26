@@ -72,6 +72,12 @@ export class TagRepo {
   private readonly listActiveWithEmbStmt: BetterSqlite3.Statement;
   private readonly listAllEmbeddingsStmt: BetterSqlite3.Statement;
   private readonly tagsForFragmentStmt: BetterSqlite3.Statement;
+  private readonly fragmentsForTagStmt: BetterSqlite3.Statement;
+  private readonly reassignFragmentTagStmt: BetterSqlite3.Statement;
+  private readonly setFragmentCountStmt: BetterSqlite3.Statement;
+  private readonly listAllActiveStmt: BetterSqlite3.Statement;
+  private readonly listByStatusStmt: BetterSqlite3.Statement;
+  private readonly markColdStmt: BetterSqlite3.Statement;
 
   constructor(private readonly db: BetterSqlite3.Database) {
     this.findByNameStmt = db.prepare("SELECT * FROM canonical_tags WHERE name = ?");
@@ -123,6 +129,24 @@ export class TagRepo {
     );
     this.tagsForFragmentStmt = db.prepare(
       "SELECT canonical_tag_id FROM fragment_tags WHERE fragment_id = ?",
+    );
+    this.fragmentsForTagStmt = db.prepare(
+      "SELECT fragment_id FROM fragment_tags WHERE canonical_tag_id = ?",
+    );
+    this.reassignFragmentTagStmt = db.prepare(
+      "UPDATE OR IGNORE fragment_tags SET canonical_tag_id = ? WHERE fragment_id = ? AND canonical_tag_id = ?",
+    );
+    this.setFragmentCountStmt = db.prepare(
+      "UPDATE canonical_tags SET fragment_count = ? WHERE id = ?",
+    );
+    this.listAllActiveStmt = db.prepare(
+      "SELECT id, name, namespace, fragment_count, status, last_seen_at, created_at, embedding FROM canonical_tags WHERE status = 'active' ORDER BY id ASC",
+    );
+    this.listByStatusStmt = db.prepare(
+      "SELECT * FROM canonical_tags WHERE status = ? ORDER BY fragment_count DESC, id ASC LIMIT ?",
+    );
+    this.markColdStmt = db.prepare(
+      "UPDATE canonical_tags SET status = 'cold' WHERE status = 'active' AND last_seen_at IS NOT NULL AND last_seen_at < ?",
     );
   }
 
@@ -237,6 +261,45 @@ export class TagRepo {
     }
     hits.sort((a, b) => b.cosine - a.cosine);
     return hits.slice(0, args.limit);
+  }
+
+  fragmentsForTag(canonicalTagId: number): string[] {
+    const rows = this.fragmentsForTagStmt.all(canonicalTagId) as Array<{
+      fragment_id: string;
+    }>;
+    return rows.map((r) => r.fragment_id);
+  }
+
+  reassignFragmentTag(args: {
+    fragmentId: FragmentId;
+    fromCanonicalTagId: number;
+    toCanonicalTagId: number;
+  }): boolean {
+    const info = this.reassignFragmentTagStmt.run(
+      args.toCanonicalTagId,
+      args.fragmentId,
+      args.fromCanonicalTagId,
+    );
+    return Number(info.changes) > 0;
+  }
+
+  setFragmentCount(args: { canonicalTagId: number; count: number }): void {
+    this.setFragmentCountStmt.run(args.count, args.canonicalTagId);
+  }
+
+  listAllActive(): CanonicalTag[] {
+    const rows = this.listAllActiveStmt.all() as Array<Record<string, unknown>>;
+    return rows.map(rowToCanonicalTag);
+  }
+
+  listByStatus(args: { status: CanonicalTagStatus; limit: number }): CanonicalTag[] {
+    CanonicalTagStatusSchema.parse(args.status);
+    const rows = this.listByStatusStmt.all(args.status, args.limit) as Array<Record<string, unknown>>;
+    return rows.map(rowToCanonicalTag);
+  }
+
+  markColdBefore(at: string): number {
+    return Number(this.markColdStmt.run(at).changes);
   }
 }
 

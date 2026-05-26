@@ -16,7 +16,7 @@ export const TAG_NAMESPACES = [
 
 export const TagNamespaceSchema = z.enum(TAG_NAMESPACES);
 
-export const CanonicalTagStatusSchema = z.enum(["active", "cold", "broad"]);
+export const CanonicalTagStatusSchema = z.enum(["active", "cold", "broad", "merged"]);
 
 export const CanonicalTagNameSchema = z
   .string()
