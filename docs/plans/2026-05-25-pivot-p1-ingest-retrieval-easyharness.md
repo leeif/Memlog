@@ -274,7 +274,7 @@ Both pipelines accept an injectable `now()` for deterministic tests. Tests use t
 
 **Verification:** `pnpm test -- packages/memory/test/ingest-co-occurrence.test.ts packages/memory/test/ingest-conversation.test.ts packages/memory/test/ingest-file.test.ts && pnpm typecheck`
 
-### Task P1V27: Async job queue scaffold + worker
+### Task P1V27: Async job queue scaffold + worker ✅ DONE
 
 **Files:**
 - Create: `packages/storage/src/v2/migrations/004_jobs.ts`

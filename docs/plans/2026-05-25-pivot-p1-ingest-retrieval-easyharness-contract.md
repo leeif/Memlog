@@ -149,15 +149,15 @@ complex
 ## Task P1V27: Async job queue scaffold + worker
 
 ### Acceptance Criteria
-- [ ] AC-P1V27.1: Migration 004 creates `jobs` table with columns `(id, type, payload, status, attempts, last_error, created_at, scheduled_at, updated_at)` and index `idx_jobs_status_scheduled`.
-- [ ] AC-P1V27.2: `JobRepo.enqueue({ type: "trust-recompute", payload: { fragmentId } })` returns a row with `status === "pending"`, `attempts === 0`, and an autoincremented `id > 0`.
-- [ ] AC-P1V27.3: `JobRepo.claimNext({ now })` returns the row with the oldest `scheduled_at <= now` and atomically sets its `status` to `"running"` and `attempts` to `attempts + 1`; a second immediate `claimNext` returns either the next pending row or `null` (never the already-claimed row).
-- [ ] AC-P1V27.4: `markFailed({ id, error, retryAt: <future> })` sets `status` back to `"pending"`, stores the error in `last_error`, and updates `scheduled_at` to the retry time.
-- [ ] AC-P1V27.5: `markFailed({ id, error })` with no `retryAt` sets `status = "failed"`.
-- [ ] AC-P1V27.6: `InProcessJobWorker.start()` begins polling; with one pending job whose handler resolves successfully, after one tick the job is `done` and the handler ran exactly once.
-- [ ] AC-P1V27.7: When a handler throws, the worker calls `markFailed` with `retryAt` following an exponential backoff sequence `[1000ms, 5000ms, 30000ms]`; after the 3rd failure the job is `failed` (no further retries).
-- [ ] AC-P1V27.8: `InProcessJobWorker.stop()` returns a Promise that resolves after any in-flight handler finishes; no new `claimNext` calls happen after `stop()`.
-- [ ] AC-P1V27.9: The shipped `trustRecomputeHandler` is registered with the worker and is a no-op when `scoreTrust` produces the same value as the existing row.
+- [x] AC-P1V27.1: Migration 004 creates `jobs` table with columns `(id, type, payload, status, attempts, last_error, created_at, scheduled_at, updated_at)` and index `idx_jobs_status_scheduled`.
+- [x] AC-P1V27.2: `JobRepo.enqueue({ type: "trust-recompute", payload: { fragmentId } })` returns a row with `status === "pending"`, `attempts === 0`, and an autoincremented `id > 0`.
+- [x] AC-P1V27.3: `JobRepo.claimNext({ now })` returns the row with the oldest `scheduled_at <= now` and atomically sets its `status` to `"running"` and `attempts` to `attempts + 1`; a second immediate `claimNext` returns either the next pending row or `null` (never the already-claimed row).
+- [x] AC-P1V27.4: `markFailed({ id, error, retryAt: <future> })` sets `status` back to `"pending"`, stores the error in `last_error`, and updates `scheduled_at` to the retry time.
+- [x] AC-P1V27.5: `markFailed({ id, error })` with no `retryAt` sets `status = "failed"`.
+- [x] AC-P1V27.6: `InProcessJobWorker.start()` begins polling; with one pending job whose handler resolves successfully, after one tick the job is `done` and the handler ran exactly once.
+- [x] AC-P1V27.7: When a handler throws, the worker calls `markFailed` with `retryAt` following an exponential backoff sequence `[1000ms, 5000ms, 30000ms]`; after the 3rd failure the job is `failed` (no further retries).
+- [x] AC-P1V27.8: `InProcessJobWorker.stop()` returns a Promise that resolves after any in-flight handler finishes; no new `claimNext` calls happen after `stop()`.
+- [x] AC-P1V27.9: The shipped `trustRecomputeHandler` is registered with the worker and is a no-op when `scoreTrust` produces the same value as the existing row.
 
 ### Architectural Constraints
 - No external job library; better-sqlite3 only.

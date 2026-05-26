@@ -46,6 +46,7 @@ export class FragmentRepo {
   private readonly insertStmt: BetterSqlite3.Statement;
   private readonly getByIdStmt: BetterSqlite3.Statement;
   private readonly updateStatusStmt: BetterSqlite3.Statement;
+  private readonly updateTrustStmt: BetterSqlite3.Statement;
   private readonly bumpAccessStmt: BetterSqlite3.Statement;
 
   constructor(private readonly db: BetterSqlite3.Database) {
@@ -63,6 +64,9 @@ export class FragmentRepo {
     this.getByIdStmt = db.prepare("SELECT * FROM fragments WHERE id = ?");
     this.updateStatusStmt = db.prepare(
       "UPDATE fragments SET status = ?, superseded_by = ? WHERE id = ?",
+    );
+    this.updateTrustStmt = db.prepare(
+      "UPDATE fragments SET trust = ? WHERE id = ?",
     );
     this.bumpAccessStmt = db.prepare(
       "UPDATE fragments SET accessed_count = accessed_count + 1 WHERE id = ?",
@@ -94,6 +98,10 @@ export class FragmentRepo {
   getById(id: FragmentId): Fragment | null {
     const row = this.getByIdStmt.get(id) as Record<string, unknown> | undefined;
     return row ? rowToFragment(row) : null;
+  }
+
+  updateTrust(args: { id: FragmentId; trust: number }): void {
+    this.updateTrustStmt.run(args.trust, args.id);
   }
 
   listByTag(args: {

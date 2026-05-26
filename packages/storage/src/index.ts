@@ -23,6 +23,7 @@ export {
   TagEdgeRepo,
   ActivityRepo,
   AccessLogRepo,
+  JobRepo,
 } from "./v2/index.js";
 export type {
   OpenMemoryDbOptions,
@@ -32,5 +33,7 @@ export type {
   ResolvedEmbeddingSpec,
   SearchTopKArgs,
   SearchTopKResult,
+  JobRow,
+  JobStatus,
 } from "./v2/index.js";
 

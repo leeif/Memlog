@@ -33,3 +33,5 @@ export { TagRepo } from "./repos/tag-repo.js";
 export { TagEdgeRepo } from "./repos/tag-edge-repo.js";
 export { ActivityRepo } from "./repos/activity-repo.js";
 export { AccessLogRepo } from "./repos/access-log-repo.js";
+export { JobRepo } from "./repos/job-repo.js";
+export type { JobRow, JobStatus } from "./repos/job-repo.js";

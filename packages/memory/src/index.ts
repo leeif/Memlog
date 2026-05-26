@@ -43,3 +43,7 @@ export type {
 export { ingestFile } from "./ingest/file-ingest.js";
 export type { IngestFileArgs } from "./ingest/file-ingest.js";
 export type { EnqueueJobArgs, JobKind, JobQueue } from "./jobs/types.js";
+export { SqliteJobQueue, InProcessJobWorker } from "./jobs/worker.js";
+export type { JobHandler, InProcessJobWorkerArgs } from "./jobs/worker.js";
+export { trustRecomputeHandler, conflictDetectStubHandler } from "./jobs/trust-job.js";
+export type { TrustRecomputeDeps } from "./jobs/trust-job.js";
