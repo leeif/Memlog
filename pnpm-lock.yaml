@@ -141,6 +141,9 @@ importers:
       '@memoryforhuman/memory':
         specifier: workspace:*
         version: link:../memory
+      '@memoryforhuman/storage':
+        specifier: workspace:*
+        version: link:../storage
       memoryforhuman:
         specifier: workspace:*
         version: link:../cli

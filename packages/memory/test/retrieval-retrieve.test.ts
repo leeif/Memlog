@@ -104,7 +104,7 @@ describe("retrieve (P1V210)", () => {
     }) as typeof recallMod.recall);
     vi.spyOn(rerankMod, "rerank").mockImplementation(() => {
       order.push("rerank");
-      return [{ fragment: f, score: 1, breakdown: { vectorSimilarity: 1, keywordScore: 0, seedTagOverlap: 1, expandedTagOverlap: 0, trust: 0.5, recencyScore: 0 } }];
+      return [{ fragment: f, score: 1, breakdown: { vectorSimilarity: 1, seedTagOverlap: 1, expandedTagOverlap: 0, trust: 0.5, recencyScore: 0 } }];
     });
     vi.spyOn(stitchMod, "stitchContext").mockImplementation(() => {
       order.push("stitch");

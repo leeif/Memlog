@@ -14,6 +14,7 @@
     "@memoryforhuman/embedding": "workspace:*",
     "@memoryforhuman/llm": "workspace:*",
     "@memoryforhuman/memory": "workspace:*",
+    "@memoryforhuman/storage": "workspace:*",
     "memoryforhuman": "workspace:*"
   }
 }
