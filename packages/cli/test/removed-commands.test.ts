@@ -25,7 +25,7 @@ describe("P0V22 — removed v1 commands exit 2 with stderr (Scenario P0V22.2)", 
     rmSync(appDir, { recursive: true, force: true });
   });
 
-  for (const command of ["dream", "ingest", "models", "hooks", "copilot"]) {
+  for (const command of ["dream", "models", "hooks", "copilot"]) {
     it(`'${command}' exits 2 with 'command removed in v2 pivot'`, async () => {
       const code = await main([command, "--app-dir", appDir], {
         env: { MEMORYFORHUMAN_APP_DIR: appDir },

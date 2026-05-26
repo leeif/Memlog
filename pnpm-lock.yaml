@@ -99,6 +99,9 @@ importers:
       '@memoryforhuman/core':
         specifier: workspace:*
         version: link:../core
+      '@memoryforhuman/embedding':
+        specifier: workspace:*
+        version: link:../embedding
       '@memoryforhuman/llm':
         specifier: workspace:*
         version: link:../llm
@@ -108,6 +111,30 @@ importers:
       '@memoryforhuman/storage':
         specifier: workspace:*
         version: link:../storage
+      fastify:
+        specifier: ^5.6.2
+        version: 5.8.5
+      zod:
+        specifier: ^4.0.0
+        version: 4.4.3
+
+  packages/e2e:
+    dependencies:
+      '@memoryforhuman/daemon':
+        specifier: workspace:*
+        version: link:../daemon
+      '@memoryforhuman/embedding':
+        specifier: workspace:*
+        version: link:../embedding
+      '@memoryforhuman/llm':
+        specifier: workspace:*
+        version: link:../llm
+      '@memoryforhuman/memory':
+        specifier: workspace:*
+        version: link:../memory
+      memoryforhuman:
+        specifier: workspace:*
+        version: link:../cli
 
   packages/embedding:
     dependencies:

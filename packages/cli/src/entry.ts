@@ -50,6 +50,8 @@ interface MainOptions {
   stdout?: { isTTY?: boolean; write: (chunk: string) => unknown };
   stderr?: { write: (chunk: string) => unknown };
   cliBinPath?: string;
+  fetch?: typeof fetch;
+  daemonUrl?: string;
 }
 
 function resolveAppDir(argv: string[], env: Record<string, string | undefined>): string {
@@ -143,7 +145,45 @@ export async function main(rawArgv: string[], options: MainOptions = {}): Promis
       }
     }
 
-    case "ingest":
+    case "recall":
+    case "tags":
+    case "report":
+    case "jobs": {
+      const io = {
+        stdin: options.stdin ?? process.stdin,
+        stdout,
+        stderr,
+        ...(options.fetch ? { fetch: options.fetch } : {}),
+        ...(options.daemonUrl ? { daemonUrl: options.daemonUrl } : env.MEMO_DAEMON_URL ? { daemonUrl: env.MEMO_DAEMON_URL } : {}),
+      };
+      if (command === "recall") {
+        const { recallCommand } = await import("./commands/v2/recall.js");
+        return await recallCommand(rest, io);
+      }
+      if (command === "tags") {
+        const { tagsCommand } = await import("./commands/v2/tags.js");
+        return await tagsCommand(rest, io);
+      }
+      if (command === "report") {
+        const { reportCommand } = await import("./commands/v2/report.js");
+        return await reportCommand(rest, io);
+      }
+      const { jobsCommand } = await import("./commands/v2/jobs.js");
+      return await jobsCommand(rest, io);
+    }
+
+    case "ingest": {
+      const io = {
+        stdin: options.stdin ?? process.stdin,
+        stdout,
+        stderr,
+        ...(options.fetch ? { fetch: options.fetch } : {}),
+        ...(options.daemonUrl ? { daemonUrl: options.daemonUrl } : env.MEMO_DAEMON_URL ? { daemonUrl: env.MEMO_DAEMON_URL } : {}),
+      };
+      const { ingestCommand } = await import("./commands/v2/ingest.js");
+      return await ingestCommand(rest, io);
+    }
+
     case "dream":
     case "models":
     case "hooks":

@@ -1,0 +1,19 @@
+{
+  "name": "@memoryforhuman/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test:e2e": "vitest run --dir src",
+    "bench": "vitest run --dir src perf.bench.ts"
+  },
+  "dependencies": {
+    "@memoryforhuman/daemon": "workspace:*",
+    "@memoryforhuman/embedding": "workspace:*",
+    "@memoryforhuman/llm": "workspace:*",
+    "@memoryforhuman/memory": "workspace:*",
+    "memoryforhuman": "workspace:*"
+  }
+}

@@ -2,6 +2,9 @@ import Fastify, { type FastifyInstance } from "fastify";
 
 import type { Logger } from "@memoryforhuman/core/logger.js";
 import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
+import { registerV2Routes } from "./routes/v2/index.js";
+import type { V2Context } from "./routes/v2/types.js";
+import { buildProductionV2Context, type ProductionV2Handles } from "./v2-context.js";
 
 export interface CreateDaemonServerOptions {
   appDir?: string;
@@ -9,10 +12,16 @@ export interface CreateDaemonServerOptions {
   logger?: Logger;
   host?: string;
   port?: number;
+  /** Inject a V2 context (used by tests). If absent and `appDir` is provided, a production context is built. */
+  v2Context?: V2Context;
 }
 
-export function createDaemonServer(options: CreateDaemonServerOptions = {}): FastifyInstance {
-  const server = Fastify({ logger: false });
+export interface DaemonServer extends FastifyInstance {
+  v2?: ProductionV2Handles;
+}
+
+export function createDaemonServer(options: CreateDaemonServerOptions = {}): DaemonServer {
+  const server: DaemonServer = Fastify({ logger: false });
   const log = options.logger;
 
   if (log) {
@@ -28,6 +37,22 @@ export function createDaemonServer(options: CreateDaemonServerOptions = {}): Fas
   }
 
   server.get("/healthz", async () => ({ ok: true }));
+
+  let v2Ctx: V2Context | undefined = options.v2Context;
+  if (!v2Ctx && options.appDir) {
+    const built = buildProductionV2Context({ appDir: options.appDir });
+    v2Ctx = built.context;
+    server.v2 = built;
+  }
+  if (v2Ctx) {
+    registerV2Routes(server, v2Ctx);
+  }
+
+  server.addHook("onClose", async () => {
+    if (server.v2) {
+      await server.v2.shutdown();
+    }
+  });
 
   return server;
 }

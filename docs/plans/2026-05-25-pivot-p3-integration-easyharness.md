@@ -88,7 +88,7 @@ README.md                                (modify: replace v1 quickstart with v2)
 
 ## Tasks
 
-### Task P3V21: Daemon v2 HTTP surface
+### Task P3V21: ✅ DONE — Daemon v2 HTTP surface
 
 **Files:**
 - Create: `packages/daemon/src/routes/v2/schemas.ts`
@@ -127,7 +127,7 @@ Server lifecycle additions: in `server.ts`, on startup start the worker + schedu
 
 **Verification:** `pnpm test -- packages/daemon`
 
-### Task P3V22: CLI v2 commands
+### Task P3V22: ✅ DONE — CLI v2 commands
 
 **Files:**
 - Create: `packages/cli/src/commands/v2/ingest.ts`
@@ -162,7 +162,7 @@ All commands share request/response schemas via `import { ... } from "@memoryfor
 
 **Verification:** `pnpm test -- packages/cli`
 
-### Task P3V23: Tag-graph visualization endpoint
+### Task P3V23: ✅ DONE — Tag-graph visualization endpoint
 
 **Files:**
 - Create: `packages/daemon/src/routes/v2/tags-graph.ts`
@@ -185,7 +185,7 @@ Node filter: `status` default `active`; cap nodes at `limit` (default 500) order
 
 **Verification:** `pnpm test -- packages/daemon/test/v2-tags-graph.test.ts`
 
-### Task P3V24: E2E smoke + perf benchmark
+### Task P3V24: ✅ DONE — E2E smoke + perf benchmark
 
 **Files:**
 - Create: `packages/e2e/package.json`
@@ -216,7 +216,7 @@ Node filter: `status` default `active`; cap nodes at `limit` (default 500) order
 
 **Verification:** `pnpm test:e2e` runs smoke; `MEMO_RUN_PERF=1 pnpm bench` runs perf.
 
-### Task P3V25: Migration guide
+### Task P3V25: ✅ DONE — Migration guide
 
 **Files:**
 - Create: `docs/setup/migrate-v1-to-v2.md`
@@ -235,7 +235,7 @@ Node filter: `status` default `active`; cap nodes at `limit` (default 500) order
 
 **Verification:** No code; reviewer reads doc end-to-end.
 
-### Task P3V26: Final docs sweep + learnings
+### Task P3V26: ✅ DONE — Final docs sweep + learnings
 
 **Files:**
 - Modify: `README.md`

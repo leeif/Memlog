@@ -14,7 +14,6 @@ const FORBIDDEN_SYMBOLS = [
   "Digest",
   "TagFrontmatter",
   "runDreaming",
-  "runTagMerge",
   "DreamingPipeline",
   "LocalStorage",
 ];

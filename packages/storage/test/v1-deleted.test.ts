@@ -15,7 +15,6 @@ describe("P0V22 — v1 files deleted from disk (Scenario P0V22.1)", () => {
     "packages/storage/src/sqlite.ts",
     "packages/storage/src/tags.ts",
     "packages/daemon/src/spool.ts",
-    "packages/daemon/src/routes",
     "packages/adapters",
     "packages/core/src/validation.ts",
     "packages/cli/src/commands/ingest.ts",

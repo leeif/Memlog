@@ -10,6 +10,8 @@
   "scripts": {
     "test": "vitest run",
     "test:core": "vitest run packages/core/test/domain.test.ts",
+    "test:e2e": "vitest run --dir packages/e2e/src",
+    "bench": "vitest run --dir packages/e2e/src perf.bench.ts",
     "typecheck": "tsc -p tsconfig.base.json --noEmit",
     "build": "pnpm --filter memoryforhuman build"
   },
