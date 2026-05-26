@@ -25,3 +25,10 @@ export type {
 } from "./ingest/trust.js";
 export { extractOccurredAt } from "./ingest/occurred-at.js";
 export type { ExtractOccurredAtInput } from "./ingest/occurred-at.js";
+export { splitConversationTurn } from "./ingest/topic-split.js";
+export type {
+  SplitConversationTurnInput,
+  SplitFragment,
+} from "./ingest/topic-split.js";
+export { chunkFile } from "./ingest/chunk-file.js";
+export type { ChunkFileInput, FileChunk, FileType, CodeLang } from "./ingest/chunk-file.js";

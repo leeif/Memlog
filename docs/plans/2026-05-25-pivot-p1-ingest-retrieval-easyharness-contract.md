@@ -101,13 +101,13 @@ medium
 ## Task P1V25: Topic split + file chunker
 
 ### Acceptance Criteria
-- [ ] AC-P1V25.1: `splitConversationTurn({ text })` with `text.length < 600` returns exactly one fragment matching the input and does **not** invoke the LLM (spy assertion).
-- [ ] AC-P1V25.2: With longer text and a stub LLM returning N coherent fragments, the function returns N fragments whose concatenated text is non-empty (no requirement of byte-equality with the input).
-- [ ] AC-P1V25.3: When the stub LLM returns malformed output, `splitConversationTurn` falls back to `[{ text }]` (single fragment) and does not throw.
-- [ ] AC-P1V25.4: `chunkFile` on a markdown file with three `##` sections produces three fragments each carrying the section heading in `provenance.heading`.
-- [ ] AC-P1V25.5: `chunkFile` on a TS file with two top-level functions produces two fragments with correct `symbol_name` and `line_span` matching the source.
-- [ ] AC-P1V25.6: `chunkFile` on a JSON config produces one fragment per top-level key.
-- [ ] AC-P1V25.7: `chunkFile` on plain text produces 150–400 token chunks with single-sentence overlap.
+- [x] AC-P1V25.1: `splitConversationTurn({ text })` with `text.length < 600` returns exactly one fragment matching the input and does **not** invoke the LLM (spy assertion).
+- [x] AC-P1V25.2: With longer text and a stub LLM returning N coherent fragments, the function returns N fragments whose concatenated text is non-empty (no requirement of byte-equality with the input).
+- [x] AC-P1V25.3: When the stub LLM returns malformed output, `splitConversationTurn` falls back to `[{ text }]` (single fragment) and does not throw.
+- [x] AC-P1V25.4: `chunkFile` on a markdown file with three `##` sections produces three fragments each carrying the section heading in `provenance.heading`.
+- [x] AC-P1V25.5: `chunkFile` on a TS file with two top-level functions produces two fragments with correct `symbol_name` and `line_span` matching the source.
+- [x] AC-P1V25.6: `chunkFile` on a JSON config produces one fragment per top-level key.
+- [x] AC-P1V25.7: `chunkFile` on plain text produces 150–400 token chunks with single-sentence overlap.
 
 ### Architectural Constraints
 - File chunkers are pure functions; no FS reads.

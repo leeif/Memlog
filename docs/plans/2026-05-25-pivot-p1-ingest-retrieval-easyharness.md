@@ -211,7 +211,7 @@ All three are pure or take their LLM via parameter; unit tests stub the LLM.
 
 **Verification:** `pnpm test -- packages/memory/test/ingest-tag-extractor.test.ts packages/memory/test/ingest-trust.test.ts packages/memory/test/ingest-occurred-at.test.ts && pnpm typecheck`
 
-### Task P1V25: Topic split + file chunker
+### Task P1V25: Topic split + file chunker ✅ DONE
 
 **Files:**
 - Create: `packages/memory/src/ingest/topic-split.ts`

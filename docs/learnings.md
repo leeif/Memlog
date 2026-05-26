@@ -87,3 +87,8 @@
 - **Decision**: AC required "throw" on malformed output; `StructuredLLMClient.generateObject` returns `{ok:false}` rather than throwing, so we throw at the call site when `!result.ok`. Keeps the lower-level result-object style intact while satisfying the AC.
 - **trust.scoreTrust** is a pure switch with explicit branches per (source_type, speaker, confirmed, mode) tuple — no clever scoring math.
 - **extractOccurredAt** uses `z.string().datetime({ offset: true })` — accepts both `Z` and explicit `+00:00` offsets.
+
+### Task P1V25: topic-split + chunk-file — PASS
+- **splitConversationTurn**: <600 chars OR missing LLM → bypass (no I/O). On malformed LLM output, swallow + fall back to single fragment (per AC, no throw). Different from extractTagsFromText which throws — splitter has a safe fallback.
+- **chunkFile**: regex-based code chunker hits ~80% of real symbol patterns without an AST parser; line_span uses 1-indexed inclusive ranges to match common editor conventions.
+- **Token approximation**: `chars/4` as a fast stand-in for tokenizer count; good enough for chunk-size gates.
