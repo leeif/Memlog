@@ -57,8 +57,8 @@ export interface TagSimilarityHit {
 
 export class TagRepo {
   private readonly findByNameStmt: BetterSqlite3.Statement;
-  private readonly insertCanonicalStmt: BetterSqlite3.Statement;
   private readonly findByIdStmt: BetterSqlite3.Statement;
+  private readonly insertCanonicalStmt: BetterSqlite3.Statement;
   private readonly resolveAliasStmt: BetterSqlite3.Statement;
   private readonly upsertAliasStmt: BetterSqlite3.Statement;
   private readonly linkFragmentStmt: BetterSqlite3.Statement;
@@ -71,6 +71,7 @@ export class TagRepo {
   private readonly upsertEmbeddingStmt: BetterSqlite3.Statement;
   private readonly listActiveWithEmbStmt: BetterSqlite3.Statement;
   private readonly listAllEmbeddingsStmt: BetterSqlite3.Statement;
+  private readonly tagsForFragmentStmt: BetterSqlite3.Statement;
 
   constructor(private readonly db: BetterSqlite3.Database) {
     this.findByNameStmt = db.prepare("SELECT * FROM canonical_tags WHERE name = ?");
@@ -120,11 +121,26 @@ export class TagRepo {
     this.listAllEmbeddingsStmt = db.prepare(
       "SELECT id, name, embedding FROM canonical_tags WHERE embedding IS NOT NULL",
     );
+    this.tagsForFragmentStmt = db.prepare(
+      "SELECT canonical_tag_id FROM fragment_tags WHERE fragment_id = ?",
+    );
+  }
+
+  tagsForFragment(fragmentId: string): number[] {
+    const rows = this.tagsForFragmentStmt.all(fragmentId) as Array<{
+      canonical_tag_id: number;
+    }>;
+    return rows.map((r) => Number(r.canonical_tag_id));
   }
 
   findByName(name: string): CanonicalTag | null {
     CanonicalTagNameSchema.parse(name);
     const row = this.findByNameStmt.get(name) as Record<string, unknown> | undefined;
+    return row ? rowToCanonicalTag(row) : null;
+  }
+
+  findById(id: number): CanonicalTag | null {
+    const row = this.findByIdStmt.get(id) as Record<string, unknown> | undefined;
     return row ? rowToCanonicalTag(row) : null;
   }
 

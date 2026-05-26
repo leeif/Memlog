@@ -195,19 +195,19 @@ complex
 ### Complexity
 medium
 
-## Task P1V29: Retrieval — query parse + tag expand + dual recall + rerank
+## Task P1V29: Retrieval — query parse + tag expand + dual recall + rerank ✅ DONE
 
 ### Acceptance Criteria
-- [ ] AC-P1V29.1: `parseQuery({ text, llm, embeddingProvider })` returns `{ embedding, seedTagIds, seedTagNames }`; `embedding.length === EMBEDDING_DIM`.
-- [ ] AC-P1V29.2: `parseQuery` invokes the LLM exactly once and pipes its output through `canonicalizeTags`.
-- [ ] AC-P1V29.3: `expandTags({ seedTagIds, tagEdgeRepo, minNpmi: 0.3, perTagLimit: 2 })` includes seeds first, then up to `perTagLimit` neighbors per seed whose `npmi >= 0.3`, deduped, deterministic order.
-- [ ] AC-P1V29.4: Neighbor tags whose `status === "broad"` are excluded from expansion.
-- [ ] AC-P1V29.5: `recall` returns the union of vector-path and tag-path results, deduped by fragment id; only `status === "active"` fragments are included.
-- [ ] AC-P1V29.6: `recall` calls `embeddingIndex.searchTopK` with `k = vectorTopK` and calls `FragmentRepo.listByTag` once per seed tag id.
-- [ ] AC-P1V29.7: `rerank` returns candidates sorted by `score` descending; scores are reproducible across two runs with identical input.
-- [ ] AC-P1V29.8: Default rerank weights match the brainstorm: `{vector: 0.50, seedOverlap: 0.25, expandedOverlap: 0.10, trust: 0.10, recency: 0.05}`.
-- [ ] AC-P1V29.9: A candidate whose tag set is a perfect superset of `seedTagIds` receives `seed_tag_overlap === 1.0`.
-- [ ] AC-P1V29.10: A candidate whose `occurred_at` equals `now` receives `recency_score` within `1e-6` of `1.0`.
+- [x] AC-P1V29.1: `parseQuery({ text, llm, embeddingProvider })` returns `{ embedding, seedTagIds, seedTagNames }`; `embedding.length === EMBEDDING_DIM`.
+- [x] AC-P1V29.2: `parseQuery` invokes the LLM exactly once and pipes its output through `canonicalizeTags`.
+- [x] AC-P1V29.3: `expandTags({ seedTagIds, tagEdgeRepo, minNpmi: 0.3, perTagLimit: 2 })` includes seeds first, then up to `perTagLimit` neighbors per seed whose `npmi >= 0.3`, deduped, deterministic order.
+- [x] AC-P1V29.4: Neighbor tags whose `status === "broad"` are excluded from expansion.
+- [x] AC-P1V29.5: `recall` returns the union of vector-path and tag-path results, deduped by fragment id; only `status === "active"` fragments are included.
+- [x] AC-P1V29.6: `recall` calls `embeddingIndex.searchTopK` with `k = vectorTopK` and calls `FragmentRepo.listByTag` once per seed tag id.
+- [x] AC-P1V29.7: `rerank` returns candidates sorted by `score` descending; scores are reproducible across two runs with identical input.
+- [x] AC-P1V29.8: Default rerank weights match the brainstorm: `{vector: 0.50, seedOverlap: 0.25, expandedOverlap: 0.10, trust: 0.10, recency: 0.05}`.
+- [x] AC-P1V29.9: A candidate whose tag set is a perfect superset of `seedTagIds` receives `seed_tag_overlap === 1.0`.
+- [x] AC-P1V29.10: A candidate whose `occurred_at` equals `now` receives `recency_score` within `1e-6` of `1.0`.
 
 ### Architectural Constraints
 - All retrieval functions are pure (or accept their deps explicitly).

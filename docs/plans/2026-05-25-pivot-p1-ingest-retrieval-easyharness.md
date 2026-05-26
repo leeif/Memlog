@@ -353,7 +353,7 @@ The schema migration MUST be additive (`ALTER TABLE canonical_tags ADD COLUMN em
 
 **Verification:** `pnpm test -- packages/storage/test/v2-tag-repo.test.ts packages/memory/test/ingest-canonicalize.test.ts && pnpm typecheck`
 
-### Task P1V29: Retrieval — query parse + tag expand + dual recall + rerank
+### Task P1V29: Retrieval — query parse + tag expand + dual recall + rerank ✅ DONE
 
 **Files:**
 - Create: `packages/memory/src/retrieval/query-parse.ts`
