@@ -1,11 +1,12 @@
 import type { Fragment } from "@memlog/core";
 import type { TagRepo } from "@memlog/storage";
+import { weightScore } from "./weight-score.js";
 
 export interface RerankWeights {
   vector: number;
   seedOverlap: number;
   expandedOverlap: number;
-  trust: number;
+  weight: number;
   recency: number;
 }
 
@@ -13,7 +14,7 @@ export const DEFAULT_RERANK_WEIGHTS: RerankWeights = {
   vector: 0.5,
   seedOverlap: 0.25,
   expandedOverlap: 0.1,
-  trust: 0.1,
+  weight: 0.1,
   recency: 0.05,
 };
 
@@ -34,7 +35,7 @@ export interface RerankBreakdown {
   vectorSimilarity: number;
   seedTagOverlap: number;
   expandedTagOverlap: number;
-  trust: number;
+  weight: number;
   recencyScore: number;
 }
 
@@ -65,7 +66,7 @@ function cosine(a: Float32Array, b: Float32Array): number {
  *   score = 0.50 * vectorSimilarity
  *         + 0.25 * seedTagOverlap
  *         + 0.10 * expandedTagOverlap
- *         + 0.10 * trust
+ *         + 0.10 * weight      // weightScore(...) — replaces fragment.trust
  *         + 0.05 * recencyScore
  *
  * BM25 keyword signal is used by the recall layer to gather candidates only;
@@ -107,11 +108,29 @@ export function rerank(input: RerankInput): RerankHit[] {
     const ageDays = ageMs / 86_400_000;
     const recency = Math.exp(-lambda * ageDays);
 
+    // Per Task 6b: rerank reads no fragment.trust; weightScore composes
+    // source/speaker base, freshness, recency, usage, and status penalty.
+    const speaker =
+      fragment.provenance.source_type === "conversation"
+        ? fragment.provenance.speaker
+        : null;
+    const weight = weightScore(
+      {
+        sourceType: fragment.source_type,
+        speaker,
+        createdAt: fragment.created_at,
+        lastAccessedAt: fragment.last_accessed_at,
+        accessedCount: fragment.accessed_count,
+        status: fragment.status,
+      },
+      input.now ?? new Date(nowMs),
+    );
+
     const breakdown: RerankBreakdown = {
       vectorSimilarity: vectorSim,
       seedTagOverlap: seedOv,
       expandedTagOverlap: expOv,
-      trust: fragment.trust,
+      weight,
       recencyScore: recency,
     };
 
@@ -119,7 +138,7 @@ export function rerank(input: RerankInput): RerankHit[] {
       weights.vector * vectorSim +
       weights.seedOverlap * seedOv +
       weights.expandedOverlap * expOv +
-      weights.trust * fragment.trust +
+      weights.weight * weight +
       weights.recency * recency;
 
     return { fragment, score, breakdown };

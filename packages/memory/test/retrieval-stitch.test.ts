@@ -42,6 +42,7 @@ function mk(overrides: Partial<Fragment> = {}): Fragment {
     provenance: { source_type: "conversation", session_id: "s", turn_id: 1, speaker: "user" },
     raw_tags: [],
     accessed_count: 0,
+    last_accessed_at: null,
     created_at: "2026-05-01T00:00:00Z",
     ...overrides,
   };
@@ -68,7 +69,7 @@ describe("stitchContext (P1V210)", () => {
     const hit: RerankHit = {
       fragment: center,
       score: 1,
-      breakdown: { vectorSimilarity: 0, seedTagOverlap: 0, expandedTagOverlap: 0, trust: 0, recencyScore: 0 },
+      breakdown: { vectorSimilarity: 0, seedTagOverlap: 0, expandedTagOverlap: 0, weight: 0, recencyScore: 0 },
     };
     const out = stitchContext({ ranked: [hit], fragmentRepo, maxPrev: 2, maxNext: 2 });
     expect(out).toHaveLength(1);
@@ -82,7 +83,7 @@ describe("stitchContext (P1V210)", () => {
         {
           fragment: lone,
           score: 1,
-          breakdown: { vectorSimilarity: 0, seedTagOverlap: 0, expandedTagOverlap: 0, trust: 0, recencyScore: 0 },
+          breakdown: { vectorSimilarity: 0, seedTagOverlap: 0, expandedTagOverlap: 0, weight: 0, recencyScore: 0 },
         },
       ],
       fragmentRepo,
@@ -101,7 +102,7 @@ describe("stitchContext (P1V210)", () => {
     const hit: RerankHit = {
       fragment: original,
       score: 0.5,
-      breakdown: { vectorSimilarity: 0, seedTagOverlap: 0, expandedTagOverlap: 0, trust: 0, recencyScore: 0 },
+      breakdown: { vectorSimilarity: 0, seedTagOverlap: 0, expandedTagOverlap: 0, weight: 0, recencyScore: 0 },
     };
     const out = stitchContext({ ranked: [hit], fragmentRepo });
     expect(out[0].supersedeNote).toBeDefined();

@@ -35,6 +35,7 @@ function makeFragment(overrides: Partial<Fragment> = {}): Fragment {
     },
     raw_tags: [],
     accessed_count: 0,
+    last_accessed_at: null,
     created_at: now,
     ...overrides,
   });

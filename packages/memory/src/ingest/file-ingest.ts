@@ -71,6 +71,7 @@ export async function ingestFile(args: IngestFileArgs): Promise<IngestedFragment
       provenance,
       raw_tags: rawTags,
       accessed_count: 0,
+    last_accessed_at: null,
       created_at: observedAt,
     };
 

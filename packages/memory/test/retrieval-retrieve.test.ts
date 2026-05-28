@@ -64,6 +64,7 @@ function mk(overrides: Partial<Fragment> = {}): Fragment {
     provenance: { source_type: "conversation", session_id: "s", turn_id: 1, speaker: "user" },
     raw_tags: [],
     accessed_count: 0,
+    last_accessed_at: null,
     created_at: "2026-05-01T00:00:00Z",
     ...overrides,
   };
@@ -104,7 +105,7 @@ describe("retrieve (P1V210)", () => {
     }) as typeof recallMod.recall);
     vi.spyOn(rerankMod, "rerank").mockImplementation(() => {
       order.push("rerank");
-      return [{ fragment: f, score: 1, breakdown: { vectorSimilarity: 1, seedTagOverlap: 1, expandedTagOverlap: 0, trust: 0.5, recencyScore: 0 } }];
+      return [{ fragment: f, score: 1, breakdown: { vectorSimilarity: 1, seedTagOverlap: 1, expandedTagOverlap: 0, weight: 0.5, recencyScore: 0 } }];
     });
     vi.spyOn(stitchMod, "stitchContext").mockImplementation(() => {
       order.push("stitch");

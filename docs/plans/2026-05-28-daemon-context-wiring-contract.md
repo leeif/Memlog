@@ -171,14 +171,14 @@ Complexity: complex
 ## Task 6b: weightScore replaces trust at rerank
 
 ### Acceptance Criteria
-- [ ] AC-6b.1: `weightScore({sourceType, speaker, createdAt, lastAccessedAt, accessedCount, status}, now)` returns a finite number in `[0, 1]` for all valid inputs.
-- [ ] AC-6b.2: `sourceType="file"` base = 0.7; `speaker="user"` base = 1.0; `speaker="assistant"` base = 0.5; else 0.3 (verified by 4 unit cases).
-- [ ] AC-6b.3: `freshness` halves every 30 days from `createdAt` (verified with `createdAt = now - 30d` → freshness = 0.5 ± 1e-6).
-- [ ] AC-6b.4: `usage = log1p(accessedCount) / log1p(50)`; `accessedCount = 50 → usage = 1.0 ± 1e-9`.
-- [ ] AC-6b.5: `recency` halves every 7 days from `lastAccessedAt`; `null lastAccessedAt → recency = 0`.
-- [ ] AC-6b.6: `statusPenalty`: `superseded=0.1`, `duplicate=0.1`, `conflicted=0.7`, `active=1.0`.
-- [ ] AC-6b.7: `RerankWeights.trust` is renamed to `weight`. `rerank.ts` reads no `fragment.trust` field.
-- [ ] AC-6b.8: A grep for `fragment\.trust` in retrieval code returns zero matches outside of `ingest/trust.ts` (Option B retention) and tests.
+- [x] AC-6b.1: `weightScore({sourceType, speaker, createdAt, lastAccessedAt, accessedCount, status}, now)` returns a finite number in `[0, 1]` for all valid inputs.
+- [x] AC-6b.2: `sourceType="file"` base = 0.7; `speaker="user"` base = 1.0; `speaker="assistant"` base = 0.5; else 0.3 (verified by 4 unit cases).
+- [x] AC-6b.3: `freshness` halves every 30 days from `createdAt` (verified with `createdAt = now - 30d` → freshness = 0.5 ± 1e-6).
+- [x] AC-6b.4: `usage = log1p(accessedCount) / log1p(50)`; `accessedCount = 50 → usage = 1.0 ± 1e-9`.
+- [x] AC-6b.5: `recency` halves every 7 days from `lastAccessedAt`; `null lastAccessedAt → recency = 0`.
+- [x] AC-6b.6: `statusPenalty`: `superseded=0.1`, `duplicate=0.1`, `conflicted=0.7`, `active=1.0`.
+- [x] AC-6b.7: `RerankWeights.trust` is renamed to `weight`. `rerank.ts` reads no `fragment.trust` field.
+- [x] AC-6b.8: A grep for `fragment\.trust` in retrieval code returns zero matches outside of `ingest/trust.ts` (Option B retention) and tests.
 
 ### Test Requirements
 - Unit: each input branch covered.

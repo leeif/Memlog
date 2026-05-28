@@ -25,6 +25,7 @@ function rowToFragment(row: Record<string, unknown>): Fragment {
     provenance: ProvenanceSchema.parse(JSON.parse(row.provenance as string)),
     raw_tags: row.raw_tags ? (JSON.parse(row.raw_tags as string) as string[]) : [],
     accessed_count: Number(row.accessed_count ?? 0),
+    last_accessed_at: (row.last_accessed_at as string | null) ?? null,
     created_at: row.created_at,
   };
   if (embedding instanceof Buffer) {

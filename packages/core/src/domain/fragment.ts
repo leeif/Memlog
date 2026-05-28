@@ -33,6 +33,7 @@ export const FragmentSchema = z.object({
   provenance: ProvenanceSchema,
   raw_tags: z.array(z.string().min(1)),
   accessed_count: z.number().int().nonnegative(),
+  last_accessed_at: IsoDateTimeSchema.nullable(),
   created_at: IsoDateTimeSchema,
 });
 

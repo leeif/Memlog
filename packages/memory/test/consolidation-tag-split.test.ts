@@ -68,6 +68,7 @@ async function insertFragment(content: string, vec: Float32Array): Promise<strin
     },
     raw_tags: [],
     accessed_count: 0,
+    last_accessed_at: null,
     created_at: new Date().toISOString(),
   });
   return id;

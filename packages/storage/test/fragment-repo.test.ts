@@ -33,6 +33,7 @@ function makeFragment(overrides: Partial<Fragment> = {}): Fragment {
     },
     raw_tags: ["topic:auth"],
     accessed_count: 0,
+    last_accessed_at: null,
     created_at: ISO,
     ...overrides,
   };

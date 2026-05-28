@@ -158,7 +158,7 @@ Complexity: complex
 Dependencies: 1, 2, 3, 5
 Description: New schema migration creates the 3 new tables + the new column. `dailyConsolidationHandler` implements the §6.4 step runner with `lastCompletedStep` resume. `conflict-detect` accepts `{fragmentIds[]}` and loops the existing single-fragment logic. Scheduler: drop the 5 individual consolidation entries, keep `dailyConsolidation`; add hourly tick that flushes `pending_conflict_check` when `count > 0`; size-triggered flush (≥ `config.conflictBatchSize = 20`) happens inside ingest path. Register all 3 handlers (`dailyConsolidation`, `conflict-detect`, `dailyReport`/`weeklyReport`) in `context/handlers.ts`. `JobRepo.updatePayload(id, payload)` added here (also consumed by task 7 routes).
 
-### Task 6b: weightScore replaces trust at rerank time
+### Task 6b: weightScore replaces trust at rerank time ✅ DONE
 Files:
 - Create: `packages/memory/src/retrieval/weight-score.ts`
 - Modify: `packages/memory/src/retrieval/rerank.ts` (RerankWeights.trust → weight, replace `fragment.trust` read with `weightScore({...inputs}, now)`)
@@ -296,7 +296,7 @@ After each task passes, append to `docs/learnings.md` and mark this row with `�
 - [x] Task 4: RetrieveService
 - [x] Task 5: ReportService + ReportRepo
 - [ ] Task 6: Schema + 3 job handlers + scheduler + conflict batching
-- [ ] Task 6b: weightScore
+- [x] Task 6b: weightScore
 - [ ] Task 7: Jobs observability routes
 - [ ] Task 8: CLI jobs list/show
 - [ ] Task 9: Plugin sessionID path
