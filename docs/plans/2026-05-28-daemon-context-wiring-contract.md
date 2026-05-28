@@ -100,10 +100,10 @@ Complexity: medium
 ## Task 4: RetrieveService
 
 ### Acceptance Criteria
-- [ ] AC-4.1: `POST /v2/retrieve` with `{query: "...", k: 5}` returns `{fragments: [...]}` with up to 5 entries.
-- [ ] AC-4.2: Each entry has fields `{id, content, score, tagIds}`; `tagIds` is `number[]` populated via `tagRepo.tagsForFragment`.
-- [ ] AC-4.3: `withDebug: true` populates `debug.reasoning` (string) and `debug.expandedTags` (`string[]` of tag names).
-- [ ] AC-4.4: After Task 3 ingests at least one fragment, a query that lexically matches its content returns ≥ 1 fragment.
+- [x] AC-4.1: `POST /v2/retrieve` with `{query: "...", k: 5}` returns `{fragments: [...]}` with up to 5 entries.
+- [x] AC-4.2: Each entry has fields `{id, content, score, tagIds}`; `tagIds` is `number[]` populated via `tagRepo.tagsForFragment`.
+- [x] AC-4.3: `withDebug: true` populates `debug.reasoning` (string) and `debug.expandedTags` (`string[]` of tag names).
+- [x] AC-4.4: After Task 3 ingests at least one fragment, a query that lexically matches its content returns ≥ 1 fragment.
 
 ### Architectural Constraints
 - RetrieveService is a thin delegate; it must NOT reimplement scoring or expansion.

@@ -2,6 +2,7 @@ import { Scheduler, InProcessJobWorker, CONSOLIDATION_JOB_TYPES, REPORT_JOB_TYPE
 import type { DaemonRepoLayer } from "./repos.js";
 import type { DaemonProviderLayer } from "./providers.js";
 import { createIngestService, type IngestService } from "../services/ingest-service.js";
+import { createRetrieveService, type RetrieveService } from "../services/retrieve-service.js";
 
 export interface DaemonServiceLayer {
   readonly scheduler: Scheduler;
@@ -9,6 +10,7 @@ export interface DaemonServiceLayer {
   readonly knownJobTypes: readonly string[];
   readonly state: { schedulerRunning: boolean; workerRunning: boolean };
   readonly ingest: IngestService;
+  readonly retrieve: RetrieveService;
 }
 
 export function buildServicesLayer(repos: DaemonRepoLayer, providers: DaemonProviderLayer): DaemonServiceLayer {
@@ -31,11 +33,17 @@ export function buildServicesLayer(repos: DaemonRepoLayer, providers: DaemonProv
     llm: providers.llm,
     embeddingProvider: providers.embeddingProvider,
   });
+  const retrieve = createRetrieveService({
+    handle: providers.handle,
+    llm: providers.llm,
+    embeddingProvider: providers.embeddingProvider,
+  });
   return {
     scheduler,
     worker,
     knownJobTypes: [...CONSOLIDATION_JOB_TYPES, ...REPORT_JOB_TYPES],
     state,
     ingest,
+    retrieve,
   };
 }

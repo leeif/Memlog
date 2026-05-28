@@ -12,11 +12,7 @@ export function buildHandlersLayer(
 
   return {
     ingest: services.ingest,
-    retrieve: {
-      async retrieve() {
-        throw new Error("retrieve not configured: production requires LLM wiring");
-      },
-    },
+    retrieve: services.retrieve,
     tags: {
       listTags(args) {
         const tags = tagRepo.listByStatus({ status: args.status, limit: args.limit });

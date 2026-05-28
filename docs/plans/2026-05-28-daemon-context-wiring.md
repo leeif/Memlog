@@ -123,7 +123,7 @@ Complexity: medium
 Dependencies: 1, 2
 Description: Implement `IngestService.ingestConversation` (synthesizes `sessionId` + `turnId`, loops over messages, calls `ingestConversationTurn`) and `ingestFile` (delegates to `ingestFile()`). Returns `{fragments: [{id, contentSummary, tagIds}]}`. Wire into `ctx.ingest`. Per-message failure for v2.0 = whole-request 502 (no partial response).
 
-### Task 4: RetrieveService → ctx.retrieve
+### Task 4: RetrieveService → ctx.retrieve ✅ DONE
 Files:
 - Create: `packages/daemon/src/services/retrieve-service.ts`
 - Modify: `packages/daemon/src/context/services.ts`
@@ -293,7 +293,7 @@ After each task passes, append to `docs/learnings.md` and mark this row with `�
 - [x] Task 1: DaemonProviderConfig + factories + migration
 - [x] Task 2: Layered buildDaemonContext
 - [x] Task 3: IngestService
-- [ ] Task 4: RetrieveService
+- [x] Task 4: RetrieveService
 - [ ] Task 5: ReportService + ReportRepo
 - [ ] Task 6: Schema + 3 job handlers + scheduler + conflict batching
 - [ ] Task 6b: weightScore
