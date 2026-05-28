@@ -1,4 +1,5 @@
 import { loadAuth } from "@memlog/core/auth.js";
+import { z } from "zod";
 
 import { createAiSdkStructuredLLMClient } from "./adapters/ai-sdk.js";
 import { createGitHubCopilotStructuredLLMClient } from "./adapters/github-copilot.js";
@@ -25,9 +26,31 @@ export interface CreateLLMClientOptions {
 
 export const STUB_LLM_PLACEHOLDER = '{"tags":[]}';
 
+// Stub returns a canned value chosen by the caller's schema. Order matters: we try
+// the most specific shapes first (ConflictVerdict bare enum, then {verdict} object)
+// so that ingest-style {tags:[]} stays the universal fallback.
+const STUB_CANDIDATES: ReadonlyArray<string> = [
+  '"independent"',
+  '{"verdict":"independent"}',
+  STUB_LLM_PLACEHOLDER,
+];
+
 function createStubClient(): StructuredLLMClient {
   const provider: StructuredLLMProvider = {
-    generateText: async () => ({ text: STUB_LLM_PLACEHOLDER }),
+    generateText: async <T,>({ schema }: { schema: z.ZodType<T> }) => {
+      for (const candidate of STUB_CANDIDATES) {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(candidate);
+        } catch {
+          parsed = candidate;
+        }
+        if (schema.safeParse(parsed).success) {
+          return { text: candidate };
+        }
+      }
+      return { text: STUB_LLM_PLACEHOLDER };
+    },
   };
   return new StructuredLLMClient({ provider, retry: { maxAttempts: 1 } });
 }

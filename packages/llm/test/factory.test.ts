@@ -10,7 +10,6 @@ import { z } from "zod";
 import {
   createLLMClient,
   LlmAuthError,
-  STUB_LLM_PLACEHOLDER,
 } from "../src/factory.js";
 
 let appDir: string;
@@ -41,16 +40,50 @@ describe("createLLMClient", () => {
     }
   });
 
-  it("AC-1.4: stub generateText returns literal sentinel", async () => {
+  it("AC-1.4: stub generateText returns literal sentinel for permissive schema", async () => {
     const client = await createLLMClient(
       { provider: "stub", model: "stub" },
       { appDir, env: {} },
     );
-    const cast = client as unknown as {
-      options: { provider: { generateText: () => Promise<{ text: string }> } };
-    };
-    const r = await cast.options.provider.generateText();
-    expect(r.text).toBe(STUB_LLM_PLACEHOLDER);
+    const r = await client.generateObject({
+      stage: "ingest",
+      prompt: "x",
+      schema: z.object({ tags: z.array(z.string()) }),
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value).toEqual({ tags: [] });
+  });
+
+  it("AC-1.4: stub returns 'independent' for ConflictVerdict bare-enum schema", async () => {
+    const client = await createLLMClient(
+      { provider: "stub", model: "stub" },
+      { appDir, env: {} },
+    );
+    const ConflictVerdictSchema = z.enum([
+      "supersede",
+      "conflict",
+      "supplement",
+      "duplicate",
+      "independent",
+    ]);
+    const r = await client.generateObject({
+      stage: "conflict-judge",
+      prompt: "old vs new",
+      schema: ConflictVerdictSchema,
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value).toBe("independent");
+  });
+
+  it("AC-1.4: stub returns {verdict:'independent'} for object-wrapped verdict schema", async () => {
+    const client = await createLLMClient(
+      { provider: "stub", model: "stub" },
+      { appDir, env: {} },
+    );
+    const schema = z.object({ verdict: z.enum(["supersede", "independent"]) });
+    const r = await client.generateObject({ stage: "x", prompt: "y", schema });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value).toEqual({ verdict: "independent" });
   });
 
   it("AC-1.5: openai without env or stored auth throws LlmAuthError", async () => {

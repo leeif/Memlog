@@ -13,6 +13,7 @@ export const ConflictVerdictSchema = z.enum([
   "conflict",
   "supplement",
   "duplicate",
+  "independent",
 ]);
 export type ConflictVerdict = z.infer<typeof ConflictVerdictSchema>;
 
@@ -155,6 +156,9 @@ function applyVerdict(
       deps.fragmentRepo.incrementAccessCount(oldFrag.id as FragmentId);
       return;
     case "supplement":
+      return;
+    case "independent":
+      // Fragments are semantically unrelated despite cosine overlap; no state change.
       return;
   }
 }
