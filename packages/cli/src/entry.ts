@@ -12,7 +12,7 @@ import {
   startDaemon,
   stopDaemon,
   daemonStatus,
-} from "./index.js";
+} from "./commands/daemon.js";
 
 const HELP_TEXT = `memlog — local memory daemon CLI
 

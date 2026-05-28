@@ -4,7 +4,6 @@ import {
   CONSOLIDATION_JOB_TYPES,
   REPORT_JOB_TYPES,
   conflictDetectHandler,
-  trustRecomputeHandler,
   dailyConsolidationHandler,
   runTagMerge,
   runTagSplit,
@@ -164,8 +163,6 @@ export function buildServicesLayer(repos: DaemonRepoLayer, providers: DaemonProv
   };
 
   const handlers: Record<string, JobHandler<unknown>> = {
-    "trust-recompute": (payload, _deps, row) =>
-      trustRecomputeHandler(payload, { fragmentRepo: repos.fragmentRepo }, row),
     "conflict-detect": (payload, _deps, row) =>
       conflictDetectHandler(payload, conflictDeps, row),
     dailyConsolidation: (payload, _deps, row) =>
