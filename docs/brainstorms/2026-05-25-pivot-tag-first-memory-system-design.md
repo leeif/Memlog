@@ -16,13 +16,16 @@
 
 本设计处于 "预定义结构" 到 "涌现式组织" 光谱的右侧：
 
-| 系统 | 定位 |
-|------|------|
-| Mem0, OpenViking | 预定义分类 (schema-on-write) |
-| PISA, LightMem | 动态演化 schema |
-| **本方案**, A-Mem, Karta, tagmem | 涌现式组织 (schema-on-read) |
+
+| 系统                            | 定位                      |
+| ----------------------------- | ----------------------- |
+| Mem0, OpenViking              | 预定义分类 (schema-on-write) |
+| PISA, LightMem                | 动态演化 schema             |
+| **本方案**, A-Mem, Karta, tagmem | 涌现式组织 (schema-on-read)  |
+
 
 相关论文：
+
 - **A-Mem** (arXiv 2502.12110) — Zettelkasten + Agent Memory，动态 tag + link 涌现
 - **LightMem** (OpenReview 2025) — 非参数聚类自动构建层级记忆树
 - **PISA** (arXiv 2510.15966) — 皮亚杰 schema assimilation/accommodation
@@ -309,12 +312,14 @@ Turn-pair 完成
 
 **Chunk 策略 (结构优先，大小兜底)**:
 
-| 文件类型 | 切分策略 | Fragment 粒度 |
-|---------|----------|---------------|
-| Markdown/文档 | 按 heading section | 150-400 tokens per section |
-| 代码 | 按 function/class/block | 整个 symbol 优先 |
-| 配置文件 | 按顶层 key | 一个配置块 = 一个 fragment |
-| 纯文本 | 按段落组 | 150-400 tokens, 小量重叠 |
+
+| 文件类型        | 切分策略                   | Fragment 粒度                |
+| ----------- | ---------------------- | -------------------------- |
+| Markdown/文档 | 按 heading section      | 150-400 tokens per section |
+| 代码          | 按 function/class/block | 整个 symbol 优先               |
+| 配置文件        | 按顶层 key                | 一个配置块 = 一个 fragment        |
+| 纯文本         | 按段落组                   | 150-400 tokens, 小量重叠       |
+
 
 **Provenance 示例**:
 
@@ -529,6 +534,7 @@ async def detect_conflicts(new_fragment: Fragment) -> Optional[ConflictResult]:
 ### 图的本质
 
 这是一个 **Topic Affinity Graph** (主题亲和图)，类似：
+
 - 搜索引擎的 "People also search for"
 - 电商的 "买了 A 的人也买了 B"
 - 论文检索的 keyword co-occurrence network
@@ -574,13 +580,15 @@ def compute_npmi(tag_a_id: int, tag_b_id: int, total_fragments: int) -> float:
 
 ### 稀疏化策略
 
-| 规则 | 阈值 | 作用 |
-|------|------|------|
-| Minimum support | `co_occurrence_count >= 5` | 过滤偶然关联 |
-| Max degree per node | 15 edges (保留 NPMI 最高的) | 防止 hub 节点 |
+
+| 规则                    | 阈值                         | 作用          |
+| --------------------- | -------------------------- | ----------- |
+| Minimum support       | `co_occurrence_count >= 5` | 过滤偶然关联      |
+| Max degree per node   | 15 edges (保留 NPMI 最高的)     | 防止 hub 节点   |
 | Generic tag dampening | broad status tag 的边权重 ×0.3 | 抑制泛化 tag 污染 |
-| Time decay | 90 天未更新 → count ×= 0.5 | 保持时效性 |
-| NPMI threshold | 仅暴露 NPMI > 0.1 的边 | 过滤噪声关联 |
+| Time decay            | 90 天未更新 → count ×= 0.5     | 保持时效性       |
+| NPMI threshold        | 仅暴露 NPMI > 0.1 的边          | 过滤噪声关联      |
+
 
 ---
 
@@ -656,12 +664,14 @@ Query: "上次 OAuth2 token 刷新出了什么 bug"
 
 纯 vector 搜索的盲区：
 
-| 场景 | Vector 能找到吗 | Tag Graph 能补上吗 |
-|------|----------------|-------------------|
-| 同义词 ("token refresh" vs "session renewal") | 可能 | ✅ 通过共现 tag 桥接 |
-| 跨模态 ("OAuth2 bug" → 找到相关 code fragment) | 弱 | ✅ tech:oauth2 tag 连接 |
-| 概念邻近 ("auth" 相关但没直接提 auth 的) | 不能 | ✅ graph expansion |
-| 时间距离远的相关记忆 | embedding drift | ✅ tag 是稳定锚点 |
+
+| 场景                                         | Vector 能找到吗     | Tag Graph 能补上吗       |
+| ------------------------------------------ | --------------- | -------------------- |
+| 同义词 ("token refresh" vs "session renewal") | 可能              | ✅ 通过共现 tag 桥接        |
+| 跨模态 ("OAuth2 bug" → 找到相关 code fragment)    | 弱               | ✅ tech:oauth2 tag 连接 |
+| 概念邻近 ("auth" 相关但没直接提 auth 的)               | 不能              | ✅ graph expansion    |
+| 时间距离远的相关记忆                                 | embedding drift | ✅ tag 是稳定锚点          |
+
 
 ---
 
@@ -760,29 +770,33 @@ SELECT * FROM period_fragments, period_accessed, tag_heat;
 
 ### 日报 vs 周报差异
 
-| 维度 | 日报 | 周报 |
-|------|------|------|
-| 时间窗口 | 24h | 7d |
-| Fragment 展示 | 逐条列出 | 按 tag 聚合摘要 |
-| 视角 | "今天做了什么" | "本周主题和趋势" |
-| Tag 分析 | 当日 top tags | 热度趋势对比上周 |
-| 冲突 | 列出当天 | 汇总: 解决了几个 + 遗留几个 |
-| 篇幅 | 200-500 字 | 500-1500 字 |
+
+| 维度          | 日报          | 周报               |
+| ----------- | ----------- | ---------------- |
+| 时间窗口        | 24h         | 7d               |
+| Fragment 展示 | 逐条列出        | 按 tag 聚合摘要       |
+| 视角          | "今天做了什么"    | "本周主题和趋势"        |
+| Tag 分析      | 当日 top tags | 热度趋势对比上周         |
+| 冲突          | 列出当天        | 汇总: 解决了几个 + 遗留几个 |
+| 篇幅          | 200-500 字   | 500-1500 字       |
+
 
 ---
 
 ## Failure Modes & Mitigations / 风险与防护
 
-| 风险 | 后果 | 防护措施 |
-|------|------|----------|
-| Tag 爆炸 (同义词泛滥) | Graph 变密，检索噪声增大 | 写入时强制 alias 匹配 + 日频 consolidation merge |
-| 泛化 tag 成为 hub | Graph expansion 全命中无区分度 | Stoplist + status="broad" + 边权重 ×0.3 |
-| Fragment 切碎丢失语境 | 检索到碎片化信息 | prev/next 链 + context stitching |
-| Assistant 幻觉入库 | 错误信息被检索返回 | Trust 分层 + 检索时 trust > 0.8 过滤 |
-| 冲突检测误判 | 有效记忆被 superseded | 高阈值 (cosine > 0.7) + LLM 判断 + 保留 superseded 可查 |
-| 旧记忆永远不淘汰 | 存储膨胀 + 噪声 | accessed_count decay + cold 标记 + 检索时 recency_score |
-| Tag 活动量太大报告过长 | LLM 生成质量下降 | Top-K tag 限制 + 低热度 tag 折叠 |
-| 时间提取不准 | Timeline 混乱 | occurred_at 标注置信度 + fallback 到 observed_at |
+
+| 风险              | 后果                      | 防护措施                                               |
+| --------------- | ----------------------- | -------------------------------------------------- |
+| Tag 爆炸 (同义词泛滥)  | Graph 变密，检索噪声增大         | 写入时强制 alias 匹配 + 日频 consolidation merge            |
+| 泛化 tag 成为 hub   | Graph expansion 全命中无区分度 | Stoplist + status="broad" + 边权重 ×0.3               |
+| Fragment 切碎丢失语境 | 检索到碎片化信息                | prev/next 链 + context stitching                    |
+| Assistant 幻觉入库  | 错误信息被检索返回               | Trust 分层 + 检索时 trust > 0.8 过滤                      |
+| 冲突检测误判          | 有效记忆被 superseded        | 高阈值 (cosine > 0.7) + LLM 判断 + 保留 superseded 可查     |
+| 旧记忆永远不淘汰        | 存储膨胀 + 噪声               | accessed_count decay + cold 标记 + 检索时 recency_score |
+| Tag 活动量太大报告过长   | LLM 生成质量下降              | Top-K tag 限制 + 低热度 tag 折叠                          |
+| 时间提取不准          | Timeline 混乱             | occurred_at 标注置信度 + fallback 到 observed_at         |
+
 
 ---
 
@@ -829,22 +843,24 @@ tag: "topic:auth" (fragment_count=50)
 
 ## Implementation Priority / 实现优先级
 
-| Phase | 内容 | 预计工作量 |
-|-------|------|-----------|
-| P0 | Fragment 表 + Tag 表 + fragment_tags + 基础写入 | 2-3 天 |
-| P0 | Conversation ingestion pipeline | 2-3 天 |
-| P0 | Embedding + Vector ANN 检索 | 1-2 天 |
-| P1 | Tag alias + canonicalization | 2 天 |
-| P1 | Tag co-occurrence graph + NPMI | 1-2 天 |
-| P1 | 检索 with graph expansion | 1-2 天 |
-| P1 | File ingestion pipeline | 2-3 天 |
-| P2 | Conflict detection | 2 天 |
-| P2 | Time extraction + timeline view | 1-2 天 |
-| P2 | Tag consolidation job (merge/split) | 2-3 天 |
-| P3 | Tag activity tracking + 报告生成 | 2-3 天 |
-| P3 | Tag map visualization | 2-3 天 |
-| Future | Layer 2 fact store | - |
-| Future | Cluster summarization | - |
+
+| Phase  | 内容                                        | 预计工作量 |
+| ------ | ----------------------------------------- | ----- |
+| P0     | Fragment 表 + Tag 表 + fragment_tags + 基础写入 | 2-3 天 |
+| P0     | Conversation ingestion pipeline           | 2-3 天 |
+| P0     | Embedding + Vector ANN 检索                 | 1-2 天 |
+| P1     | Tag alias + canonicalization              | 2 天   |
+| P1     | Tag co-occurrence graph + NPMI            | 1-2 天 |
+| P1     | 检索 with graph expansion                   | 1-2 天 |
+| P1     | File ingestion pipeline                   | 2-3 天 |
+| P2     | Conflict detection                        | 2 天   |
+| P2     | Time extraction + timeline view           | 1-2 天 |
+| P2     | Tag consolidation job (merge/split)       | 2-3 天 |
+| P3     | Tag activity tracking + 报告生成              | 2-3 天 |
+| P3     | Tag map visualization                     | 2-3 天 |
+| Future | Layer 2 fact store                        | -     |
+| Future | Cluster summarization                     | -     |
+
 
 ---
 
@@ -858,3 +874,4 @@ tag: "topic:auth" (fragment_count=50)
 - Memory for Autonomous LLM Agents: Survey (arXiv 2603.07670)
 - tagmem (github.com/codysnider/tagmem)
 - Karta (github.com/rohithzr/karta)
+

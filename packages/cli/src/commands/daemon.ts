@@ -154,7 +154,7 @@ export async function daemonStatus(appDir: string, connection: DaemonConnectionO
   const timeout = setTimeout(() => controller.abort(), STATUS_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`http://${host}:${port}/api/status`, {
+    const response = await fetch(`http://${host}:${port}/v2/healthz`, {
       method: "GET",
       signal: controller.signal,
     });
@@ -180,10 +180,6 @@ export async function daemonStatus(appDir: string, connection: DaemonConnectionO
   } finally {
     clearTimeout(timeout);
   }
-}
-
-export async function startDaemonCommand(appDir: string): Promise<void> {
-  await startDaemonServer({ appDir });
 }
 
 export function formatDaemonStateLine(state: DaemonDisplayState, details: { pid?: number; uptimeMs?: number } = {}): string {

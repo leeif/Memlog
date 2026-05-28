@@ -5,7 +5,6 @@ export type SourceId = "opencode";
 export interface AdapterOptions {
   configDir: string;
   writeText?: WriteText;
-  cliBinPath?: string;
 }
 
 export type WriteText = (path: string, contents: string) => Promise<void>;

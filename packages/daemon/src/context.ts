@@ -43,15 +43,15 @@ export function buildDaemonContext(args: { appDir: string; embedding?: Embedding
   const ctx: DaemonContext = {
     ingest: {
       async ingestConversation() {
-        throw new Error("ingest not configured: production V2 context requires LLM wiring");
+        throw new Error("ingest not configured: production requires LLM wiring");
       },
       async ingestFile() {
-        throw new Error("ingest not configured: production V2 context requires LLM wiring");
+        throw new Error("ingest not configured: production requires LLM wiring");
       },
     },
     retrieve: {
       async retrieve() {
-        throw new Error("retrieve not configured: production V2 context requires LLM wiring");
+        throw new Error("retrieve not configured: production requires LLM wiring");
       },
     },
     tags: {
@@ -121,7 +121,7 @@ export function buildDaemonContext(args: { appDir: string; embedding?: Embedding
     },
     reports: {
       async getOrCreateReport() {
-        throw new Error("reports not configured: production V2 context requires LLM wiring");
+        throw new Error("reports not configured: production requires LLM wiring");
       },
     },
     jobs: {
