@@ -6,7 +6,7 @@ import type {
 } from "@memlog/core/domain/index.js";
 import { canonicalizeTags } from "./canonicalize.js";
 import { chunkFile, type CodeLang, type FileType } from "./chunk-file.js";
-import { enqueueConflictDetect } from "./conflict-detect-router.js";
+import { bufferFragmentForConflictDetect, flushConflictBufferIfFull } from "./conflict-detect-router.js";
 import { updateCoOccurrenceOnInsert } from "./co-occurrence.js";
 import { extractOccurredAt } from "./occurred-at.js";
 import { extractTagsFromText } from "./tag-extractor.js";
@@ -90,9 +90,11 @@ export async function ingestFile(args: IngestFileArgs): Promise<IngestedFragment
       if (embeddingEnabled) {
         deps.repos.embeddingIndex.upsert(fragmentId, vector);
       }
+      // pending_conflict_check write inside the ingest tx (Task 6 architectural constraint).
+      bufferFragmentForConflictDetect(deps, fragmentId);
     })();
 
-    enqueueConflictDetect(deps, fragmentId);
+    flushConflictBufferIfFull(deps);
 
     refs.push({ fragmentId, canonicalTagIds: canon.canonicalTagIds });
   }

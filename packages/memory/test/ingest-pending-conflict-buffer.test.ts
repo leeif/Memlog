@@ -135,4 +135,39 @@ describe.skipIf(!HAS_VEC)("ingest pending-conflict buffer (AC-6.7)", () => {
     const totalBuffered = batched.reduce((n, j) => n + ((j.fragmentIds?.length) ?? 0), 0);
     expect(totalBuffered + bufferRepo.count()).toBe(3);
   });
+
+  it("AC-6.7: 20 fragments with default conflictBatchSize=20 → exactly one batched job, buffer empty", async () => {
+    handle = openMemoryDb({ appDir: join(tmpRoot, "app"), embedding: { enable: true, provider: "local" } });
+    const queue = new InMemoryQueue();
+    const bufferRepo = new PendingConflictBufferRepo(handle.db);
+
+    const headings = Array.from({ length: 20 }, (_, i) => `## H${i}\nbody about rust ${i}`).join("\n\n");
+    const refs = await ingestFile({
+      filePath: "/docs/twenty.md",
+      content: headings,
+      fileType: "markdown",
+      deps: {
+        db: handle.db,
+        llm: routingLLM(),
+        embeddingProvider: new FakeEmbeddingProvider(),
+        repos: {
+          fragmentRepo: new FragmentRepo(handle.db),
+          tagRepo: new TagRepo(handle.db),
+          tagEdgeRepo: new TagEdgeRepo(handle.db),
+          activityRepo: new ActivityRepo(handle.db),
+          embeddingIndex: handle.embeddingIndex,
+        },
+        jobQueue: queue,
+        pendingConflictBuffer: bufferRepo,
+        conflictBatchSize: 20,
+        now: () => new Date("2026-05-26T12:00:00Z"),
+      },
+    });
+
+    expect(refs).toHaveLength(20);
+    const batched = queue.jobs.filter((j) => j.kind === "conflict-detect");
+    expect(batched).toHaveLength(1);
+    expect(batched[0].fragmentIds).toHaveLength(20);
+    expect(bufferRepo.count()).toBe(0);
+  });
 });

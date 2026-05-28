@@ -13,6 +13,7 @@ import {
   AccessLogRepo,
   ActivityRepo,
   FragmentRepo,
+  PendingConflictBufferRepo,
   TagEdgeRepo,
   TagRepo,
   openMemoryDb,
@@ -113,6 +114,7 @@ describe.skipIf(!HAS_VEC)("retrieve end-to-end (P1V210)", () => {
           embeddingProvider,
           repos: { fragmentRepo, tagRepo, tagEdgeRepo, activityRepo, embeddingIndex: handle.embeddingIndex },
           jobQueue: queue,
+          pendingConflictBuffer: new PendingConflictBufferRepo(handle.db),
           now: () => new Date("2026-05-26T12:00:00Z"),
         },
       });

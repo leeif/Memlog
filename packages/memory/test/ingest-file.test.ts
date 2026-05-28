@@ -12,6 +12,7 @@ import {
 import {
   ActivityRepo,
   FragmentRepo,
+  PendingConflictBufferRepo,
   TagEdgeRepo,
   TagRepo,
   openMemoryDb,
@@ -95,6 +96,7 @@ describe.skipIf(!HAS_VEC)("ingestFile (P1V26)", () => {
           embeddingIndex: handle.embeddingIndex,
         },
         jobQueue: queue,
+        pendingConflictBuffer: new PendingConflictBufferRepo(handle.db),
         now: () => new Date("2026-05-26T12:00:00Z"),
       },
     });
@@ -112,6 +114,6 @@ describe.skipIf(!HAS_VEC)("ingestFile (P1V26)", () => {
     });
 
     expect(queue.jobs.filter((j) => j.kind === "trust-recompute")).toHaveLength(0);
-    expect(queue.jobs.filter((j) => j.kind === "conflict-detect")).toHaveLength(2);
+    expect(queue.jobs.filter((j) => j.kind === "conflict-detect")).toHaveLength(0);
   });
 });

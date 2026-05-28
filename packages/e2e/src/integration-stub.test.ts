@@ -32,6 +32,7 @@ import {
   ActivityRepo,
   FragmentRepo,
   JobRepo,
+  PendingConflictBufferRepo,
   TagEdgeRepo,
   TagRepo,
   openMemoryDb,
@@ -125,6 +126,7 @@ beforeAll(async () => {
     embeddingProvider,
     repos: { fragmentRepo, tagRepo, tagEdgeRepo, activityRepo, embeddingIndex: handle.embeddingIndex },
     jobQueue,
+    pendingConflictBuffer: new PendingConflictBufferRepo(handle.db),
     embeddingEnabled: false as const,
   };
 

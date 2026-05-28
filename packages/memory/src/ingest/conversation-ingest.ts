@@ -16,7 +16,7 @@ import type { TagEdgeRepo } from "@memlog/storage/repos/tag-edge-repo.js";
 import type { TagRepo } from "@memlog/storage/repos/tag-repo.js";
 import { canonicalizeTags, type CanonicalEmbeddingEntry } from "./canonicalize.js";
 import { updateCoOccurrenceOnInsert } from "./co-occurrence.js";
-import { enqueueConflictDetect } from "./conflict-detect-router.js";
+import { bufferFragmentForConflictDetect, flushConflictBufferIfFull } from "./conflict-detect-router.js";
 import { extractOccurredAt } from "./occurred-at.js";
 import { extractTagsFromText } from "./tag-extractor.js";
 import { splitConversationTurn } from "./topic-split.js";
@@ -43,7 +43,7 @@ export interface IngestDeps {
     readonly embeddingIndex: EmbeddingIndex;
   };
   readonly jobQueue: JobQueue;
-  readonly pendingConflictBuffer?: PendingConflictBufferRepo;
+  readonly pendingConflictBuffer: PendingConflictBufferRepo;
   readonly conflictBatchSize?: number;
   readonly now?: () => Date;
   readonly namespaceHints?: Record<string, TagNamespace>;
@@ -130,9 +130,13 @@ export async function ingestConversationTurn(args: {
       if (embeddingEnabled) {
         deps.repos.embeddingIndex.upsert(fragmentId, vector);
       }
+      // pending_conflict_check write inside the ingest tx (Task 6 architectural constraint).
+      bufferFragmentForConflictDetect(deps, fragmentId);
     })();
 
-    enqueueConflictDetect(deps, fragmentId);
+    // Size-trigger job enqueue runs after the tx commits so the queue write is
+    // not coupled to the ingest transaction.
+    flushConflictBufferIfFull(deps);
 
     refs.push({ fragmentId, canonicalTagIds: canon.canonicalTagIds });
   }

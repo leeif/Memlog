@@ -141,6 +141,7 @@ function buildReportLlm(llm: StructuredLLMClient, modelName: string): ReportLLM 
 
 export function buildServicesLayer(repos: DaemonRepoLayer, providers: DaemonProviderLayer): DaemonServiceLayer {
   const scheduler = new Scheduler({
+    db: providers.handle.db,
     jobRepo: repos.jobRepo,
     bufferRepo: repos.pendingConflictBufferRepo,
     now: () => new Date(),
