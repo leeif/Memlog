@@ -223,10 +223,10 @@ Complexity: simple
 ## Task 9: OpenCode plugin → real ingest with sessionID
 
 ### Acceptance Criteria
-- [ ] AC-9.1: `IngestConversationRequestSchema` accepts optional `sessionId: string`.
-- [ ] AC-9.2: When provided, `provenance.session_id` on the resulting fragment equals the request `sessionId`.
-- [ ] AC-9.3: When omitted, ingest still succeeds (fall back to ULID).
-- [ ] AC-9.4: The plugin emits an ingest request with `sessionId` set to the OpenCode session id.
+- [x] AC-9.1: `IngestConversationRequestSchema` accepts optional `sessionId: string`.
+- [x] AC-9.2: When provided, `provenance.session_id` on the resulting fragment equals the request `sessionId`.
+- [x] AC-9.3: When omitted, ingest still succeeds (fall back to ULID).
+- [x] AC-9.4: The plugin emits an ingest request with `sessionId` set to the OpenCode session id.
 
 Complexity: medium
 

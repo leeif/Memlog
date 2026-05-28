@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { Readable } from "node:stream";
+import { z } from "zod";
 import {
   IngestResponseSchema,
   type IngestConversationRequest,
@@ -47,6 +48,7 @@ interface ParsedArgs {
   source?: string;
   file?: string;
   stdin?: boolean;
+  eventJson?: string;
   occurredAt?: string;
 }
 
@@ -57,7 +59,46 @@ function parseArgs(rest: string[]): ParsedArgs {
     if (a === "--source") out.source = rest[++i];
     else if (a === "--file") out.file = rest[++i];
     else if (a === "--stdin") out.stdin = true;
+    else if (a === "--event-json") out.eventJson = rest[++i];
     else if (a === "--occurred-at") out.occurredAt = rest[++i];
+  }
+  return out;
+}
+
+const OpenCodeTextPartSchema = z.object({
+  type: z.literal("text"),
+  text: z.string(),
+});
+
+const OpenCodeMessageSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  parts: z.array(z.unknown()).optional(),
+});
+
+const OpenCodeEventPayloadSchema = z.object({
+  input: z.object({
+    sessionID: z.string().min(1),
+    messages: z.array(z.unknown()).optional(),
+  }),
+});
+
+function extractMessages(
+  raw: unknown,
+): Array<{ speaker: "user" | "assistant"; text: string }> {
+  if (!Array.isArray(raw)) return [];
+  const out: Array<{ speaker: "user" | "assistant"; text: string }> = [];
+  for (const item of raw) {
+    const msg = OpenCodeMessageSchema.safeParse(item);
+    if (!msg.success) continue;
+    const parts = msg.data.parts ?? [];
+    let text = "";
+    for (const part of parts) {
+      const tp = OpenCodeTextPartSchema.safeParse(part);
+      if (tp.success) text += tp.data.text;
+    }
+    text = text.trim();
+    if (text.length === 0) continue;
+    out.push({ speaker: msg.data.role, text });
   }
   return out;
 }
@@ -94,6 +135,36 @@ export async function ingestCommand(rest: string[], io: CliIO): Promise<number> 
     const body: IngestConversationRequest = {
       source: parsed.source,
       messages: [{ speaker: "user", text: text.trim() || " " }],
+      ...(parsed.occurredAt ? { occurred_at: parsed.occurredAt } : {}),
+    };
+    const r = await postJson<unknown>(io, "/v2/ingest/conversation", body);
+    if (!r.ok) {
+      io.stderr.write(`HTTP ${r.status}: ${r.text}\n`);
+      return 1;
+    }
+    const data = IngestResponseSchema.parse(r.data);
+    for (const f of data.fragments) {
+      io.stdout.write(`${f.id}\t${f.tagIds.join(",")}\n`);
+    }
+    return 0;
+  }
+
+  if (parsed.eventJson === "-" && io.stdin) {
+    const text = await readStream(io.stdin);
+    let raw: unknown;
+    try {
+      raw = JSON.parse(text);
+    } catch {
+      return 0;
+    }
+    const parsedEvent = OpenCodeEventPayloadSchema.safeParse(raw);
+    if (!parsedEvent.success) return 0;
+    const messages = extractMessages(parsedEvent.data.input.messages);
+    if (messages.length === 0) return 0;
+    const body: IngestConversationRequest = {
+      source: parsed.source,
+      sessionId: parsedEvent.data.input.sessionID,
+      messages,
       ...(parsed.occurredAt ? { occurred_at: parsed.occurredAt } : {}),
     };
     const r = await postJson<unknown>(io, "/v2/ingest/conversation", body);

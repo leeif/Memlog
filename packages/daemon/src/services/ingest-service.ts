@@ -47,6 +47,7 @@ export interface IngestServiceFragment {
 export interface IngestService {
   ingestConversation(args: {
     source: string;
+    sessionId?: string;
     messages: Array<{ speaker: "user" | "assistant"; text: string; agentId?: string }>;
     occurred_at?: string;
   }): Promise<IngestServiceFragment[]>;
@@ -122,7 +123,7 @@ export function createIngestService(deps: IngestServiceDeps): IngestService {
 
   return {
     async ingestConversation(args) {
-      const sessionId = `${args.source}:${ulid()}`;
+      const sessionId = args.sessionId ?? `${args.source}:${ulid()}`;
       const out: IngestServiceFragment[] = [];
       for (let turnId = 0; turnId < args.messages.length; turnId++) {
         const msg = args.messages[turnId]!;

@@ -9,6 +9,7 @@ export const ConversationMessageSchema = z.object({
 
 export const IngestConversationRequestSchema = z.object({
   source: z.string().min(1),
+  sessionId: z.string().min(1).optional(),
   messages: z.array(ConversationMessageSchema).min(1),
   occurred_at: z.string().optional(),
 });

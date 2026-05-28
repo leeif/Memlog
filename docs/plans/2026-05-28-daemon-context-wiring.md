@@ -189,7 +189,7 @@ Complexity: simple
 Dependencies: 7
 Description: Subcommand dispatcher: `list [--limit N] [--json]`, `show <id> [--json]`, `run <type>`. Default human-readable table; `--json` outputs raw JSON.
 
-### Task 9: OpenCode plugin → real ingest with sessionID
+### Task 9: OpenCode plugin → real ingest with sessionID ✅ DONE
 Files:
 - Modify: `packages/cli/static/opencode/memlog.ts`, `packages/daemon/src/routes/schemas.ts` (extend `IngestConversationRequestSchema` with optional `sessionId`)
 - Modify: `packages/daemon/src/services/ingest-service.ts` (use provided sessionId, fall back to ulid)
@@ -299,7 +299,7 @@ After each task passes, append to `docs/learnings.md` and mark this row with `�
 - [x] Task 6b: weightScore
 - [x] Task 7: Jobs observability routes
 - [x] Task 8: CLI jobs list/show
-- [ ] Task 9: Plugin sessionID path
+- [x] Task 9: Plugin sessionID path
 - [ ] Task 10: Dead code removal
 - [ ] Task 11: cosineSim extract
 - [ ] Task 12: FakeEmbeddingProvider relocation
