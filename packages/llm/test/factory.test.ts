@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 describe("createLLMClient", () => {
-  it("AC-1.4: stub provider returns deterministic sentinel text", async () => {
+  it("AC-1.4: stub provider returns deterministic non-empty tags satisfying minTags=3", async () => {
     const client = await createLLMClient(
       { provider: "stub", model: "stub" },
       { appDir, env: {} },
@@ -35,12 +35,12 @@ describe("createLLMClient", () => {
     });
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value).toEqual({ tags: [] });
+      expect(result.value).toEqual({ tags: ["topic:stub", "skill:stub", "domain:stub"] });
       expect(result.attempts).toBe(1);
     }
   });
 
-  it("AC-1.4: stub generateText returns literal sentinel for permissive schema", async () => {
+  it("AC-1.4: stub generateText returns deterministic non-empty tags for permissive schema", async () => {
     const client = await createLLMClient(
       { provider: "stub", model: "stub" },
       { appDir, env: {} },
@@ -51,7 +51,7 @@ describe("createLLMClient", () => {
       schema: z.object({ tags: z.array(z.string()) }),
     });
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.value).toEqual({ tags: [] });
+    if (r.ok) expect(r.value).toEqual({ tags: ["topic:stub", "skill:stub", "domain:stub"] });
   });
 
   it("AC-1.4: stub returns 'independent' for ConflictVerdict bare-enum schema", async () => {

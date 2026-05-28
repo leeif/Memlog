@@ -27,11 +27,14 @@ export interface CreateLLMClientOptions {
 export const STUB_LLM_PLACEHOLDER = '{"tags":[]}';
 
 // Stub returns a canned value chosen by the caller's schema. Order matters: we try
-// the most specific shapes first (ConflictVerdict bare enum, then {verdict} object)
-// so that ingest-style {tags:[]} stays the universal fallback.
+// the most specific shapes first (ConflictVerdict bare enum, then {verdict} object,
+// then ingest-style {tags:[3 items]} which satisfies extractTagsFromText minTags=3)
+// so that the empty-array placeholder stays the universal fallback.
+const STUB_TAGS_NONEMPTY = '{"tags":["topic:stub","skill:stub","domain:stub"]}';
 const STUB_CANDIDATES: ReadonlyArray<string> = [
   '"independent"',
   '{"verdict":"independent"}',
+  STUB_TAGS_NONEMPTY,
   STUB_LLM_PLACEHOLDER,
 ];
 

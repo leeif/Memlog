@@ -301,17 +301,17 @@ Complexity: medium
 ## Task 16: E2E integration test refactor
 
 ### Acceptance Criteria
-- [ ] AC-16.1: `packages/e2e/src/integration.test.ts` is deleted.
-- [ ] AC-16.2: `packages/e2e/src/_helpers.ts` exists and exports `runCli`, `getFreePort`, `makeCollector`. The filename starts with `_` so vitest does not load it as a test file.
-- [ ] AC-16.3: `integration-stub.test.ts` does NOT import `createDaemonServer` or hand-build `DaemonContext`. It drives the real `packages/cli/memlog.mjs` via `spawn`.
-- [ ] AC-16.4: `integration-stub.test.ts` `beforeAll`: mkdtemp `appDir`; writes `settings.json = {llm:{provider:"stub", model:"stub"}, embedding:{enable:false, provider:"local"}}`; allocates an ephemeral port; spawns `memlog daemon start`.
-- [ ] AC-16.5: `integration-stub.test.ts` test body subprocess-runs `memlog ingest --stdin`, `memlog ingest --file`, `memlog tags --limit 100`, `memlog jobs run dailyConsolidation`, fetches `/v2/tags/graph`, and `memlog recall ...`. Each subprocess exits 0.
-- [ ] AC-16.6: `integration-stub.test.ts` `afterAll` runs `memlog daemon stop` and removes `appDir`.
-- [ ] AC-16.7: `integration-real.test.ts` is gated by `describe.skipIf(!process.env.MEMLOG_E2E_REAL)`; when run, it writes `settings.json` with `llm.provider = process.env.MEMLOG_E2E_LLM_PROVIDER ?? "openai"` and `embedding.enable = true`, and writes `auth.json` with `{provider:"openai", accessToken: process.env.OPENAI_API_KEY}` (via `writeFileSync`, not via the `memlog llm set` CLI path).
-- [ ] AC-16.8: `integration-real.test.ts` asserts only on structural shape (ULID-format ids, tag list non-empty, graph edges count ≥ 1, recall row regex), not on specific tag names.
-- [ ] AC-16.9: Combined line count of `_helpers.ts` + `integration-stub.test.ts` + `integration-real.test.ts` ≤ 400 lines.
-- [ ] AC-16.10: `grep -rn "FakeEmbeddingProvider" packages/e2e/src` returns zero matches.
-- [ ] AC-16.11: `grep -rn "createDaemonServer\|DaemonContext" packages/e2e/src` returns zero matches.
+- [x] AC-16.1: `packages/e2e/src/integration.test.ts` is deleted.
+- [x] AC-16.2: `packages/e2e/src/_helpers.ts` exists and exports `runCli`, `getFreePort`, `makeCollector`. The filename starts with `_` so vitest does not load it as a test file.
+- [x] AC-16.3: `integration-stub.test.ts` does NOT import `createDaemonServer` or hand-build `DaemonContext`. It drives the real `packages/cli/memlog.mjs` via `spawn`.
+- [x] AC-16.4: `integration-stub.test.ts` `beforeAll`: mkdtemp `appDir`; writes `settings.json = {llm:{provider:"stub", model:"stub"}, embedding:{enable:false, provider:"local"}}`; allocates an ephemeral port; spawns `memlog daemon start`.
+- [x] AC-16.5: `integration-stub.test.ts` test body subprocess-runs `memlog ingest --stdin`, `memlog ingest --file`, `memlog tags --limit 100`, `memlog jobs run dailyConsolidation`, fetches `/v2/tags/graph`, and `memlog recall ...`. Each subprocess exits 0.
+- [x] AC-16.6: `integration-stub.test.ts` `afterAll` runs `memlog daemon stop` and removes `appDir`.
+- [x] AC-16.7: `integration-real.test.ts` is gated by `describe.skipIf(!process.env.MEMLOG_E2E_REAL)`; when run, it writes `settings.json` with `llm.provider = process.env.MEMLOG_E2E_LLM_PROVIDER ?? "openai"` and `embedding.enable = true`, and writes `auth.json` with `{provider:"openai", accessToken: process.env.OPENAI_API_KEY}` (via `writeFileSync`, not via the `memlog llm set` CLI path).
+- [x] AC-16.8: `integration-real.test.ts` asserts only on structural shape (ULID-format ids, tag list non-empty, graph edges count ≥ 1, recall row regex), not on specific tag names.
+- [x] AC-16.9: Combined line count of `_helpers.ts` + `integration-stub.test.ts` + `integration-real.test.ts` ≤ 400 lines.
+- [x] AC-16.10: `grep -rn "FakeEmbeddingProvider" packages/e2e/src` returns zero matches.
+- [x] AC-16.11: `grep -rn "createDaemonServer\|DaemonContext" packages/e2e/src` returns zero matches.
 
 ### Architectural Constraints
 - Test files MUST drive the daemon via subprocess only. In-process imports of daemon internals are forbidden.

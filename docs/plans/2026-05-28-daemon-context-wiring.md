@@ -258,7 +258,7 @@ Complexity: medium
 Dependencies: 1
 Description: Pairs with task 1's `migrateSettings` factory. Existing flat-`model` files round-trip without data loss.
 
-### Task 16: E2E integration test refactor (§12)
+### Task 16: E2E integration test refactor (§12) ✅ DONE
 Files:
 - Delete: `packages/e2e/src/integration.test.ts`
 - Create: `packages/e2e/src/_helpers.ts`
@@ -306,5 +306,5 @@ After each task passes, append to `docs/learnings.md` and mark this row with `�
 - [x] Task 13: CLI entry alignment
 - [x] Task 14: Drop unversioned /healthz
 - [x] Task 15: SettingsSchema refactor
-- [ ] Task 16: E2E test refactor
+- [x] Task 16: E2E test refactor
 - [ ] FINAL: full e2e suite (stub + real) passes via subprocess

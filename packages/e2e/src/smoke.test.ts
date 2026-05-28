@@ -1,134 +1,42 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createDaemonServer } from "@memlog/daemon";
-import type { DaemonServer } from "@memlog/daemon/server.js";
-import type { DaemonContext } from "@memlog/daemon";
+import { getFreePort, runCli, waitForDaemonHealth } from "./_helpers.js";
 
-function makeStubContext(): { ctx: DaemonContext; state: { fragmentsByTag: Map<string, string[]>; nextJobId: number; jobs: Map<number, string> } } {
-  const state = { fragmentsByTag: new Map<string, string[]>(), nextJobId: 0, jobs: new Map<number, string>() };
-  const ctx: DaemonContext = {
-    ingest: {
-      async ingestConversation(args) {
-        const id = `conv-${Math.random().toString(36).slice(2, 8)}`;
-        state.fragmentsByTag.set(id, ["topic:rust", "topic:async"]);
-        return args.messages.map((_, i) => ({
-          id: `${id}-${i}`,
-          contentSummary: args.messages[i]!.text.slice(0, 40),
-          tagIds: [1, 2],
-        }));
-      },
-      async ingestFile(args) {
-        return [{ id: `file-${args.path}`, contentSummary: args.content.slice(0, 40), tagIds: [3] }];
-      },
-    },
-    retrieve: {
-      async retrieve(args) {
-        return {
-          fragments: [
-            { id: "frag-1", content: "rust async demo", score: 0.9, tagIds: [1, 2] },
-          ],
-          ...(args.withDebug
-            ? { debug: { reasoning: "matched seed tags", expandedTags: ["topic:rust"] } }
-            : {}),
-        };
-      },
-    },
-    tags: {
-      listTags: () => ({
-        tags: [
-          { id: 1, name: "topic:rust", namespace: "topic", status: "active", fragment_count: 1, last_seen_at: null, created_at: "2026-05-25T00:00:00Z" },
-          { id: 2, name: "topic:async", namespace: "topic", status: "active", fragment_count: 1, last_seen_at: null, created_at: "2026-05-25T00:00:00Z" },
-        ],
-      }),
-      getTag: () => null,
-      getGraph: () => ({
-        nodes: [
-          { id: 1, name: "topic:rust", fragmentCount: 1, status: "active" },
-          { id: 2, name: "topic:async", fragmentCount: 1, status: "active" },
-        ],
-        edges: [{ source: 1, target: 2, coOccurrenceCount: 1, npmi: 0.5 }],
-      }),
-    },
-    reports: {
-      async getOrCreateReport({ period, key }) {
-        return { markdown: `# ${period} ${key}`, generated_at: "2026-05-25T00:00:00Z", model: "stub" };
-      },
-    },
-    jobs: {
-      knownTypes: ["runTagMerge", "runColdMark", "dailyReport"],
-      runJob(type) {
-        const id = ++state.nextJobId;
-        state.jobs.set(id, "done");
-        return { jobId: id };
-      },
-      listInflight: () => ({ jobs: [] }),
-      getJob: () => null,
-    },
-    lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
-  };
-  return { ctx, state };
-}
-
-describe("smoke — daemon pipeline", () => {
+describe("smoke — subprocess daemon up/down", () => {
   let appDir: string;
-  let server: DaemonServer;
+  let port: number;
 
   beforeAll(async () => {
-    appDir = mkdtempSync(join(tmpdir(), "memlog-e2e-"));
-    const { ctx } = makeStubContext();
-    server = await createDaemonServer({ daemonContext: ctx });
+    appDir = mkdtempSync(join(tmpdir(), "memlog-smoke-"));
+    port = await getFreePort();
+    writeFileSync(
+      join(appDir, "settings.json"),
+      JSON.stringify({
+        llm: { provider: "stub", model: "stub" },
+        embedding: { enable: false, provider: "local" },
+      }),
+    );
+    const r = await runCli(["daemon", "start"], { appDir, port });
+    expect(r.exitCode).toBe(0);
+    await waitForDaemonHealth(`http://127.0.0.1:${port}`, 5000);
   });
 
   afterAll(async () => {
-    await server.close();
+    try {
+      await runCli(["daemon", "stop"], { appDir, port });
+    } catch {
+      void 0;
+    }
     rmSync(appDir, { recursive: true, force: true });
   });
 
-  it("pipeline (ingest convo, ingest file, retrieve, tags, graph, job)", async () => {
-    const r1 = await server.inject({
-      method: "POST",
-      url: "/v2/ingest/conversation",
-      payload: {
-        source: "smoke",
-        messages: [
-          { speaker: "user", text: "let's talk rust async" },
-          { speaker: "assistant", text: "tokio is the de facto runtime" },
-          { speaker: "user", text: "what about std::future" },
-        ],
-      },
-    });
-    expect(r1.statusCode).toBe(200);
-    expect((r1.json() as { fragments: unknown[] }).fragments.length).toBeGreaterThanOrEqual(1);
-
-    const r2 = await server.inject({
-      method: "POST",
-      url: "/v2/ingest/file",
-      payload: { source: "notes", path: "/x.md", content: "# Note\nhello" },
-    });
-    expect(r2.statusCode).toBe(200);
-    expect((r2.json() as { fragments: unknown[] }).fragments.length).toBeGreaterThanOrEqual(1);
-
-    const r3 = await server.inject({
-      method: "POST",
-      url: "/v2/retrieve",
-      payload: { query: "rust async" },
-    });
-    expect(r3.statusCode).toBe(200);
-    expect((r3.json() as { fragments: unknown[] }).fragments.length).toBeGreaterThanOrEqual(1);
-
-    const r4 = await server.inject({ method: "GET", url: "/v2/tags" });
-    expect(r4.statusCode).toBe(200);
-    expect((r4.json() as { tags: unknown[] }).tags.length).toBeGreaterThan(0);
-
-    const r5 = await server.inject({ method: "GET", url: "/v2/tags/graph" });
-    expect(r5.statusCode).toBe(200);
-    expect((r5.json() as { nodes: unknown[] }).nodes.length).toBeGreaterThan(0);
-
-    const r6 = await server.inject({ method: "POST", url: "/v2/jobs/runTagMerge/run" });
-    expect(r6.statusCode).toBe(200);
-    expect((r6.json() as { jobId: number }).jobId).toBeGreaterThan(0);
+  it("healthz responds with ok=true", async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/v2/healthz`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { ok: boolean; dbVersion: number };
+    expect(body.ok).toBe(true);
+    expect(body.dbVersion).toBeGreaterThanOrEqual(2);
   });
 });
-
