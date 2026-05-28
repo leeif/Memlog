@@ -288,7 +288,7 @@ beforeAll(async () => {
     lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
   };
 
-  server = createDaemonServer({ daemonContext: ctx });
+  server = await createDaemonServer({ daemonContext: ctx });
   const address = await server.listen({ host: "127.0.0.1", port: 0 });
   baseUrl = typeof address === "string" ? address : `http://127.0.0.1:0`;
 }, 120_000);

@@ -13,9 +13,7 @@ export interface CreateDaemonServerOptions {
   logger?: Logger;
   host?: string;
   port?: number;
-  /** Inject a daemon context (used by tests). If absent and `appDir` is provided, a production context is built. */
   daemonContext?: DaemonContext;
-  /** Embedding configuration forwarded to `openMemoryDb`. Defaults to disabled (keyword-only) unless callers opt in. */
   embedding?: EmbeddingConfig;
 }
 
@@ -23,7 +21,7 @@ export interface DaemonServer extends FastifyInstance {
   handles?: DaemonHandles;
 }
 
-export function createDaemonServer(options: CreateDaemonServerOptions = {}): DaemonServer {
+export async function createDaemonServer(options: CreateDaemonServerOptions = {}): Promise<DaemonServer> {
   const server: DaemonServer = Fastify({ logger: false });
   const log = options.logger;
 
@@ -43,7 +41,10 @@ export function createDaemonServer(options: CreateDaemonServerOptions = {}): Dae
 
   let ctx: DaemonContext | undefined = options.daemonContext;
   if (!ctx && options.appDir) {
-    const built = buildDaemonContext({ appDir: options.appDir, ...(options.embedding ? { embedding: options.embedding } : {}) });
+    const built = await buildDaemonContext({
+      appDir: options.appDir,
+      ...(options.embedding ? { embedding: options.embedding } : {}),
+    });
     ctx = built.context;
     server.handles = built;
   }
@@ -63,7 +64,7 @@ export function createDaemonServer(options: CreateDaemonServerOptions = {}): Dae
 export async function startDaemonServer(options: CreateDaemonServerOptions = {}): Promise<FastifyInstance> {
   const host = options.host ?? DEFAULT_PRIVILEGED_API_HOST;
   const port = options.port ?? 39397;
-  const server = createDaemonServer(options);
+  const server = await createDaemonServer(options);
   await server.listen({ host, port });
   return server;
 }

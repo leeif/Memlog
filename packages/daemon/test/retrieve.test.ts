@@ -30,7 +30,7 @@ function ctxWith(retrieveFn: DaemonContext["retrieve"]["retrieve"]): DaemonConte
 
 describe("P3V21 — POST /v2/retrieve", () => {
   it("AC-P3V21.4: debug omitted when withDebug not set", async () => {
-    const server = createDaemonServer({
+    const server = await createDaemonServer({
       daemonContext: ctxWith(async () => ({
         fragments: [{ id: "f1", content: "rust async", score: 0.9, tagIds: [1] }],
         debug: { reasoning: "r", expandedTags: ["a", "b"] },
@@ -48,7 +48,7 @@ describe("P3V21 — POST /v2/retrieve", () => {
   });
 
   it("AC-P3V21.4: debug included when withDebug=true", async () => {
-    const server = createDaemonServer({
+    const server = await createDaemonServer({
       daemonContext: ctxWith(async () => ({
         fragments: [],
         debug: { reasoning: "why", expandedTags: ["topic:rust"] },

@@ -11,14 +11,7 @@ export function buildHandlersLayer(
   const { tagRepo, tagEdgeRepo, jobRepo } = repos;
 
   return {
-    ingest: {
-      async ingestConversation() {
-        throw new Error("ingest not configured: production requires LLM wiring");
-      },
-      async ingestFile() {
-        throw new Error("ingest not configured: production requires LLM wiring");
-      },
-    },
+    ingest: services.ingest,
     retrieve: {
       async retrieve() {
         throw new Error("retrieve not configured: production requires LLM wiring");

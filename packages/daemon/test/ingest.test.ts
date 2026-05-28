@@ -39,7 +39,7 @@ function makeCtx(overrides: Partial<DaemonContext> = {}): DaemonContext {
 
 describe("P3V21 — POST /v2/ingest", () => {
   it("AC-P3V21.1: conversation 200 with fragments", async () => {
-    const server = createDaemonServer({ daemonContext: makeCtx() });
+    const server = await createDaemonServer({ daemonContext: makeCtx() });
     const res = await server.inject({
       method: "POST",
       url: "/v2/ingest/conversation",
@@ -52,7 +52,7 @@ describe("P3V21 — POST /v2/ingest", () => {
   });
 
   it("AC-P3V21.2: missing messages → 400 BAD_REQUEST", async () => {
-    const server = createDaemonServer({ daemonContext: makeCtx() });
+    const server = await createDaemonServer({ daemonContext: makeCtx() });
     const res = await server.inject({
       method: "POST",
       url: "/v2/ingest/conversation",
@@ -76,7 +76,7 @@ describe("P3V21 — POST /v2/ingest", () => {
         },
       },
     });
-    const server = createDaemonServer({ daemonContext: ctx });
+    const server = await createDaemonServer({ daemonContext: ctx });
     const res = await server.inject({
       method: "POST",
       url: "/v2/ingest/file",

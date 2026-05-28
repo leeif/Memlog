@@ -271,7 +271,7 @@ beforeAll(async () => {
     lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
   };
 
-  server = createDaemonServer({ daemonContext: ctx });
+  server = await createDaemonServer({ daemonContext: ctx });
   // Bind to an ephemeral port so the test never collides with a real daemon.
   const address = await server.listen({ host: "127.0.0.1", port: 0 });
   // Fastify .listen() returns the bound address as a string like "http://127.0.0.1:54321".

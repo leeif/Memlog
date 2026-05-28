@@ -24,7 +24,7 @@ describe("P3V21 — /v2/reports", () => {
       generated_at: "2026-05-25T00:00:00Z",
       model: "stub",
     }));
-    const server = createDaemonServer({ daemonContext: makeCtx(spy) });
+    const server = await createDaemonServer({ daemonContext: makeCtx(spy) });
     const daily = await server.inject({ method: "GET", url: "/v2/reports/daily?date=2026-05-25" });
     expect(daily.statusCode).toBe(200);
     expect((daily.json() as { markdown: string }).markdown).toContain("daily 2026-05-25");

@@ -76,7 +76,7 @@ describe("smoke — daemon pipeline", () => {
   beforeAll(async () => {
     appDir = mkdtempSync(join(tmpdir(), "memlog-e2e-"));
     const { ctx } = makeStubContext();
-    server = createDaemonServer({ daemonContext: ctx });
+    server = await createDaemonServer({ daemonContext: ctx });
   });
 
   afterAll(async () => {

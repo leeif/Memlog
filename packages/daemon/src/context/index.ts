@@ -13,11 +13,11 @@ export interface DaemonHandles {
   workerRunning(): boolean;
 }
 
-export function buildDaemonContext(args: { appDir: string; embedding?: EmbeddingConfig }): DaemonHandles {
+export async function buildDaemonContext(args: { appDir: string; embedding?: EmbeddingConfig }): Promise<DaemonHandles> {
   const config = buildConfigLayer(args);
-  const providers = buildProvidersLayer(config);
+  const providers = await buildProvidersLayer(config);
   const repos = buildReposLayer(providers);
-  const services = buildServicesLayer(repos);
+  const services = buildServicesLayer(repos, providers);
   const context = buildHandlersLayer(providers, repos, services);
 
   return {

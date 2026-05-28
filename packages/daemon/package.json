@@ -16,6 +16,7 @@
     "@memlog/memory": "workspace:*",
     "@memlog/storage": "workspace:*",
     "fastify": "^5.6.2",
+    "ulid": "^3.0.2",
     "zod": "^4.0.0"
   }
 }

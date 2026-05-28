@@ -23,7 +23,7 @@ function makeCtx(): DaemonContext {
 
 describe("P3V21 — /v2/jobs/:type/run", () => {
   it("AC-P3V21.9: known type → 200 with jobId; unknown → 400", async () => {
-    const server = createDaemonServer({ daemonContext: makeCtx() });
+    const server = await createDaemonServer({ daemonContext: makeCtx() });
     const ok = await server.inject({ method: "POST", url: "/v2/jobs/runTagMerge/run" });
     expect(ok.statusCode).toBe(200);
     expect(ok.json()).toEqual({ jobId: 1 });

@@ -22,7 +22,7 @@ describe("P3V23 — /v2/tags/graph", () => {
       ],
       edges: [{ source: 1, target: 2, coOccurrenceCount: 2, npmi: 0.5 }],
     }));
-    const server = createDaemonServer({ daemonContext: makeCtx(spy) });
+    const server = await createDaemonServer({ daemonContext: makeCtx(spy) });
     const r = await server.inject({ method: "GET", url: "/v2/tags/graph" });
     expect(r.statusCode).toBe(200);
     const body = r.json() as { nodes: unknown[]; edges: unknown[] };
@@ -33,7 +33,7 @@ describe("P3V23 — /v2/tags/graph", () => {
   });
 
   it("AC-P3V23.6: zero nodes returns 200 with empty arrays", async () => {
-    const server = createDaemonServer({ daemonContext: makeCtx(() => ({ nodes: [], edges: [] })) });
+    const server = await createDaemonServer({ daemonContext: makeCtx(() => ({ nodes: [], edges: [] })) });
     const r = await server.inject({ method: "GET", url: "/v2/tags/graph?status=cold" });
     expect(r.statusCode).toBe(200);
     expect(r.json()).toEqual({ nodes: [], edges: [] });

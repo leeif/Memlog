@@ -34,7 +34,7 @@ describe("P3V21 — /v2/tags", () => {
   it("AC-P3V21.5: defaults to status=active and respects limit", async () => {
     let receivedStatus: string | undefined;
     let receivedLimit: number | undefined;
-    const server = createDaemonServer({
+    const server = await createDaemonServer({
       daemonContext: makeCtx({
         list: (a) => {
           receivedStatus = a.status;
@@ -51,7 +51,7 @@ describe("P3V21 — /v2/tags", () => {
   });
 
   it("AC-P3V21.6: /v2/tags/:id returns tag + edges or 404", async () => {
-    const server = createDaemonServer({
+    const server = await createDaemonServer({
       daemonContext: makeCtx({
         get: (id) => (id === 1 ? { tag: sampleTag, edges: [] } : null),
       }),

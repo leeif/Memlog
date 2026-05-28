@@ -19,7 +19,7 @@ describe("layered buildDaemonContext", () => {
       const config = buildConfigLayer({ appDir });
       expect(config.appDir).toBe(appDir);
 
-      const providers = buildProvidersLayer(config);
+      const providers = await buildProvidersLayer(config);
       expect(providers.handle.db).toBeDefined();
 
       const repos = buildReposLayer(providers);
@@ -27,7 +27,7 @@ describe("layered buildDaemonContext", () => {
       expect(repos.tagRepo).toBeDefined();
       expect(repos.tagEdgeRepo).toBeDefined();
 
-      const services = buildServicesLayer(repos);
+      const services = buildServicesLayer(repos, providers);
       expect(services.state.schedulerRunning).toBe(true);
       expect(services.state.workerRunning).toBe(true);
 
@@ -44,7 +44,7 @@ describe("layered buildDaemonContext", () => {
   it("lifecycle.dbVersion reflects the real schema version, not a literal", async () => {
     const appDir = mkdtempSync(join(tmpdir(), "memlog-ctx-dbver-"));
     try {
-      const handles = buildDaemonContext({ appDir });
+      const handles = await buildDaemonContext({ appDir });
       const status = handles.context.lifecycle();
       expect(status.dbVersion).toBe(SCHEMA_VERSION);
       await handles.shutdown();
