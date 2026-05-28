@@ -10,7 +10,7 @@ import {
   type EmbeddingConfig,
   type ResolvedEmbeddingSpec,
 } from "./embedding-config.js";
-import { initSchema } from "./schema.js";
+import { initSchema, SCHEMA_VERSION } from "./schema.js";
 import { EmbeddingIndex } from "./repos/embedding-index.js";
 
 export interface OpenMemoryDbOptions {
@@ -31,6 +31,10 @@ export interface MemoryDbHandle {
   readonly embeddingEnabled: boolean;
   readonly embeddingSpec: ResolvedEmbeddingSpec | null;
   readonly embeddingIndex: EmbeddingIndex;
+  // Exposed so callers (e.g. daemon /v2/healthz lifecycle.dbVersion) report
+  // the real applied schema version instead of hardcoding a literal that
+  // silently drifts when schema.ts bumps SCHEMA_VERSION.
+  readonly schemaVersion: number;
   close(): void;
 }
 
@@ -69,6 +73,7 @@ export function openMemoryDb(options: OpenMemoryDbOptions): MemoryDbHandle {
     embeddingEnabled: enabled,
     embeddingSpec: resolvedSpec,
     embeddingIndex,
+    schemaVersion: SCHEMA_VERSION,
     close: () => db.close(),
   };
 }

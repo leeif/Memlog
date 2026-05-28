@@ -5,7 +5,7 @@ import type { EmbeddingConfig } from "@memlog/storage";
 import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
 import { registerRoutes } from "./routes/index.js";
 import type { DaemonContext } from "./routes/types.js";
-import { buildDaemonContext, type DaemonHandles } from "./context.js";
+import { buildDaemonContext, type DaemonHandles } from "./context/index.js";
 
 export interface CreateDaemonServerOptions {
   appDir?: string;

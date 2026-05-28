@@ -9,7 +9,7 @@ export {
 } from "./fs-util.js";
 export { openMemoryDb } from "./db.js";
 export type { OpenMemoryDbOptions, MemoryDbHandle } from "./db.js";
-export { MAX_EMBEDDING_DIM, initSchema } from "./schema.js";
+export { MAX_EMBEDDING_DIM, SCHEMA_VERSION, initSchema } from "./schema.js";
 export type { InitSchemaOptions } from "./schema.js";
 export {
   DEFAULT_LOCAL_MODEL,

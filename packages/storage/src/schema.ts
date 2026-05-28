@@ -135,7 +135,7 @@ CREATE TRIGGER IF NOT EXISTS fragments_au AFTER UPDATE ON fragments BEGIN
 END;
 `;
 
-const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 1;
 
 export interface InitSchemaOptions {
   readonly includeVector: boolean;

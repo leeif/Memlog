@@ -1,46 +1,16 @@
-import { openMemoryDb, JobRepo, TagRepo, TagEdgeRepo, type EmbeddingConfig } from "@memlog/storage";
-import { Scheduler, InProcessJobWorker, SqliteJobQueue, CONSOLIDATION_JOB_TYPES, REPORT_JOB_TYPES } from "@memlog/memory";
-import type { DaemonContext, DaemonLifecycleStatus } from "./routes/types.js";
+import type { DaemonContext, DaemonLifecycleStatus } from "../routes/types.js";
+import type { DaemonProviderLayer } from "./providers.js";
+import type { DaemonRepoLayer } from "./repos.js";
+import type { DaemonServiceLayer } from "./services.js";
 
-export interface DaemonHandles {
-  context: DaemonContext;
-  shutdown(): Promise<void>;
-  schedulerRunning(): boolean;
-  workerRunning(): boolean;
-}
+export function buildHandlersLayer(
+  providers: DaemonProviderLayer,
+  repos: DaemonRepoLayer,
+  services: DaemonServiceLayer,
+): DaemonContext {
+  const { tagRepo, tagEdgeRepo, jobRepo } = repos;
 
-export function buildDaemonContext(args: { appDir: string; embedding?: EmbeddingConfig }): DaemonHandles {
-  const handle = openMemoryDb({ appDir: args.appDir, ...(args.embedding ? { embedding: args.embedding } : {}) });
-  const db = handle.db;
-  const jobRepo = new JobRepo(db);
-  const tagRepo = new TagRepo(db);
-  const tagEdgeRepo = new TagEdgeRepo(db);
-
-  const scheduler = new Scheduler({
-    jobRepo,
-    now: () => new Date(),
-    intervals: { tickIntervalMs: 60_000 },
-  });
-  let schedulerRunning = false;
-  let workerRunning = false;
-  scheduler.start();
-  schedulerRunning = true;
-
-  const queue = new SqliteJobQueue(jobRepo);
-  void queue;
-
-  const worker = new InProcessJobWorker<unknown>({
-    jobRepo,
-    handlers: {},
-    deps: {},
-    pollIntervalMs: 60_000,
-  });
-  worker.start();
-  workerRunning = true;
-
-  const knownJobTypes = [...CONSOLIDATION_JOB_TYPES, ...REPORT_JOB_TYPES];
-
-  const ctx: DaemonContext = {
+  return {
     ingest: {
       async ingestConversation() {
         throw new Error("ingest not configured: production requires LLM wiring");
@@ -125,7 +95,7 @@ export function buildDaemonContext(args: { appDir: string; embedding?: Embedding
       },
     },
     jobs: {
-      knownTypes: knownJobTypes,
+      knownTypes: services.knownJobTypes,
       runJob(type) {
         const row = jobRepo.enqueue({
           type,
@@ -136,22 +106,9 @@ export function buildDaemonContext(args: { appDir: string; embedding?: Embedding
       },
     },
     lifecycle: (): DaemonLifecycleStatus => ({
-      scheduler: schedulerRunning ? "running" : "stopped",
-      worker: workerRunning ? "running" : "stopped",
-      dbVersion: 1,
+      scheduler: services.state.schedulerRunning ? "running" : "stopped",
+      worker: services.state.workerRunning ? "running" : "stopped",
+      dbVersion: providers.handle.schemaVersion,
     }),
-  };
-
-  return {
-    context: ctx,
-    async shutdown() {
-      await scheduler.stop();
-      schedulerRunning = false;
-      await worker.stop();
-      workerRunning = false;
-      handle.close();
-    },
-    schedulerRunning: () => schedulerRunning,
-    workerRunning: () => workerRunning,
   };
 }
