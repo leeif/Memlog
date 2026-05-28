@@ -101,7 +101,7 @@ Complexity: medium
 Dependencies: none
 Description: Introduce the structured `DaemonProviderConfig`. Implement `loadDaemonProviderConfig(appDir)` reading `settings.json` (+ in-line migration from legacy flat `model` string) and `auth.json`. Implement `createLLMClient(cfg)` dispatching to openai / anthropic / copilot / `stub`. Implement `createEmbeddingProvider(cfg)` dispatching to `local` / `openai` / `fake`. Stub LLM returns canned strings (incl. ConflictJudge `"independent"`); WARN log on daemon startup when stub is in use. Delete dead `createMemoryStructuredLLMClient` / `createAuthFailureClient` / `packages/llm/src/auth.ts`. Rename `configureSummaryModel` → `configureLLM` (writes structured `settings.llm`). Drop `getModelStatus` / `testSummaryModel` / `assertCanGenerateSummary` / `SummaryModelConfigRecord` / `ModelStatus` / `MemoryLLMModelStatus` / `TestSummaryModelResult`. `parseModelString` stays.
 
-### Task 2: Layered `buildDaemonContext`
+### Task 2: Layered `buildDaemonContext` ✅ DONE
 Files:
 - Create: `packages/daemon/src/context/{config,providers,repos,services,handlers,index}.ts`
 - Modify: `packages/daemon/src/context.ts` (thin re-export of context/index.ts) or delete and update import sites

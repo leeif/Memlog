@@ -45,14 +45,14 @@ Complexity: medium
 
 ---
 
-## Task 2: Layered `buildDaemonContext`
+## Task 2: Layered `buildDaemonContext` ✅ DONE
 
 ### Acceptance Criteria
-- [ ] AC-2.1: `packages/daemon/src/context/` directory exists with files `config.ts`, `providers.ts`, `repos.ts`, `services.ts`, `handlers.ts`, `index.ts`.
-- [ ] AC-2.2: `buildDaemonContext(args)` in `context/index.ts` composes the six modules in order; each layer takes the previous layer's output as input.
-- [ ] AC-2.3: `lifecycle.dbVersion` reads from `handle.schemaVersion` (exposed by `openMemoryDb`), not the literal `1`.
-- [ ] AC-2.4: The orphan `const queue = new SqliteJobQueue(jobRepo); void queue;` is removed from the assembly path.
-- [ ] AC-2.5: All existing route tests that previously passed against the monolithic `buildDaemonContext` still pass against the layered one.
+- [x] AC-2.1: `packages/daemon/src/context/` directory exists with files `config.ts`, `providers.ts`, `repos.ts`, `services.ts`, `handlers.ts`, `index.ts`.
+- [x] AC-2.2: `buildDaemonContext(args)` in `context/index.ts` composes the six modules in order; each layer takes the previous layer's output as input.
+- [x] AC-2.3: `lifecycle.dbVersion` reads from `handle.schemaVersion` (exposed by `openMemoryDb`), not the literal `1`.
+- [x] AC-2.4: The orphan `const queue = new SqliteJobQueue(jobRepo); void queue;` is removed from the assembly path.
+- [x] AC-2.5: All existing route tests that previously passed against the monolithic `buildDaemonContext` still pass against the layered one.
 
 ### Architectural Constraints
 - `context/repos.ts` only depends on `@memlog/storage`. It must NOT import services or routes.

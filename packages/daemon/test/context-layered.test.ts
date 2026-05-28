@@ -13,7 +13,7 @@ import {
 } from "../src/context/index.js";
 
 describe("layered buildDaemonContext", () => {
-  it("each layer is independently importable and callable", () => {
+  it("each layer is independently importable and callable", async () => {
     const appDir = mkdtempSync(join(tmpdir(), "memlog-ctx-layer-"));
     try {
       const config = buildConfigLayer({ appDir });
@@ -34,7 +34,7 @@ describe("layered buildDaemonContext", () => {
       const context = buildHandlersLayer(providers, repos, services);
       expect(context.lifecycle().scheduler).toBe("running");
 
-      void Promise.all([services.scheduler.stop(), services.worker.stop()]);
+      await Promise.all([services.scheduler.stop(), services.worker.stop()]);
       providers.handle.close();
     } finally {
       rmSync(appDir, { recursive: true, force: true });
