@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { openMemoryDb } from "@memlog/storage";
 import { StructuredLLMClient, type StructuredLLMProvider } from "@memlog/llm";
-import { FakeEmbeddingProvider } from "@memlog/embedding";
+import { FakeEmbeddingProvider } from "@memlog/embedding/test-fixtures";
 import { createIngestService, IngestError } from "../src/services/ingest-service.js";
 import { createDaemonServer } from "../src/server.js";
 import type { DaemonContext } from "../src/routes/types.js";

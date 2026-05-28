@@ -210,7 +210,7 @@ Complexity: simple
 Dependencies: 1, 6b
 Description: Pure removal + import-side dedupe. No behavioral change.
 
-### Task 11: Extract `cosineSim` to shared util
+### Task 11: Extract `cosineSim` to shared util ✅ DONE
 Files:
 - Create: `packages/memory/src/math/cosine.ts`
 - Modify: `packages/memory/src/jobs/conflict-detect.ts`, `packages/memory/src/consolidation/tag-split.ts`, `packages/memory/src/consolidation/tag-merge.ts`
@@ -220,7 +220,7 @@ Complexity: simple
 Dependencies: 6
 Description: One impl, three import sites.
 
-### Task 12: Move `FakeEmbeddingProvider` out of production barrel
+### Task 12: Move `FakeEmbeddingProvider` out of production barrel ✅ DONE
 Files:
 - Rename: `packages/embedding/src/fake-provider.ts` → `packages/embedding/test/fake-provider.ts`
 - Modify: `packages/embedding/src/index.ts` (drop re-export)
@@ -240,7 +240,7 @@ Files:
 Complexity: simple
 Dependencies: 1
 
-### Task 14: Drop unversioned `/healthz`
+### Task 14: Drop unversioned `/healthz` ✅ DONE
 Files:
 - Modify: `packages/daemon/src/server.ts`
 - Test: `packages/daemon/test/healthz-routes.test.ts`
@@ -301,10 +301,10 @@ After each task passes, append to `docs/learnings.md` and mark this row with `�
 - [x] Task 8: CLI jobs list/show
 - [x] Task 9: Plugin sessionID path
 - [ ] Task 10: Dead code removal
-- [ ] Task 11: cosineSim extract
-- [ ] Task 12: FakeEmbeddingProvider relocation
+- [x] Task 11: cosineSim extract
+- [x] Task 12: FakeEmbeddingProvider relocation
 - [ ] Task 13: CLI entry alignment
-- [ ] Task 14: Drop unversioned /healthz
+- [x] Task 14: Drop unversioned /healthz
 - [ ] Task 15: SettingsSchema refactor
 - [ ] Task 16: E2E test refactor
 - [ ] FINAL: full e2e suite (stub + real) passes via subprocess

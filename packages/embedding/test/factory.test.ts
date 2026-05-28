@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { createEmbeddingProvider, FakeEmbeddingProvider } from "../src/index.js";
+import { createEmbeddingProvider } from "../src/index.js";
+import { FakeEmbeddingProvider } from "./fake-provider.js";
 
 describe("createEmbeddingProvider", () => {
   it("AC-1.6: enable=false returns null", () => {

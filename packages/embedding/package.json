@@ -7,6 +7,7 @@
   "types": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./test-fixtures": "./test/fake-provider.ts",
     "./*": "./src/*"
   },
   "dependencies": {

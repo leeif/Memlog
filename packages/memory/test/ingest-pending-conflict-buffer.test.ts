@@ -4,7 +4,7 @@ import { join } from "node:path";
 import BetterSqlite3 from "better-sqlite3";
 import * as sqliteVec from "sqlite-vec";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FakeEmbeddingProvider } from "@memlog/embedding";
+import { FakeEmbeddingProvider } from "@memlog/embedding/test-fixtures";
 import {
   StructuredLLMClient,
   type StructuredLLMProvider,

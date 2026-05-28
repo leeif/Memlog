@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EMBEDDING_DIM, FakeEmbeddingProvider } from "../src/index.js";
+import { EMBEDDING_DIM } from "../src/index.js";
+import { FakeEmbeddingProvider } from "./fake-provider.js";
 
 describe("FakeEmbeddingProvider", () => {
   it("EMBEDDING_DIM is 768 (bge-base)", () => {

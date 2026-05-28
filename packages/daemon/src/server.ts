@@ -37,8 +37,6 @@ export async function createDaemonServer(options: CreateDaemonServerOptions = {}
     });
   }
 
-  server.get("/healthz", async () => ({ ok: true }));
-
   let ctx: DaemonContext | undefined = options.daemonContext;
   if (!ctx && options.appDir) {
     const built = await buildDaemonContext({

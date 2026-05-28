@@ -247,9 +247,9 @@ Complexity: simple
 ## Task 11: Extract `cosineSim`
 
 ### Acceptance Criteria
-- [ ] AC-11.1: `packages/memory/src/math/cosine.ts` exports a single `cosineSim(a: Float32Array, b: Float32Array): number`.
-- [ ] AC-11.2: `jobs/conflict-detect.ts`, `consolidation/tag-split.ts`, `consolidation/tag-merge.ts` import `cosineSim` from the new module; local definitions removed.
-- [ ] AC-11.3: Behavior unchanged: existing tag-merge / conflict-detect tests pass.
+- [x] AC-11.1: `packages/memory/src/math/cosine.ts` exports a single `cosineSim(a: Float32Array, b: Float32Array): number`.
+- [x] AC-11.2: `jobs/conflict-detect.ts`, `consolidation/tag-split.ts`, `consolidation/tag-merge.ts` import `cosineSim` from the new module; local definitions removed.
+- [x] AC-11.3: Behavior unchanged: existing tag-merge / conflict-detect tests pass.
 
 Complexity: simple
 
@@ -258,9 +258,9 @@ Complexity: simple
 ## Task 12: Move `FakeEmbeddingProvider`
 
 ### Acceptance Criteria
-- [ ] AC-12.1: File moved to `packages/embedding/test/fake-provider.ts`.
-- [ ] AC-12.2: `packages/embedding/src/index.ts` no longer exports `FakeEmbeddingProvider`.
-- [ ] AC-12.3: All callers of `FakeEmbeddingProvider` import it from the relocated test path; no production code imports it.
+- [x] AC-12.1: File moved to `packages/embedding/test/fake-provider.ts`.
+- [x] AC-12.2: `packages/embedding/src/index.ts` no longer exports `FakeEmbeddingProvider`.
+- [x] AC-12.3: All callers of `FakeEmbeddingProvider` import it from the relocated test path; no production code imports it.
 
 Complexity: simple
 
@@ -280,8 +280,8 @@ Complexity: simple
 ## Task 14: Drop unversioned `/healthz`
 
 ### Acceptance Criteria
-- [ ] AC-14.1: `server.ts` does not register `GET /healthz`. Only `GET /v2/healthz` exists.
-- [ ] AC-14.2: `GET /healthz` returns 404; `GET /v2/healthz` returns 200.
+- [x] AC-14.1: `server.ts` does not register `GET /healthz`. Only `GET /v2/healthz` exists.
+- [x] AC-14.2: `GET /healthz` returns 404; `GET /v2/healthz` returns 200.
 
 Complexity: simple
 

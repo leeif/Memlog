@@ -26,7 +26,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDaemonServer } from "@memlog/daemon";
 import type { DaemonContext } from "@memlog/daemon";
 
-import { FakeEmbeddingProvider } from "@memlog/embedding";
+import { FakeEmbeddingProvider } from "@memlog/embedding/test-fixtures";
 import {
   AccessLogRepo,
   ActivityRepo,
