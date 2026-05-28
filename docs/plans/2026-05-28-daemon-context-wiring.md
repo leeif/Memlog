@@ -90,7 +90,7 @@ Legend: (N) new, (M) modify, (R) rename/relocate, (D) delete.
 
 Sequence: 1 → 2 → (3, 4, 5 in parallel) → 6 → 6b → 7 → 8 → (10, 11, 12, 13, 14, 15 cleanup in parallel) → 9 → 16 (e2e refactor) → final eval.
 
-### Task 1: DaemonProviderConfig + LLM/embedding factory + settings migration
+### Task 1: DaemonProviderConfig + LLM/embedding factory + settings migration ✅ DONE
 Files:
 - Create: `packages/daemon/src/config/load.ts`, `packages/daemon/src/config/migrate-settings.ts`, `packages/embedding/src/factory.ts`
 - Modify: `packages/llm/src/factory.ts`, `packages/llm/src/index.ts`, `packages/llm/src/model-config.ts`, `packages/core/src/settings.ts`

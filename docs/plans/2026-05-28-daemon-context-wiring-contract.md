@@ -12,19 +12,19 @@ Every AC is verifiable by reading code + running tests. Tick `[x]` after evaluat
 
 ---
 
-## Task 1: DaemonProviderConfig + LLM/embedding factory + settings migration
+## Task 1: DaemonProviderConfig + LLM/embedding factory + settings migration ✅ DONE
 
 ### Acceptance Criteria
-- [ ] AC-1.1: `DaemonProviderConfig` type exported from `packages/daemon/src/config/load.ts` with exact shape `{ llm: {provider, model, baseUrl?}, embedding: {enable, provider, model?, baseUrl?} }`.
-- [ ] AC-1.2: `loadDaemonProviderConfig(appDir)` reads `settings.json`; missing file returns default `{llm:{provider:"stub", model:"stub"}, embedding:{enable:false, provider:"local"}}`.
-- [ ] AC-1.3: When `settings.json` contains legacy flat `"model": "openai/gpt-4o-mini"`, `loadDaemonProviderConfig` migrates in place: writes `settings.llm = {provider:"openai", model:"gpt-4o-mini"}`, removes top-level `model`, adds `embedding:{enable:false, provider:"local"}` if missing, and persists the file.
-- [ ] AC-1.4: `createLLMClient(cfg)` returns a `StructuredLLMClient`. `cfg.provider="stub"` returns a client whose `generateText` resolves with deterministic placeholder text and whose ConflictJudge integration returns `"independent"`.
-- [ ] AC-1.5: `createLLMClient(cfg)` with `provider="openai"|"anthropic"|"github-copilot"` reads access token via `loadAuth(appDir)` matched on `provider`; missing token throws a typed `LlmAuthError`.
-- [ ] AC-1.6: `createEmbeddingProvider(cfg)` returns provider for `"local"|"openai"|"fake"`; unknown provider throws.
-- [ ] AC-1.7: `packages/llm/src/auth.ts` is deleted; no source file (including tests) imports from it.
-- [ ] AC-1.8: `createMemoryStructuredLLMClient`, `createAuthFailureClient`, `getModelStatus`, `testSummaryModel`, `assertCanGenerateSummary`, `SummaryModelConfigRecord`, `ModelStatus`, `MemoryLLMModelStatus`, `TestSummaryModelResult` are removed from `@memlog/llm` and `@memlog/memory` (no exports, no remaining call sites).
-- [ ] AC-1.9: `configureSummaryModel` is renamed to `configureLLM`; writes `settings.llm = {provider, model}` (structured), not the flat `model` string.
-- [ ] AC-1.10: Stub LLM startup path logs a single `WARN` line containing the literal substring `stub LLM` exactly once.
+- [x] AC-1.1: `DaemonProviderConfig` type exported from `packages/daemon/src/config/load.ts` with exact shape `{ llm: {provider, model, baseUrl?}, embedding: {enable, provider, model?, baseUrl?} }`.
+- [x] AC-1.2: `loadDaemonProviderConfig(appDir)` reads `settings.json`; missing file returns default `{llm:{provider:"stub", model:"stub"}, embedding:{enable:false, provider:"local"}}`.
+- [x] AC-1.3: When `settings.json` contains legacy flat `"model": "openai/gpt-4o-mini"`, `loadDaemonProviderConfig` migrates in place: writes `settings.llm = {provider:"openai", model:"gpt-4o-mini"}`, removes top-level `model`, adds `embedding:{enable:false, provider:"local"}` if missing, and persists the file.
+- [x] AC-1.4: `createLLMClient(cfg)` returns a `StructuredLLMClient`. `cfg.provider="stub"` returns a client whose `generateText` resolves with deterministic placeholder text and whose ConflictJudge integration returns `"independent"`.
+- [x] AC-1.5: `createLLMClient(cfg)` with `provider="openai"|"anthropic"|"github-copilot"` reads access token via `loadAuth(appDir)` matched on `provider`; missing token throws a typed `LlmAuthError`.
+- [x] AC-1.6: `createEmbeddingProvider(cfg)` returns provider for `"local"|"openai"|"fake"`; unknown provider throws.
+- [x] AC-1.7: `packages/llm/src/auth.ts` is deleted; no source file (including tests) imports from it.
+- [x] AC-1.8: `createMemoryStructuredLLMClient`, `createAuthFailureClient`, `getModelStatus`, `testSummaryModel`, `assertCanGenerateSummary`, `SummaryModelConfigRecord`, `ModelStatus`, `MemoryLLMModelStatus`, `TestSummaryModelResult` are removed from `@memlog/llm` and `@memlog/memory` (no exports, no remaining call sites).
+- [x] AC-1.9: `configureSummaryModel` is renamed to `configureLLM`; writes `settings.llm = {provider, model}` (structured), not the flat `model` string.
+- [x] AC-1.10: Stub LLM startup path logs a single `WARN` line containing the literal substring `stub LLM` exactly once.
 
 ### Architectural Constraints
 - Token material (apiKey, accessToken) must NEVER appear in `DaemonProviderConfig` or `settings.json` — only in `auth.json`.
