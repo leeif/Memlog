@@ -180,7 +180,7 @@ Complexity: medium
 Dependencies: 6
 Description: Extend `listRecent` to filter by status array; add `JobRepo.findById`. New routes `GET /v2/jobs/inflight?limit=N` (returns pending+running fully, then fills with done/failed by `updated_at DESC` up to `limit`) and `GET /v2/jobs/:id`. Schemas in `routes/schemas.ts`.
 
-### Task 8: CLI `memlog jobs list / show`
+### Task 8: CLI `memlog jobs list / show` âœ… DONE
 Files:
 - Modify: `packages/cli/src/commands/jobs.ts`
 - Test: `packages/cli/test/jobs-list.test.ts`, `packages/cli/test/jobs-show.test.ts`
@@ -298,7 +298,7 @@ After each task passes, append to `docs/learnings.md` and mark this row with `âœ
 - [ ] Task 6: Schema + 3 job handlers + scheduler + conflict batching
 - [x] Task 6b: weightScore
 - [x] Task 7: Jobs observability routes
-- [ ] Task 8: CLI jobs list/show
+- [x] Task 8: CLI jobs list/show
 - [ ] Task 9: Plugin sessionID path
 - [ ] Task 10: Dead code removal
 - [ ] Task 11: cosineSim extract

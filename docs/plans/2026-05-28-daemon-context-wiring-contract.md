@@ -208,10 +208,10 @@ Complexity: medium
 ## Task 8: CLI `memlog jobs list / show`
 
 ### Acceptance Criteria
-- [ ] AC-8.1: `memlog jobs list` against a running daemon prints a header row `id\ttype\tstatus\tattempts\tscheduled_at\tlast_error?` and ≥ 0 data rows.
-- [ ] AC-8.2: `memlog jobs list --json` outputs valid JSON parseable as `{jobs: [...]}`.
-- [ ] AC-8.3: `memlog jobs show <id>` prints `payload`, `last_error`, `attempts`; `--json` outputs `JobDetail` JSON.
-- [ ] AC-8.4: `memlog jobs list` without daemon prints a clear error and exits non-zero.
+- [x] AC-8.1: `memlog jobs list` against a running daemon prints a header row `id\ttype\tstatus\tattempts\tscheduled_at\tlast_error?` and ≥ 0 data rows.
+- [x] AC-8.2: `memlog jobs list --json` outputs valid JSON parseable as `{jobs: [...]}`.
+- [x] AC-8.3: `memlog jobs show <id>` prints `payload`, `last_error`, `attempts`; `--json` outputs `JobDetail` JSON.
+- [x] AC-8.4: `memlog jobs list` without daemon prints a clear error and exits non-zero.
 
 ### Test Requirements
 - Integration: spawn daemon → enqueue → `jobs list` shows row.
