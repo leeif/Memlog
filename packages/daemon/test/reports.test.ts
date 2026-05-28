@@ -16,7 +16,7 @@ function makeCtx(reportFn: DaemonContext["reports"]["getOrCreateReport"]): Daemo
       getGraph: () => ({ nodes: [], edges: [] }),
     },
     reports: { getOrCreateReport: reportFn },
-    jobs: { knownTypes: [], runJob: () => ({ jobId: 1 }) },
+    jobs: { knownTypes: [], runJob: () => ({ jobId: 1 }), listInflight: () => ({ jobs: [] }), getJob: () => null },
     lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
   };
 }

@@ -152,10 +152,21 @@ export class JobRepo {
     return !!row;
   }
 
-  listRecent(limit: number): JobRow[] {
+  listRecent(args: { statuses?: JobStatus[]; limit: number }): JobRow[] {
+    const { statuses, limit } = args;
+    if (!statuses) {
+      const rows = this.db
+        .prepare("SELECT * FROM jobs ORDER BY updated_at DESC, id DESC LIMIT ?")
+        .all(limit) as RawRow[];
+      return rows.map(rowToJob);
+    }
+    if (statuses.length === 0) return [];
+    const placeholders = statuses.map(() => "?").join(",");
     const rows = this.db
-      .prepare("SELECT * FROM jobs ORDER BY id DESC LIMIT ?")
-      .all(limit) as RawRow[];
+      .prepare(
+        `SELECT * FROM jobs WHERE status IN (${placeholders}) ORDER BY updated_at DESC, id DESC LIMIT ?`,
+      )
+      .all(...statuses, limit) as RawRow[];
     return rows.map(rowToJob);
   }
 

@@ -191,11 +191,11 @@ Complexity: medium
 ## Task 7: Jobs observability — repo + routes
 
 ### Acceptance Criteria
-- [ ] AC-7.1: `JobRepo.listRecent({statuses?, limit})` accepts an optional status whitelist and returns rows sorted by `updated_at DESC`.
-- [ ] AC-7.2: `GET /v2/jobs/inflight?limit=50` returns `{jobs: JobSummary[]}` containing ALL pending+running rows plus up to `limit - inflightCount` recent done/failed rows.
-- [ ] AC-7.3: `GET /v2/jobs/:id` returns `JobDetail` (includes `payload`, `last_error`, `attempts`); unknown id returns 404.
-- [ ] AC-7.4: Each `JobSummary` has exactly fields `{id, type, status, attempts, scheduled_at, updated_at, last_error?}`.
-- [ ] AC-7.5: `DaemonJobsContext` adds `listInflight(limit)` and `getJob(id)` methods.
+- [x] AC-7.1: `JobRepo.listRecent({statuses?, limit})` accepts an optional status whitelist and returns rows sorted by `updated_at DESC`.
+- [x] AC-7.2: `GET /v2/jobs/inflight?limit=50` returns `{jobs: JobSummary[]}` containing ALL pending+running rows plus up to `limit - inflightCount` recent done/failed rows.
+- [x] AC-7.3: `GET /v2/jobs/:id` returns `JobDetail` (includes `payload`, `last_error`, `attempts`); unknown id returns 404.
+- [x] AC-7.4: Each `JobSummary` has exactly fields `{id, type, status, attempts, scheduled_at, updated_at, last_error?}`.
+- [x] AC-7.5: `DaemonJobsContext` adds `listInflight(limit)` and `getJob(id)` methods.
 
 ### Test Requirements
 - Integration: enqueue jobs of mixed statuses → `inflight` returns all inflight first.

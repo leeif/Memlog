@@ -63,6 +63,8 @@ function makeStubContext(): { ctx: DaemonContext; state: { fragmentsByTag: Map<s
         state.jobs.set(id, "done");
         return { jobId: id };
       },
+      listInflight: () => ({ jobs: [] }),
+      getJob: () => null,
     },
     lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
   };

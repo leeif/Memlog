@@ -13,10 +13,7 @@ function makeCtx(): DaemonContext {
       getGraph: () => ({ nodes: [], edges: [] }),
     },
     reports: { async getOrCreateReport() { return { markdown: "", generated_at: "", model: "" }; } },
-    jobs: {
-      knownTypes: ["runTagMerge", "dailyReport"],
-      runJob: () => ({ jobId: ++id }),
-    },
+    jobs: { knownTypes: ["runTagMerge", "dailyReport"], runJob: () => ({ jobId: ++id }), listInflight: () => ({ jobs: [] }), getJob: () => null },
     lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
   };
 }

@@ -102,6 +102,31 @@ export const JobsRunResponseSchema = z.object({
   jobId: z.number().int(),
 });
 
+export const JobStatusSchema = z.enum(["pending", "running", "done", "failed"]);
+
+export const JobSummarySchema = z.object({
+  id: z.number().int(),
+  type: z.string(),
+  status: JobStatusSchema,
+  attempts: z.number().int(),
+  scheduled_at: z.string(),
+  updated_at: z.string(),
+  last_error: z.string().optional(),
+});
+
+export const JobDetailSchema = JobSummarySchema.extend({
+  payload: z.unknown(),
+  created_at: z.string(),
+});
+
+export const JobsInflightQuerySchema = z.object({
+  limit: z.coerce.number().int().positive().max(500).default(50),
+});
+
+export const JobsInflightResponseSchema = z.object({
+  jobs: z.array(JobSummarySchema),
+});
+
 // ---- Healthz ----
 export const HealthzResponseSchema = z.object({
   ok: z.literal(true),
@@ -154,5 +179,9 @@ export type TagsListResponse = z.infer<typeof TagsListResponseSchema>;
 export type TagDetailResponse = z.infer<typeof TagDetailResponseSchema>;
 export type ReportResponse = z.infer<typeof ReportResponseSchema>;
 export type JobsRunResponse = z.infer<typeof JobsRunResponseSchema>;
+export type JobSummary = z.infer<typeof JobSummarySchema>;
+export type JobDetail = z.infer<typeof JobDetailSchema>;
+export type JobsInflightQuery = z.infer<typeof JobsInflightQuerySchema>;
+export type JobsInflightResponse = z.infer<typeof JobsInflightResponseSchema>;
 export type HealthzResponse = z.infer<typeof HealthzResponseSchema>;
 export type TagGraphResponse = z.infer<typeof TagGraphResponseSchema>;

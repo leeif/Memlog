@@ -31,7 +31,7 @@ function makeCtx(overrides: Partial<DaemonContext> = {}): DaemonContext {
         return { markdown: "", generated_at: "", model: "" };
       },
     },
-    jobs: { knownTypes: ["runTagMerge"], runJob: () => ({ jobId: 1 }) },
+    jobs: { knownTypes: ["runTagMerge"], runJob: () => ({ jobId: 1 }), listInflight: () => ({ jobs: [] }), getJob: () => null },
     lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
     ...overrides,
   };

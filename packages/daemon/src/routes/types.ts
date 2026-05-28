@@ -60,9 +60,28 @@ export interface DaemonReportsContext {
   }): Promise<{ markdown: string; generated_at: string; model: string }>;
 }
 
+export type JobStatus = "pending" | "running" | "done" | "failed";
+
+export interface JobSummary {
+  id: number;
+  type: string;
+  status: JobStatus;
+  attempts: number;
+  scheduled_at: string;
+  updated_at: string;
+  last_error?: string;
+}
+
+export interface JobDetail extends JobSummary {
+  payload: unknown;
+  created_at: string;
+}
+
 export interface DaemonJobsContext {
   runJob(type: string): { jobId: number };
   knownTypes: readonly string[];
+  listInflight(limit: number): { jobs: JobSummary[] };
+  getJob(id: number): JobDetail | null;
 }
 
 export interface DaemonLifecycleStatus {

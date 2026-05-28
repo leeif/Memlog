@@ -1,7 +1,29 @@
-import type { DaemonContext, DaemonLifecycleStatus } from "../routes/types.js";
+import type { DaemonContext, DaemonLifecycleStatus, JobSummary, JobDetail } from "../routes/types.js";
+import type { JobRow } from "@memlog/storage";
 import type { DaemonProviderLayer } from "./providers.js";
 import type { DaemonRepoLayer } from "./repos.js";
 import type { DaemonServiceLayer } from "./services.js";
+
+function rowToSummary(row: JobRow): JobSummary {
+  const summary: JobSummary = {
+    id: row.id,
+    type: row.type,
+    status: row.status,
+    attempts: row.attempts,
+    scheduled_at: row.scheduledAt,
+    updated_at: row.updatedAt,
+  };
+  if (row.lastError !== null) summary.last_error = row.lastError;
+  return summary;
+}
+
+function rowToDetail(row: JobRow): JobDetail {
+  return {
+    ...rowToSummary(row),
+    payload: row.payload,
+    created_at: row.createdAt,
+  };
+}
 
 export function buildHandlersLayer(
   providers: DaemonProviderLayer,
@@ -88,6 +110,22 @@ export function buildHandlersLayer(
           scheduledAt: new Date().toISOString(),
         });
         return { jobId: row.id };
+      },
+      listInflight(limit) {
+        const inflight = jobRepo.listRecent({
+          statuses: ["pending", "running"],
+          limit: 1000,
+        });
+        const remaining = Math.max(0, limit - inflight.length);
+        const terminal = remaining > 0
+          ? jobRepo.listRecent({ statuses: ["done", "failed"], limit: remaining })
+          : [];
+        const jobs = [...inflight, ...terminal].map(rowToSummary);
+        return { jobs };
+      },
+      getJob(id) {
+        const row = jobRepo.getById(id);
+        return row ? rowToDetail(row) : null;
       },
     },
     lifecycle: (): DaemonLifecycleStatus => ({

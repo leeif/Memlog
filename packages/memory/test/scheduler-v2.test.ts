@@ -47,7 +47,7 @@ describe("Scheduler v2", () => {
     sched.tickOnce();
     sched.tickOnce();
     sched.tickOnce();
-    const jobs = jobRepo.listRecent(100).filter((j) => j.type === "dailyConsolidation");
+    const jobs = jobRepo.listRecent({ limit: 100 }).filter((j) => j.type === "dailyConsolidation");
     expect(jobs.length).toBe(1);
     expect((jobs[0].payload as { scheduledFor: string }).scheduledFor).toBe("2026-05-28");
   });
@@ -65,7 +65,7 @@ describe("Scheduler v2", () => {
           intervals: { timezone: "UTC" },
         });
     sched.tickOnce();
-    const cd = jobRepo.listRecent(100).filter((j) => j.type === "conflict-detect");
+    const cd = jobRepo.listRecent({ limit: 100 }).filter((j) => j.type === "conflict-detect");
     expect(cd.length).toBe(1);
     expect((cd[0].payload as { fragmentIds: string[] }).fragmentIds).toEqual(["frag-1", "frag-2", "frag-3"]);
     expect(bufferRepo.count()).toBe(0);
@@ -81,7 +81,7 @@ describe("Scheduler v2", () => {
           intervals: { timezone: "UTC" },
         });
     sched.tickOnce();
-    const cd = jobRepo.listRecent(100).filter((j) => j.type === "conflict-detect");
+    const cd = jobRepo.listRecent({ limit: 100 }).filter((j) => j.type === "conflict-detect");
     expect(cd.length).toBe(0);
   });
 
@@ -101,13 +101,13 @@ describe("Scheduler v2", () => {
     sched.tickOnce();
     nowMs = new Date("2026-05-28T12:59:59Z").getTime();
     sched.tickOnce();
-    const cd1 = jobRepo.listRecent(100).filter((j) => j.type === "conflict-detect");
+    const cd1 = jobRepo.listRecent({ limit: 100 }).filter((j) => j.type === "conflict-detect");
     expect(cd1.length).toBe(1);
     expect((cd1[0].payload as { fragmentIds: string[] }).fragmentIds).toEqual(["frag-1"]);
     expect(bufferRepo.count()).toBe(1);
     nowMs = new Date("2026-05-28T13:00:00Z").getTime();
     sched.tickOnce();
-    const cd2 = jobRepo.listRecent(100).filter((j) => j.type === "conflict-detect");
+    const cd2 = jobRepo.listRecent({ limit: 100 }).filter((j) => j.type === "conflict-detect");
     expect(cd2.length).toBe(2);
     expect(bufferRepo.count()).toBe(0);
   });
@@ -122,11 +122,11 @@ describe("Scheduler v2", () => {
       intervals: { timezone: "UTC" },
     });
     sched.tickOnce();
-    expect(jobRepo.listRecent(100).filter((j) => j.type === "conflict-detect").length).toBe(0);
+    expect(jobRepo.listRecent({ limit: 100 }).filter((j) => j.type === "conflict-detect").length).toBe(0);
     bufferRepo.enqueue("frag-late");
     nowMs = new Date("2026-05-28T12:45:00Z").getTime();
     sched.tickOnce();
-    const cd = jobRepo.listRecent(100).filter((j) => j.type === "conflict-detect");
+    const cd = jobRepo.listRecent({ limit: 100 }).filter((j) => j.type === "conflict-detect");
     expect(cd.length).toBe(1);
     expect((cd[0].payload as { fragmentIds: string[] }).fragmentIds).toEqual(["frag-late"]);
     expect(bufferRepo.count()).toBe(0);
@@ -143,11 +143,11 @@ describe("Scheduler v2", () => {
       intervals: { timezone: "America/New_York" },
     });
     sched.tickOnce();
-    expect(jobRepo.listRecent(100).filter((j) => j.type === "conflict-detect").length).toBe(1);
+    expect(jobRepo.listRecent({ limit: 100 }).filter((j) => j.type === "conflict-detect").length).toBe(1);
     bufferRepo.enqueue("frag-b");
     nowMs = Date.UTC(2026, 10, 1, 6, 30, 0);
     sched.tickOnce();
-    const cd = jobRepo.listRecent(100).filter((j) => j.type === "conflict-detect");
+    const cd = jobRepo.listRecent({ limit: 100 }).filter((j) => j.type === "conflict-detect");
     expect(cd.length).toBe(2);
     expect(bufferRepo.count()).toBe(0);
   });
@@ -162,7 +162,7 @@ describe("Scheduler v2", () => {
           intervals: { timezone: "UTC", consolidationHour: 3 },
         });
     sched.tickOnce();
-    const types = new Set(jobRepo.listRecent(100).map((j) => j.type));
+    const types = new Set(jobRepo.listRecent({ limit: 100 }).map((j) => j.type));
     for (const legacy of [
       "runTagMerge",
       "runTagSplit",

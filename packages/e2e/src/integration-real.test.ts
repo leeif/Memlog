@@ -285,6 +285,8 @@ beforeAll(async () => {
         });
         return { jobId: row.id };
       },
+      listInflight: () => ({ jobs: [] }),
+      getJob: () => null,
     },
 
     lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),

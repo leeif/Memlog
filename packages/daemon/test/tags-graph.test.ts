@@ -8,7 +8,7 @@ function makeCtx(graph: DaemonContext["tags"]["getGraph"]): DaemonContext {
     retrieve: { async retrieve() { return { fragments: [] }; } },
     tags: { listTags: () => ({ tags: [] }), getTag: () => null, getGraph: graph },
     reports: { async getOrCreateReport() { return { markdown: "", generated_at: "", model: "" }; } },
-    jobs: { knownTypes: [], runJob: () => ({ jobId: 1 }) },
+    jobs: { knownTypes: [], runJob: () => ({ jobId: 1 }), listInflight: () => ({ jobs: [] }), getJob: () => null },
     lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
   };
 }

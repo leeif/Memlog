@@ -169,7 +169,7 @@ Complexity: medium
 Dependencies: 6 (needs `fragments.last_accessed_at` column)
 Description: Implement `weightScore(inputs, now)` per §5.5. Rerank no longer consumes `fragment.trust`. `fragments.trust` stays Option B (read-only).
 
-### Task 7: Jobs observability — repo + routes
+### Task 7: Jobs observability — repo + routes ✅ DONE
 Files:
 - Modify: `packages/storage/src/repos/job-repo.ts` (`listRecent({statuses?, limit})`)
 - Modify: `packages/daemon/src/routes/jobs.ts`, `packages/daemon/src/routes/schemas.ts`
@@ -297,7 +297,7 @@ After each task passes, append to `docs/learnings.md` and mark this row with `�
 - [x] Task 5: ReportService + ReportRepo
 - [ ] Task 6: Schema + 3 job handlers + scheduler + conflict batching
 - [x] Task 6b: weightScore
-- [ ] Task 7: Jobs observability routes
+- [x] Task 7: Jobs observability routes
 - [ ] Task 8: CLI jobs list/show
 - [ ] Task 9: Plugin sessionID path
 - [ ] Task 10: Dead code removal

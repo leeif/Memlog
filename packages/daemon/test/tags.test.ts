@@ -25,7 +25,7 @@ function makeCtx(opts: {
       getGraph: () => ({ nodes: [], edges: [] }),
     },
     reports: { async getOrCreateReport() { return { markdown: "", generated_at: "", model: "" }; } },
-    jobs: { knownTypes: [], runJob: () => ({ jobId: 1 }) },
+    jobs: { knownTypes: [], runJob: () => ({ jobId: 1 }), listInflight: () => ({ jobs: [] }), getJob: () => null },
     lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
   };
 }
