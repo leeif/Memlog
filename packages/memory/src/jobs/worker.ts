@@ -5,9 +5,12 @@ export class SqliteJobQueue implements JobQueue {
   constructor(private readonly repo: JobRepo) {}
 
   enqueue(args: EnqueueJobArgs): void {
+    const payload: Record<string, unknown> = {};
+    if (args.fragmentIds !== undefined) payload.fragmentIds = [...args.fragmentIds];
+    else if (args.fragmentId !== undefined) payload.fragmentId = args.fragmentId;
     this.repo.enqueue({
       type: args.kind,
-      payload: { fragmentId: args.fragmentId },
+      payload,
       scheduledAt: args.runAfter,
     });
   }

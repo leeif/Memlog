@@ -143,7 +143,7 @@ Complexity: medium
 Dependencies: 1, 2
 Description: Add `reports(period, key, markdown, generated_at, model, PRIMARY KEY(period, key))`. `ReportService.getOrCreateReport` does cache lookup → on miss aggregate + render + `INSERT OR IGNORE` + re-read.
 
-### Task 6: Schema bump + 3 job handlers + Scheduler update + conflict batching
+### Task 6: Schema bump + 3 job handlers + Scheduler update + conflict batching ✅ DONE
 Files:
 - Modify: `packages/storage/src/schema.ts` (add `tag_merge_log`, `pending_conflict_check`, `fragments.last_accessed_at`; bump SCHEMA_VERSION to 2; `reports` if not already added in task 5)
 - Create: `packages/storage/src/repos/pending-conflict-buffer-repo.ts`, `packages/memory/src/consolidation/daily-consolidation.ts`

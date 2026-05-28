@@ -41,9 +41,15 @@ export interface ConflictDetectDeps {
   }) => void;
 }
 
-interface ConflictDetectPayload {
+interface ConflictDetectSinglePayload {
   readonly fragmentId: string;
 }
+
+interface ConflictDetectBatchPayload {
+  readonly fragmentIds: readonly string[];
+}
+
+type ConflictDetectPayload = ConflictDetectSinglePayload | ConflictDetectBatchPayload;
 
 function cosineSim(a: Float32Array, b: Float32Array): number {
   const n = Math.min(a.length, b.length);
@@ -63,7 +69,14 @@ export const conflictDetectHandler: JobHandler<ConflictDetectDeps> = async (
   payload,
   deps,
 ) => {
-  const { fragmentId } = payload as ConflictDetectPayload;
+  const p = payload as ConflictDetectPayload;
+  const ids: readonly string[] = "fragmentIds" in p ? p.fragmentIds : [p.fragmentId];
+  for (const fragmentId of ids) {
+    await processFragment(fragmentId, deps);
+  }
+};
+
+async function processFragment(fragmentId: string, deps: ConflictDetectDeps): Promise<void> {
   const incoming = deps.fragmentRepo.getById(fragmentId);
   if (!incoming) {
     deps.onLog?.({
@@ -83,7 +96,6 @@ export const conflictDetectHandler: JobHandler<ConflictDetectDeps> = async (
   const tagIds = deps.tagRepo.tagsForFragment(fragmentId);
   if (tagIds.length === 0) return;
 
-  // Find candidates sharing any tag, active, occurred_at in window, sorted occurred_at DESC.
   const placeholders = tagIds.map(() => "?").join(",");
   const sql = `
     SELECT DISTINCT f.id FROM fragments f
@@ -118,7 +130,7 @@ export const conflictDetectHandler: JobHandler<ConflictDetectDeps> = async (
       applyVerdict(deps, cand, incoming, verdict);
     })();
   }
-};
+}
 
 function applyVerdict(
   deps: ConflictDetectDeps,

@@ -6,6 +6,7 @@ import type {
 } from "@memlog/core/domain/index.js";
 import { canonicalizeTags } from "./canonicalize.js";
 import { chunkFile, type CodeLang, type FileType } from "./chunk-file.js";
+import { enqueueConflictDetect } from "./conflict-detect-router.js";
 import { updateCoOccurrenceOnInsert } from "./co-occurrence.js";
 import { extractOccurredAt } from "./occurred-at.js";
 import { extractTagsFromText } from "./tag-extractor.js";
@@ -91,8 +92,7 @@ export async function ingestFile(args: IngestFileArgs): Promise<IngestedFragment
       }
     })();
 
-    deps.jobQueue.enqueue({ kind: "trust-recompute", fragmentId });
-    deps.jobQueue.enqueue({ kind: "conflict-detect", fragmentId });
+    enqueueConflictDetect(deps, fragmentId);
 
     refs.push({ fragmentId, canonicalTagIds: canon.canonicalTagIds });
   }

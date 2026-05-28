@@ -119,6 +119,27 @@ CREATE TABLE IF NOT EXISTS reports (
 );
 `;
 
+const V2_DDL = `
+CREATE TABLE IF NOT EXISTS tag_merge_log (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  from_tag_id  INTEGER NOT NULL,
+  to_tag_id    INTEGER NOT NULL,
+  similarity   REAL NOT NULL,
+  decided_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  dry_run      INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_tag_merge_log_decided_at ON tag_merge_log(decided_at);
+
+CREATE TABLE IF NOT EXISTS pending_conflict_check (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  fragment_id  TEXT NOT NULL,
+  enqueued_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_pending_conflict_check_fragment ON pending_conflict_check(fragment_id);
+`;
+
 const VECTOR_DDL = `CREATE VIRTUAL TABLE IF NOT EXISTS embedding_index USING vec0(fragment_id TEXT PRIMARY KEY, embedding FLOAT[${MAX_EMBEDDING_DIM}])`;
 
 // External-content FTS5 index over fragments.content. `fragments_fts` does NOT
@@ -146,7 +167,7 @@ CREATE TRIGGER IF NOT EXISTS fragments_au AFTER UPDATE ON fragments BEGIN
 END;
 `;
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface InitSchemaOptions {
   readonly includeVector: boolean;
@@ -163,17 +184,17 @@ export function initSchema(db: Database, options: InitSchemaOptions): void {
     "CREATE TABLE IF NOT EXISTS _schema (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)",
   );
 
-  const hasCore = db
+  const hasV1 = db
     .prepare("SELECT version FROM _schema WHERE version = ?")
-    .get(SCHEMA_VERSION) as { version: number } | undefined;
+    .get(1) as { version: number } | undefined;
 
-  if (!hasCore) {
+  if (!hasV1) {
     db.exec("BEGIN IMMEDIATE");
     try {
       db.exec(CORE_DDL);
       db.prepare(
         "INSERT OR IGNORE INTO _schema (version, applied_at) VALUES (?, ?)",
-      ).run(SCHEMA_VERSION, new Date().toISOString());
+      ).run(1, new Date().toISOString());
       db.exec("COMMIT");
     } catch (err) {
       db.exec("ROLLBACK");
@@ -181,17 +202,32 @@ export function initSchema(db: Database, options: InitSchemaOptions): void {
     }
   }
 
-  // Vector table is created outside the version gate so a database that was
-  // first opened with embedding disabled gains the vec0 table the next time
-  // it is opened with the vector layer enabled.
+  const hasV2 = db
+    .prepare("SELECT version FROM _schema WHERE version = ?")
+    .get(2) as { version: number } | undefined;
+
+  if (!hasV2) {
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      const fragCols = db.prepare("PRAGMA table_info(fragments)").all() as Array<{ name: string }>;
+      if (!fragCols.some((c) => c.name === "last_accessed_at")) {
+        db.exec("ALTER TABLE fragments ADD COLUMN last_accessed_at DATETIME");
+      }
+      db.exec(V2_DDL);
+      db.prepare(
+        "INSERT OR IGNORE INTO _schema (version, applied_at) VALUES (?, ?)",
+      ).run(2, new Date().toISOString());
+      db.exec("COMMIT");
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+
   if (options.includeVector) {
     db.exec(VECTOR_DDL);
   }
 
-  // FTS5 index over fragments.content. Created outside the version gate so it
-  // is added to pre-existing databases on the next open. If an older database
-  // already has a non-trigram FTS table (e.g. the implicit unicode61 default),
-  // drop and recreate it so CJK substring queries work after upgrade.
   const ftsRow = db
     .prepare(
       "SELECT sql FROM sqlite_master WHERE type='table' AND name='fragments_fts'",

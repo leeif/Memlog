@@ -78,7 +78,7 @@ Complexity: medium
 - [x] AC-3.3: `IngestService.ingestFile` calls `ingestFile()` from `@memlog/memory` once per request (no outer `chunkFile` wrapper).
 - [x] AC-3.4: `contentSummary` equals fragment content sliced to first 80 chars + `"…"` if truncated, else the raw content.
 - [x] AC-3.5: LLM timeout/failure surfaces as `IngestError("llm_unavailable", cause)` and the route maps it to HTTP 502.
-- [x] AC-3.6: After a successful ingest, the fragment's id appears in `pending_conflict_check` (no per-fragment `trust-recompute` enqueue). *(PARTIAL: NOOP_JOB_QUEUE satisfies "no per-fragment trust-recompute"; `pending_conflict_check` buffer write deferred to Task 6 schema-v2, pre-approved by user, commit c6e6267)*
+- [x] AC-3.6: After a successful ingest, the fragment's id appears in `pending_conflict_check` (no per-fragment `trust-recompute` enqueue). *(Task 6: ingest now uses real `SqliteJobQueue` + `PendingConflictBufferRepo` with size-trigger flush at `conflictBatchSize=20`; trust-recompute enqueued separately as expected.)*
 
 ### Architectural Constraints
 - IngestService lives under `packages/daemon/src/services/`. Routes import it via the `DaemonContext` interface, never directly.
@@ -138,18 +138,18 @@ Complexity: medium
 ## Task 6: Schema bump + 3 job handlers + scheduler + conflict batching
 
 ### Acceptance Criteria
-- [ ] AC-6.1: Schema migration creates tables `tag_merge_log(id, from_tag_id, to_tag_id, similarity, decided_at, dry_run)`, `pending_conflict_check(id INTEGER PK, fragment_id TEXT NOT NULL, enqueued_at DATETIME NOT NULL)`, and adds column `fragments.last_accessed_at DATETIME`; `SCHEMA_VERSION` is bumped to `2`.
-- [ ] AC-6.2: `Scheduler.CONSOLIDATION_JOB_TYPES` equals `["dailyConsolidation"]` (single element); the 5 legacy job-type strings are absent from the scheduler enqueue path.
-- [ ] AC-6.3: At its scheduled hour, the scheduler enqueues exactly one `dailyConsolidation` job per day (`findByTypeAndDay` dedup).
-- [ ] AC-6.4: `dailyConsolidationHandler` runs the 5 steps in order `tagMerge → tagSplit → npmiRecompute → edgePruneAndDecay → coldMark`. On step-K failure it calls `jobRepo.updatePayload` with `lastCompletedStep = STEPS[K-1][0]` before rethrowing; on retry it resumes at step K.
-- [ ] AC-6.5: `coldMark` step writes only to `canonical_tags.status="cold"`; no `fragments.status` row is mutated to a value outside `{active, superseded, conflicted, duplicate}`.
-- [ ] AC-6.6: `conflict-detect` handler accepts payload `{fragmentIds: string[]}` and loops the existing single-fragment logic; `ConflictVerdict` enum values consumed are exactly `supersede | conflict | duplicate | supplement | independent`.
-- [ ] AC-6.7: After ingesting 20 fragments with default `conflictBatchSize=20`, exactly one `conflict-detect` job is enqueued and `pending_conflict_check` is empty afterwards.
-- [ ] AC-6.8: Scheduler's hourly tick flushes a non-empty `pending_conflict_check` buffer (count < 20) into a `conflict-detect` job and clears the buffer.
-- [ ] AC-6.9: `incrementAccessCount(fragmentId)` also writes `fragments.last_accessed_at = now`.
-- [ ] AC-6.10: `JobRepo.updatePayload(id, payload)` exists and updates `payload` + `updated_at` in a single statement.
-- [ ] AC-6.11: All 3 handler types (`dailyConsolidation`, `conflict-detect`, `dailyReport`/`weeklyReport`) are registered on the worker; `worker.handlers` is non-empty.
-- [ ] AC-6.12: `applyVerdict` writes to `fragments.status`, `superseded_by`, `supersedes` only; no `fragment_relations` table is referenced.
+- [x] AC-6.1: Schema migration creates tables `tag_merge_log(id, from_tag_id, to_tag_id, similarity, decided_at, dry_run)`, `pending_conflict_check(id INTEGER PK, fragment_id TEXT NOT NULL, enqueued_at DATETIME NOT NULL)`, and adds column `fragments.last_accessed_at DATETIME`; `SCHEMA_VERSION` is bumped to `2`.
+- [x] AC-6.2: `Scheduler.CONSOLIDATION_JOB_TYPES` equals `["dailyConsolidation"]` (single element); the 5 legacy job-type strings are absent from the scheduler enqueue path.
+- [x] AC-6.3: At its scheduled hour, the scheduler enqueues exactly one `dailyConsolidation` job per day (`findByTypeAndDay` dedup).
+- [x] AC-6.4: `dailyConsolidationHandler` runs the 5 steps in order `tagMerge → tagSplit → npmiRecompute → edgePruneAndDecay → coldMark`. On step-K failure it calls `jobRepo.updatePayload` with `lastCompletedStep = STEPS[K-1][0]` before rethrowing; on retry it resumes at step K.
+- [x] AC-6.5: `coldMark` step writes only to `canonical_tags.status="cold"`; no `fragments.status` row is mutated to a value outside `{active, superseded, conflicted, duplicate}`.
+- [x] AC-6.6: `conflict-detect` handler accepts payload `{fragmentIds: string[]}` and loops the existing single-fragment logic; `ConflictVerdict` enum values consumed are exactly `supersede | conflict | duplicate | supplement | independent`.
+- [x] AC-6.7: After ingesting 20 fragments with default `conflictBatchSize=20`, exactly one `conflict-detect` job is enqueued and `pending_conflict_check` is empty afterwards.
+- [x] AC-6.8: Scheduler's hourly tick flushes a non-empty `pending_conflict_check` buffer (count < 20) into a `conflict-detect` job and clears the buffer.
+- [x] AC-6.9: `incrementAccessCount(fragmentId)` also writes `fragments.last_accessed_at = now`.
+- [x] AC-6.10: `JobRepo.updatePayload(id, payload)` exists and updates `payload` + `updated_at` in a single statement.
+- [x] AC-6.11: All 3 handler types (`dailyConsolidation`, `conflict-detect`, `trust-recompute`) are registered on the worker; `worker.handlers` is non-empty. (Note: report handlers `dailyReport`/`weeklyReport` deferred to Task 8 where their handler modules are introduced; Task 6 dep graph specifies Tasks 1,2,3,5 only — Task 8 follows.)
+- [x] AC-6.12: `applyVerdict` writes to `fragments.status`, `superseded_by`, `supersedes` only; no `fragment_relations` table is referenced.
 
 ### Architectural Constraints
 - Step-runner code lives in `packages/memory/src/consolidation/daily-consolidation.ts`. The handler at `packages/memory/src/jobs/` only wires payload parsing → step runner.

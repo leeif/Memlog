@@ -50,6 +50,7 @@ export class JobRepo {
   private readonly markFailedRetryStmt: BetterSqlite3.Statement;
   private readonly markFailedTerminalStmt: BetterSqlite3.Statement;
   private readonly countStmt: BetterSqlite3.Statement;
+  private readonly updatePayloadStmt: BetterSqlite3.Statement;
 
   constructor(db: BetterSqlite3.Database) {
     this.db = db;
@@ -74,6 +75,9 @@ export class JobRepo {
     );
     this.countStmt = db.prepare(
       "SELECT status, COUNT(*) AS n FROM jobs GROUP BY status",
+    );
+    this.updatePayloadStmt = db.prepare(
+      "UPDATE jobs SET payload = ?, updated_at = ? WHERE id = ?",
     );
   }
 
@@ -153,5 +157,9 @@ export class JobRepo {
       .prepare("SELECT * FROM jobs ORDER BY id DESC LIMIT ?")
       .all(limit) as RawRow[];
     return rows.map(rowToJob);
+  }
+
+  updatePayload(id: number, payload: unknown): void {
+    this.updatePayloadStmt.run(JSON.stringify(payload), new Date().toISOString(), id);
   }
 }

@@ -69,7 +69,7 @@ export class FragmentRepo {
       "UPDATE fragments SET trust = ? WHERE id = ?",
     );
     this.bumpAccessStmt = db.prepare(
-      "UPDATE fragments SET accessed_count = accessed_count + 1 WHERE id = ?",
+      "UPDATE fragments SET accessed_count = accessed_count + 1, last_accessed_at = ? WHERE id = ?",
     );
   }
 
@@ -155,7 +155,7 @@ export class FragmentRepo {
   }
 
   incrementAccessCount(id: FragmentId): void {
-    this.bumpAccessStmt.run(id);
+    this.bumpAccessStmt.run(new Date().toISOString(), id);
   }
 
   countAll(): number {

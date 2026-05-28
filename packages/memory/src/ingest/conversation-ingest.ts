@@ -11,10 +11,12 @@ import type { StructuredLLMClient } from "@memlog/llm/client.js";
 import type { ActivityRepo } from "@memlog/storage/repos/activity-repo.js";
 import type { EmbeddingIndex } from "@memlog/storage/repos/embedding-index.js";
 import type { FragmentRepo } from "@memlog/storage/repos/fragment-repo.js";
+import type { PendingConflictBufferRepo } from "@memlog/storage/repos/pending-conflict-buffer-repo.js";
 import type { TagEdgeRepo } from "@memlog/storage/repos/tag-edge-repo.js";
 import type { TagRepo } from "@memlog/storage/repos/tag-repo.js";
 import { canonicalizeTags, type CanonicalEmbeddingEntry } from "./canonicalize.js";
 import { updateCoOccurrenceOnInsert } from "./co-occurrence.js";
+import { enqueueConflictDetect } from "./conflict-detect-router.js";
 import { extractOccurredAt } from "./occurred-at.js";
 import { extractTagsFromText } from "./tag-extractor.js";
 import { splitConversationTurn } from "./topic-split.js";
@@ -41,6 +43,8 @@ export interface IngestDeps {
     readonly embeddingIndex: EmbeddingIndex;
   };
   readonly jobQueue: JobQueue;
+  readonly pendingConflictBuffer?: PendingConflictBufferRepo;
+  readonly conflictBatchSize?: number;
   readonly now?: () => Date;
   readonly namespaceHints?: Record<string, TagNamespace>;
   readonly getCanonicalEmbeddings?: () => readonly CanonicalEmbeddingEntry[];
@@ -128,8 +132,7 @@ export async function ingestConversationTurn(args: {
       }
     })();
 
-    deps.jobQueue.enqueue({ kind: "trust-recompute", fragmentId });
-    deps.jobQueue.enqueue({ kind: "conflict-detect", fragmentId });
+    enqueueConflictDetect(deps, fragmentId);
 
     refs.push({ fragmentId, canonicalTagIds: canon.canonicalTagIds });
   }

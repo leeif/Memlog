@@ -77,4 +77,14 @@ describe("JobRepo (P1V27)", () => {
     expect(after?.status).toBe("failed");
     expect(after?.lastError).toBe("gone");
   });
+
+  it("AC-6.10: updatePayload replaces payload and bumps updated_at", async () => {
+    const row = repo.enqueue({ type: "dailyConsolidation", payload: { scheduledFor: "2026-05-28" } });
+    const beforeUpdatedAt = row.updatedAt;
+    await new Promise((r) => setTimeout(r, 5));
+    repo.updatePayload(row.id, { scheduledFor: "2026-05-28", lastCompletedStep: "tagMerge" });
+    const after = repo.getById(row.id);
+    expect(after?.payload).toEqual({ scheduledFor: "2026-05-28", lastCompletedStep: "tagMerge" });
+    expect(after && after.updatedAt > beforeUpdatedAt).toBe(true);
+  });
 });

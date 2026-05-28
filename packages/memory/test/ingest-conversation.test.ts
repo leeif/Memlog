@@ -118,7 +118,7 @@ describe.skipIf(!HAS_VEC)("ingestConversationTurn (P1V26)", () => {
     expect(stored?.source_type).toBe("conversation");
     expect(stored?.trust).toBeGreaterThan(0.8);
 
-    expect(queue.jobs.filter((j) => j.kind === "trust-recompute")).toHaveLength(1);
+    expect(queue.jobs.filter((j) => j.kind === "trust-recompute")).toHaveLength(0);
     expect(queue.jobs.filter((j) => j.kind === "conflict-detect")).toHaveLength(1);
   });
 
@@ -171,6 +171,6 @@ describe.skipIf(!HAS_VEC)("ingestConversationTurn (P1V26)", () => {
     });
 
     expect(refs).toHaveLength(2);
-    expect(queue.jobs).toHaveLength(4);
+    expect(queue.jobs).toHaveLength(2);
   });
 });

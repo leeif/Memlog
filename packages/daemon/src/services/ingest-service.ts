@@ -20,11 +20,14 @@ import {
   TagRepo,
   TagEdgeRepo,
   ActivityRepo,
+  JobRepo,
+  PendingConflictBufferRepo,
   type MemoryDbHandle,
 } from "@memlog/storage";
 import {
   ingestConversationTurn,
   ingestFile as ingestFileMemory,
+  SqliteJobQueue,
   type ConversationTurn,
   type IngestDeps,
 } from "@memlog/memory";
@@ -33,6 +36,7 @@ import type { FileType, CodeLang } from "@memlog/memory";
 import type { FragmentId } from "@memlog/core";
 
 const SUMMARY_LIMIT = 80;
+const DEFAULT_CONFLICT_BATCH_SIZE = 20;
 
 export interface IngestServiceFragment {
   id: string;
@@ -53,11 +57,6 @@ export interface IngestService {
     occurred_at?: string;
   }): Promise<IngestServiceFragment[]>;
 }
-
-// No-op queue: per AC-3.6, ingest must NOT enqueue trust-recompute jobs;
-// pending_conflict_check buffer arrives in Task 6 (schema v2). Until then,
-// swallow enqueues so the memory-layer ingest call sites stay unchanged.
-const NOOP_JOB_QUEUE: JobQueue = { enqueue: () => undefined };
 
 function summarize(content: string): string {
   return content.length > SUMMARY_LIMIT ? content.slice(0, SUMMARY_LIMIT) + "…" : content;
@@ -92,6 +91,9 @@ export function createIngestService(deps: IngestServiceDeps): IngestService {
   const tagRepo = new TagRepo(db);
   const tagEdgeRepo = new TagEdgeRepo(db);
   const activityRepo = new ActivityRepo(db);
+  const jobRepo = new JobRepo(db);
+  const jobQueue: JobQueue = new SqliteJobQueue(jobRepo);
+  const pendingConflictBuffer = new PendingConflictBufferRepo(db);
 
   const ingestDeps: IngestDeps = {
     db,
@@ -104,7 +106,9 @@ export function createIngestService(deps: IngestServiceDeps): IngestService {
       activityRepo,
       embeddingIndex: deps.handle.embeddingIndex,
     },
-    jobQueue: NOOP_JOB_QUEUE,
+    jobQueue,
+    pendingConflictBuffer,
+    conflictBatchSize: DEFAULT_CONFLICT_BATCH_SIZE,
     embeddingEnabled: deps.handle.embeddingEnabled,
   };
 

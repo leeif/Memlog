@@ -1,5 +1,5 @@
 import { Temporal } from "@js-temporal/polyfill";
-import type { JobRepo } from "@memlog/storage";
+import type { JobRepo, PendingConflictBufferRepo } from "@memlog/storage";
 
 export type SchedulerTimer = ReturnType<typeof setTimeout>;
 
@@ -20,19 +20,15 @@ export interface SchedulerIntervals {
 
 export interface SchedulerArgs {
   readonly jobRepo: JobRepo;
+  readonly bufferRepo: PendingConflictBufferRepo;
   readonly now: () => Date;
   readonly intervals?: SchedulerIntervals;
   readonly setTimeoutFn?: (cb: () => void, ms: number) => SchedulerTimer;
   readonly clearTimeoutFn?: (handle: SchedulerTimer) => void;
 }
 
-export const CONSOLIDATION_JOB_TYPES = [
-  "runTagMerge",
-  "runTagSplit",
-  "runNpmiRecompute",
-  "runEdgePruneAndDecay",
-  "runColdMark",
-] as const;
+// AC-6.2: single orchestrator job; legacy per-step types removed.
+export const CONSOLIDATION_JOB_TYPES = ["dailyConsolidation"] as const;
 
 export const REPORT_JOB_TYPES = ["dailyReport", "weeklyReport"] as const;
 
@@ -97,6 +93,17 @@ export class Scheduler {
     ) {
       this.enqueueIfMissing("weeklyReport", dateKey, zNow);
     }
+    this.flushPendingConflictBuffer(zNow);
+  }
+
+  private flushPendingConflictBuffer(z: Temporal.ZonedDateTime): void {
+    const ids = this.args.bufferRepo.drainAll();
+    if (ids.length === 0) return;
+    this.args.jobRepo.enqueue({
+      type: "conflict-detect",
+      payload: { fragmentIds: ids },
+      scheduledAt: z.toInstant().toString(),
+    });
   }
 
   private enqueueIfMissing(

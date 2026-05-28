@@ -179,4 +179,20 @@ describe("conflictDetectHandler (P2V26)", () => {
     const calls = (judge.judgeRelation as any).mock.calls.map((c: any) => c[0].old.id);
     expect(calls).not.toContain(oldFrag.id);
   });
+
+  it("AC-6.6: handler accepts batched {fragmentIds: string[]} and loops per-fragment", async () => {
+    const { inc: inc1, judge } = setup("supplement");
+    const cand2 = mk({ content: "duplicate of 1", embedding: new Float32Array(EMBEDDING_DIM).fill(1) });
+    fragmentRepo.insert(cand2);
+    const tagIds = tagRepo.tagsForFragment(inc1.id);
+    tagRepo.linkFragment({ fragmentId: cand2.id, canonicalTagId: tagIds[0] });
+    await conflictDetectHandler({ fragmentIds: [inc1.id, cand2.id] }, deps(judge), {} as any);
+    expect(judge.judgeRelation).toHaveBeenCalled();
+  });
+
+  it("AC-6.6: batched handler skips missing fragments without throwing", async () => {
+    const { inc, judge } = setup("supplement");
+    await conflictDetectHandler({ fragmentIds: ["MISSING-1", inc.id, "MISSING-2"] }, deps(judge), {} as any);
+    expect(judge.judgeRelation).toHaveBeenCalled();
+  });
 });
