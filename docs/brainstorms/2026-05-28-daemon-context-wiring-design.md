@@ -642,3 +642,48 @@ memlog jobs run <type>            # 已有
 5. **何时正式删 `fragments.trust`**：Option B 留了字段做平滑回滚。建议触发删除的标志：（a）`weightScore` 已上线 2 周无 retrieve 质量回归告警；（b）没有任何 SQL/代码引用 `fragments.trust`。届时拆独立 task：去 `scoreTrust` 调用、drop column、删 `ingest/trust.ts`。
 
 
+## 12. E2E integration test refactor
+
+现状（`packages/e2e/src/`）：
+
+| 文件 | 行数 | 测什么 | 怎么驱动 CLI | 备注 |
+|---|---|---|---|---|
+| `integration.test.ts` | 145 | daemon start/status/stop lifecycle | **subprocess** `memlog.mjs` | 唯一覆盖 CLI↔daemon HTTP 契约的测试 |
+| `integration-stub.test.ts` | 408 | 完整 pipeline（ingest→tags→recall→npmi） | **in-process** import command 模块 | 手写 `DaemonContext` mock，stub LLM + FakeEmbedding |
+| `integration-real.test.ts` | 418 | 同上 | **in-process** | 与 stub 文件 ~85% 重复；real ai-sdk + transformers，env-gated |
+
+**问题**：stub/real 两个文件手工装配 `DaemonContext` 和 `ingestDeps`，绕过了 `buildDaemonContext` 真实路径，对装配 bug **完全无感**——这正是本设计要解决的核心问题（§3）。重构后 `buildDaemonContext` 会按 `~/.memlog/settings.json` 自动选 provider，测试不再需要手写 mock。
+
+**改造目标**（在本设计的实现 task 全部落地后进行，作为收尾 task）：
+
+1. **删除** `packages/e2e/src/integration.test.ts`：start/stop/status 流程会被 stub / real 两个新文件的 `beforeAll`/`afterAll` 顺带覆盖；单独的 lifecycle 测试变冗余。
+2. **`integration-stub.test.ts` 改造**为 subprocess 驱动：
+   - `beforeAll`：mkdtemp `appDir`；写 `settings.json` = `{llm:{provider:"stub", model:"stub"}, embedding:{enable:false, provider:"local"}}`；占 ephemeral port；`spawn memlog daemon start`。
+   - 用例：subprocess 跑 `memlog ingest --source test --stdin`、`memlog ingest --file ...`、`memlog tags --limit 100`、`memlog jobs run dailyConsolidation`、`fetch /v2/tags/graph`、`memlog recall ...`。
+   - `afterAll`：`memlog daemon stop`、`rmSync appDir`。
+3. **`integration-real.test.ts` 改造**同上，差异仅：
+   - settings.json 写 `{llm:{provider: process.env.MEMLOG_E2E_LLM_PROVIDER ?? "openai", model: process.env.MEMLOG_E2E_LLM_MODEL}, embedding:{enable:true, provider:"local", model: EMBED_MODEL}}`。
+   - auth.json 写 `{provider:"openai", accessToken: process.env.OPENAI_API_KEY}`（由 test 直接 `writeFileSync`，不走 `memlog llm set` CLI 路径，避免提示交互）。
+   - `describe.skipIf(!process.env.MEMLOG_E2E_REAL)`、超时放宽到 180s。
+   - 断言放宽：不假设具体 tag 名，只验结构（fragment id 格式、tag list 非空、graph edges ≥ 1、recall 输出包含 ULID 行）。
+4. **共享辅助**：`runCli(args, env, opts?)` + `getFreePort()` + `makeCollector()` 抽到 `packages/e2e/src/_helpers.ts`（带下划线避免被 vitest 当成测试文件）。两个 test 文件各 ~150 行。
+
+**预期效果**：
+- 总行数 145 + 408 + 418 = **971 行 → 约 300 行**（节省 ~67%）。
+- 测试链路真正经过 `buildDaemonContext` + HTTP + CLI subprocess，能捕获本次重构最容易出 bug 的**装配**和**契约**问题。
+- 不再依赖 `FakeEmbeddingProvider` re-export（与 §10.4 联动）和手写 `DaemonContext` mock。
+
+**前置依赖**（必须先完成才能动这个 task）：
+- §8 task 1（`DaemonProviderConfig` + settings.json 读取）
+- §8 task 3 / 4 / 5（IngestService / RetrieveService / ReportService 接通）
+- §8 task 6（job handlers 注册，包括 `dailyConsolidation`）
+- §10.7（settings.json 结构化字段）
+- §4.1 stub LLM client 实现
+
+**追加到 §10.8 task 列表**：
+
+| # | Task |
+|---|---|
+| 16 | E2E test refactor：删 `integration.test.ts`，将 `integration-stub.test.ts` / `integration-real.test.ts` 改成 subprocess 驱动，settings.json + auth.json 驱动 provider 选择；抽 `_helpers.ts` |
+
+
