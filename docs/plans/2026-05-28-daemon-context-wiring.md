@@ -133,7 +133,7 @@ Complexity: simple
 Dependencies: 1, 2
 Description: Thin wrapper around `@memlog/memory#retrieve`. Map `k → limit`. Flatten `StitchedFragment[] → {id, content, score, tagIds}[]`. Optional `debug = {reasoning, expandedTags}`. Uses `tagRepo.tagsForFragment` for tagIds.
 
-### Task 5: ReportService + ReportRepo → ctx.reports
+### Task 5: ReportService + ReportRepo → ctx.reports ✅ DONE
 Files:
 - Create: `packages/storage/src/repos/report-repo.ts`, `packages/daemon/src/services/report-service.ts`
 - Modify: `packages/storage/src/schema.ts` (add `reports` table — also covered in task 6 schema bundle; coordinate), `packages/storage/src/index.ts`, `packages/daemon/src/context/services.ts`
@@ -294,7 +294,7 @@ After each task passes, append to `docs/learnings.md` and mark this row with `�
 - [x] Task 2: Layered buildDaemonContext
 - [x] Task 3: IngestService
 - [x] Task 4: RetrieveService
-- [ ] Task 5: ReportService + ReportRepo
+- [x] Task 5: ReportService + ReportRepo
 - [ ] Task 6: Schema + 3 job handlers + scheduler + conflict batching
 - [ ] Task 6b: weightScore
 - [ ] Task 7: Jobs observability routes

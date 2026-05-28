@@ -78,11 +78,7 @@ export function buildHandlersLayer(
         return { nodes, edges };
       },
     },
-    reports: {
-      async getOrCreateReport() {
-        throw new Error("reports not configured: production requires LLM wiring");
-      },
-    },
+    reports: services.reports,
     jobs: {
       knownTypes: services.knownJobTypes,
       runJob(type) {

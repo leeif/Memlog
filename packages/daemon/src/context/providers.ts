@@ -7,6 +7,7 @@ import { loadDaemonProviderConfig } from "../config/load.js";
 export interface DaemonProviderLayer {
   readonly handle: MemoryDbHandle;
   readonly llm: StructuredLLMClient;
+  readonly llmModel: string;
   readonly embeddingProvider: EmbeddingProvider;
 }
 
@@ -29,5 +30,5 @@ export async function buildProvidersLayer(config: DaemonContextConfig): Promise<
       },
     };
 
-  return { handle, llm, embeddingProvider };
+  return { handle, llm, llmModel: providerConfig.llm.model, embeddingProvider };
 }

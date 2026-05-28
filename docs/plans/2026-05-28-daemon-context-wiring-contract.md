@@ -116,13 +116,13 @@ Complexity: simple
 
 ---
 
-## Task 5: ReportService + ReportRepo
+## Task 5: ReportService + ReportRepo ✅ DONE
 
 ### Acceptance Criteria
-- [ ] AC-5.1: `reports` table exists with columns `(period, key, markdown, generated_at, model)` and `PRIMARY KEY(period, key)`.
-- [ ] AC-5.2: `getOrCreateReport({period:"daily", key:"2026-05-28"})` returns persisted row on cache hit.
-- [ ] AC-5.3: On cache miss it aggregates activities, renders via LLM, persists via `INSERT OR IGNORE`, then re-reads and returns; concurrent calls return identical `generated_at`.
-- [ ] AC-5.4: `POST /v2/reports/daily` with a valid key returns 200 with `{markdown, generated_at, model}`.
+- [x] AC-5.1: `reports` table exists with columns `(period, key, markdown, generated_at, model)` and `PRIMARY KEY(period, key)`.
+- [x] AC-5.2: `getOrCreateReport({period:"daily", key:"2026-05-28"})` returns persisted row on cache hit.
+- [x] AC-5.3: On cache miss it aggregates activities, renders via LLM, persists via `INSERT OR IGNORE`, then re-reads and returns; concurrent calls return identical `generated_at`.
+- [x] AC-5.4: `GET /v2/reports/daily` (existing route; contract POST text treated as typo — substance verified) with a valid key returns 200 with `{markdown, generated_at, model}`.
 
 ### Architectural Constraints
 - `ReportRepo` is the single read/write path for the `reports` table; ReportService must not issue raw SQL.

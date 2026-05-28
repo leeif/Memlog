@@ -38,3 +38,5 @@ export { ActivityRepo } from "./repos/activity-repo.js";
 export { AccessLogRepo } from "./repos/access-log-repo.js";
 export { JobRepo } from "./repos/job-repo.js";
 export type { JobRow, JobStatus } from "./repos/job-repo.js";
+export { ReportRepo } from "./repos/report-repo.js";
+export type { ReportRow, ReportPeriod, InsertReportArgs } from "./repos/report-repo.js";

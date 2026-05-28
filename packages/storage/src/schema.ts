@@ -108,6 +108,17 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE INDEX IF NOT EXISTS idx_jobs_status_scheduled ON jobs(status, scheduled_at);
 `;
 
+const REPORTS_DDL = `
+CREATE TABLE IF NOT EXISTS reports (
+  period       TEXT NOT NULL,
+  key          TEXT NOT NULL,
+  markdown     TEXT NOT NULL,
+  generated_at TEXT NOT NULL,
+  model        TEXT NOT NULL,
+  PRIMARY KEY (period, key)
+);
+`;
+
 const VECTOR_DDL = `CREATE VIRTUAL TABLE IF NOT EXISTS embedding_index USING vec0(fragment_id TEXT PRIMARY KEY, embedding FLOAT[${MAX_EMBEDDING_DIM}])`;
 
 // External-content FTS5 index over fragments.content. `fragments_fts` does NOT
@@ -195,4 +206,6 @@ export function initSchema(db: Database, options: InitSchemaOptions): void {
   if (!ftsExisted || !ftsIsTrigram) {
     db.exec("INSERT INTO fragments_fts(fragments_fts) VALUES('rebuild')");
   }
+
+  db.exec(REPORTS_DDL);
 }
