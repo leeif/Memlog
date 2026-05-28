@@ -266,12 +266,12 @@ Complexity: simple
 
 ---
 
-## Task 13: CLI entry alignment
+## Task 13: CLI entry alignment ✅ DONE
 
 ### Acceptance Criteria
-- [ ] AC-13.1: `HELP_TEXT` mentions `recall`, `tags`, `report`, `jobs`, `ingest`, `llm`, `daemon`, `hooks`.
-- [ ] AC-13.2: `case "models":` is removed; `case "llm":` calls `configureLLM`.
-- [ ] AC-13.3: `commands/copilot.ts` is moved to `commands/_lib/` (or `internal/`).
+- [x] AC-13.1: `HELP_TEXT` mentions `recall`, `tags`, `report`, `jobs`, `ingest`, `llm`, `daemon`, `hooks`.
+- [x] AC-13.2: `case "models":` is removed; `case "llm":` calls `configureLLM`.
+- [x] AC-13.3: `commands/copilot.ts` is moved to `commands/_lib/` (or `internal/`).
 
 Complexity: simple
 

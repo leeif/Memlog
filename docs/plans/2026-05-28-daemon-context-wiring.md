@@ -230,7 +230,7 @@ Complexity: simple
 Dependencies: 1
 Description: Production type surface no longer exposes test fixtures.
 
-### Task 13: CLI entry alignment
+### Task 13: CLI entry alignment ✅ DONE
 Files:
 - Modify: `packages/cli/src/entry.ts` (HELP_TEXT lists all subcommands; `case "models":` → `case "llm":`)
 - Rename: `packages/cli/src/commands/models.ts` → `packages/cli/src/commands/llm.ts`
@@ -303,7 +303,7 @@ After each task passes, append to `docs/learnings.md` and mark this row with `�
 - [x] Task 10: Dead code removal
 - [x] Task 11: cosineSim extract
 - [x] Task 12: FakeEmbeddingProvider relocation
-- [ ] Task 13: CLI entry alignment
+- [x] Task 13: CLI entry alignment
 - [x] Task 14: Drop unversioned /healthz
 - [x] Task 15: SettingsSchema refactor
 - [ ] Task 16: E2E test refactor

@@ -20,8 +20,13 @@ Usage:
   memlog <command> [options]
 
 Commands:
+  recall <query>             Semantic/keyword recall over stored memos
+  tags <subcommand>          List, rename, or delete tags
+  report <subcommand>        Generate summaries / reports
+  jobs <subcommand>          Inspect background job queue
+  ingest                     Ingest a single event (stdin JSON)
+  llm                        Configure summary LLM + embedding providers
   daemon start|stop|status   Manage the local daemon HTTP server
-  models                     Configure summary LLM + embedding providers
   hooks install|list         Install agent hooks (opencode)
 
 Global options:
@@ -152,8 +157,8 @@ export async function main(rawArgv: string[], options: MainOptions = {}): Promis
       }
     }
 
-    case "models": {
-      const { runModelsCommand } = await import("./commands/models.js");
+    case "llm": {
+      const { runModelsCommand } = await import("./commands/llm.js");
       const stdinLike = (options.stdin ?? process.stdin) as { isTTY?: boolean };
       const isTTY = Boolean(stdinLike.isTTY) && Boolean(stdout.isTTY);
       const result = await runModelsCommand({ appDir, isTTY });

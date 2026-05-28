@@ -3,7 +3,7 @@ import * as clack from "@clack/prompts";
 import { updateSettings } from "@memlog/core/settings.js";
 import { configureLLM } from "@memlog/llm/model-config.js";
 import { saveAuth } from "./auth.js";
-import { CopilotModelsError, fetchCopilotModels } from "./copilot.js";
+import { CopilotModelsError, fetchCopilotModels } from "./_lib/copilot.js";
 
 // VSCode Copilot extension's OAuth client_id. Copilot's
 // /copilot_internal/v2/token endpoint only accepts tokens issued to known
