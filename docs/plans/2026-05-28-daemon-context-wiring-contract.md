@@ -70,15 +70,15 @@ Complexity: medium
 
 ---
 
-## Task 3: IngestService
+## Task 3: IngestService ✅ DONE
 
 ### Acceptance Criteria
-- [ ] AC-3.1: `POST /v2/ingest/conversation` with a single-message body returns 200 and `{fragments: [{id, contentSummary, tagIds}]}` with `id` matching ULID regex `^[0-9A-HJKMNP-TV-Z]{26}$`.
-- [ ] AC-3.2: `IngestService.ingestConversation` synthesizes `sessionId = source + ":" + ulid()` when request omits it; assigns `turnId = 0, 1, 2, ...` for messages by index.
-- [ ] AC-3.3: `IngestService.ingestFile` calls `ingestFile()` from `@memlog/memory` once per request (no outer `chunkFile` wrapper).
-- [ ] AC-3.4: `contentSummary` equals fragment content sliced to first 80 chars + `"…"` if truncated, else the raw content.
-- [ ] AC-3.5: LLM timeout/failure surfaces as `IngestError("llm_unavailable", cause)` and the route maps it to HTTP 502.
-- [ ] AC-3.6: After a successful ingest, the fragment's id appears in `pending_conflict_check` (no per-fragment `trust-recompute` enqueue).
+- [x] AC-3.1: `POST /v2/ingest/conversation` with a single-message body returns 200 and `{fragments: [{id, contentSummary, tagIds}]}` with `id` matching ULID regex `^[0-9A-HJKMNP-TV-Z]{26}$`.
+- [x] AC-3.2: `IngestService.ingestConversation` synthesizes `sessionId = source + ":" + ulid()` when request omits it; assigns `turnId = 0, 1, 2, ...` for messages by index.
+- [x] AC-3.3: `IngestService.ingestFile` calls `ingestFile()` from `@memlog/memory` once per request (no outer `chunkFile` wrapper).
+- [x] AC-3.4: `contentSummary` equals fragment content sliced to first 80 chars + `"…"` if truncated, else the raw content.
+- [x] AC-3.5: LLM timeout/failure surfaces as `IngestError("llm_unavailable", cause)` and the route maps it to HTTP 502.
+- [x] AC-3.6: After a successful ingest, the fragment's id appears in `pending_conflict_check` (no per-fragment `trust-recompute` enqueue). *(PARTIAL: NOOP_JOB_QUEUE satisfies "no per-fragment trust-recompute"; `pending_conflict_check` buffer write deferred to Task 6 schema-v2, pre-approved by user, commit c6e6267)*
 
 ### Architectural Constraints
 - IngestService lives under `packages/daemon/src/services/`. Routes import it via the `DaemonContext` interface, never directly.

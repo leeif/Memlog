@@ -112,7 +112,7 @@ Complexity: medium
 Dependencies: 1
 Description: Decompose monolithic `buildDaemonContext` into 6 pure-ish modules (`config / providers / repos / services / handlers / index`). Each accepts the previous layer's output. `services.ts` and `handlers.ts` currently return throwing placeholders; they are filled in by tasks 3–6. `dbVersion` reads from `handle.schemaVersion`, not `1` literal. Remove the orphan `const queue = new SqliteJobQueue(jobRepo); void queue;`.
 
-### Task 3: IngestService → ctx.ingest
+### Task 3: IngestService → ctx.ingest ✅ DONE
 Files:
 - Create: `packages/daemon/src/services/ingest-service.ts`
 - Modify: `packages/daemon/src/context/services.ts`, `packages/daemon/src/context/handlers.ts` (so worker uses IngestService for synchronous calls? — N/A; only routes consume)
@@ -290,9 +290,9 @@ See `contract.md` AC-FINAL.* and `sdd-spec.md` Scenario FINAL.* for the exact ga
 
 After each task passes, append to `docs/learnings.md` and mark this row with `✅ DONE`.
 
-- [ ] Task 1: DaemonProviderConfig + factories + migration
-- [ ] Task 2: Layered buildDaemonContext
-- [ ] Task 3: IngestService
+- [x] Task 1: DaemonProviderConfig + factories + migration
+- [x] Task 2: Layered buildDaemonContext
+- [x] Task 3: IngestService
 - [ ] Task 4: RetrieveService
 - [ ] Task 5: ReportService + ReportRepo
 - [ ] Task 6: Schema + 3 job handlers + scheduler + conflict batching
