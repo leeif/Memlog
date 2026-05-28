@@ -9,3 +9,8 @@ export {
   type PipelineFactory,
   type TransformersEmbeddingProviderOptions,
 } from "./transformers-provider.js";
+export {
+  createEmbeddingProvider,
+  type EmbeddingFactoryConfig,
+  type CreateEmbeddingProviderOptions,
+} from "./factory.js";

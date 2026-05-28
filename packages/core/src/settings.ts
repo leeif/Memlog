@@ -7,6 +7,16 @@ export const LOG_LEVELS = ["debug", "info", "warn", "error"] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
 export const DEFAULT_LOG_LEVEL: LogLevel = "debug";
 
+export const LlmSettingsSchema = z
+  .object({
+    provider: z.string(),
+    model: z.string(),
+    baseUrl: z.string().optional(),
+  })
+  .loose();
+
+export type LlmSettings = z.infer<typeof LlmSettingsSchema>;
+
 export const EmbeddingSettingsSchema = z
   .object({
     enable: z.boolean().optional(),
@@ -25,6 +35,7 @@ export const SettingsSchema = z
       .string()
       .regex(/^[^/]+\/[^/].*$/, "model must be in the form '<providerId>/<modelId>'")
       .optional(),
+    llm: LlmSettingsSchema.optional(),
     logLevel: z.enum(LOG_LEVELS).optional(),
     embedding: EmbeddingSettingsSchema.optional(),
   })
@@ -96,4 +107,31 @@ export function parseModelString(value: string): ParsedModelString {
     );
   }
   return { providerId, modelId };
+}
+
+export interface MigrateSettingsResult {
+  settings: Settings;
+  migrated: boolean;
+}
+
+export function migrateSettings(input: Settings): MigrateSettingsResult {
+  let migrated = false;
+  const out: Settings = { ...input };
+
+  if (typeof out.model === "string" && !out.llm) {
+    const { providerId, modelId } = parseModelString(out.model);
+    out.llm = { provider: providerId, model: modelId };
+    delete out.model;
+    migrated = true;
+  } else if (typeof out.model === "string" && out.llm) {
+    delete out.model;
+    migrated = true;
+  }
+
+  if (!out.embedding) {
+    out.embedding = { enable: false, provider: "local" };
+    migrated = true;
+  }
+
+  return { settings: out, migrated };
 }

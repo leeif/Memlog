@@ -6,8 +6,6 @@ export { createAiSdkStructuredLLMClient } from "@memlog/llm/adapters/ai-sdk.js";
 export type { AiSdkStructuredLLMClientOptions } from "@memlog/llm/adapters/ai-sdk.js";
 export { createGitHubCopilotStructuredLLMClient } from "@memlog/llm/adapters/github-copilot.js";
 export type { GitHubCopilotStructuredLLMClientOptions } from "@memlog/llm/adapters/github-copilot.js";
-export { createAuthFailureClient, createMemoryStructuredLLMClient } from "@memlog/llm/factory.js";
-export type { CreateMemoryStructuredLLMClientOptions, MemoryLLMModelStatus } from "@memlog/llm/factory.js";
 export { canonicalizeTags } from "./ingest/canonicalize.js";
 export type {
   CanonicalizeTagsInput,

@@ -1,7 +1,7 @@
 import * as clack from "@clack/prompts";
 
 import { updateSettings } from "@memlog/core/settings.js";
-import { configureSummaryModel } from "@memlog/llm/model-config.js";
+import { configureLLM } from "@memlog/llm/model-config.js";
 import { saveAuth } from "./auth.js";
 import { CopilotModelsError, fetchCopilotModels } from "./copilot.js";
 
@@ -96,7 +96,7 @@ export async function runModelsCommand(options: {
   }
 
   const modelString = `github-copilot/${selected as string}`;
-  await configureSummaryModel({ appDir, model: modelString });
+  await configureLLM({ appDir, model: modelString });
   clack.log.success(`Summary model: ${modelString}`);
 
   // --- Step 2: Configure embedding (vector) layer ---
