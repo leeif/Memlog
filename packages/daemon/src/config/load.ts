@@ -1,4 +1,7 @@
-import { loadSettings, migrateSettings, saveSettings } from "@memlog/core/settings.js";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { loadSettings, saveSettings } from "@memlog/core/settings.js";
 
 export interface DaemonLlmConfig {
   provider: string;
@@ -39,9 +42,18 @@ export async function loadDaemonProviderConfig(
 export async function loadDaemonProviderConfigDetailed(
   appDir: string,
 ): Promise<LoadDaemonProviderConfigResult> {
-  const settings = await loadSettings(appDir);
+  let rawJson: Record<string, unknown> | null = null;
+  try {
+    const raw = await readFile(join(appDir, "settings.json"), "utf8");
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") {
+      rawJson = parsed as Record<string, unknown>;
+    }
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+  }
 
-  if (Object.keys(settings).length === 0) {
+  if (rawJson === null || Object.keys(rawJson).length === 0) {
     return {
       config: cloneDefault(),
       migrated: false,
@@ -49,9 +61,14 @@ export async function loadDaemonProviderConfigDetailed(
     };
   }
 
-  const { settings: migrated, migrated: didMigrate } = migrateSettings(settings);
+  const needsMigration =
+    typeof rawJson.model === "string" ||
+    rawJson.embedding === undefined ||
+    rawJson.embedding === null;
 
-  if (didMigrate) {
+  const migrated = await loadSettings(appDir);
+
+  if (needsMigration) {
     await saveSettings(appDir, migrated);
   }
 
@@ -73,7 +90,7 @@ export async function loadDaemonProviderConfigDetailed(
 
   return {
     config: { llm, embedding },
-    migrated: didMigrate,
+    migrated: needsMigration,
     usedDefaults: false,
   };
 }

@@ -199,7 +199,7 @@ Complexity: medium
 Dependencies: 3
 Description: Add optional `sessionId` to ingest schema; plugin sends OpenCode sessionID. IngestService writes it to `provenance.session_id`.
 
-### Task 10: Delete dead code (§10.1)
+### Task 10: Delete dead code (§10.1) ✅ DONE
 Files:
 - Delete: `packages/cli/src/index.ts`, `packages/core/src/source-registry.ts`, `packages/memory/src/jobs/trust-job.ts`
 - Modify: `packages/core/src/index.ts`, `packages/memory/src/jobs/index.ts`, `packages/memory/src/index.ts` (drop trust-job, conflictDetectStubHandler, source-registry re-exports)
@@ -248,7 +248,7 @@ Files:
 Complexity: simple
 Dependencies: 2
 
-### Task 15: SettingsSchema refactor (§10.7) + migration plumbing
+### Task 15: SettingsSchema refactor (§10.7) + migration plumbing ✅ DONE
 Files:
 - Modify: `packages/core/src/settings.ts` (zod schema: drop flat `model`, add `llm`, `embedding`)
 - Modify: any reader of `settings.model` → `settings.llm.model`
@@ -300,11 +300,11 @@ After each task passes, append to `docs/learnings.md` and mark this row with `�
 - [x] Task 7: Jobs observability routes
 - [x] Task 8: CLI jobs list/show
 - [x] Task 9: Plugin sessionID path
-- [ ] Task 10: Dead code removal
+- [x] Task 10: Dead code removal
 - [x] Task 11: cosineSim extract
 - [x] Task 12: FakeEmbeddingProvider relocation
 - [ ] Task 13: CLI entry alignment
 - [x] Task 14: Drop unversioned /healthz
-- [ ] Task 15: SettingsSchema refactor
+- [x] Task 15: SettingsSchema refactor
 - [ ] Task 16: E2E test refactor
 - [ ] FINAL: full e2e suite (stub + real) passes via subprocess

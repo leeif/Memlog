@@ -7,7 +7,7 @@ describe("migrateSettings (daemon re-export)", () => {
     const r = migrateSettings({ model: "openai/gpt-4o-mini" });
     expect(r.migrated).toBe(true);
     expect(r.settings.llm).toEqual({ provider: "openai", model: "gpt-4o-mini" });
-    expect(r.settings.model).toBeUndefined();
+    expect((r.settings as Record<string, unknown>).model).toBeUndefined();
     expect(r.settings.embedding).toEqual({ enable: false, provider: "local" });
   });
 

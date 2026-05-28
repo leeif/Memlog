@@ -31,20 +31,23 @@ describe("settings module", () => {
     it("returns parsed JSON when the file exists and validates (AC-M1.2)", async () => {
       writeFileSync(
         join(appDir, "settings.json"),
-        JSON.stringify({ model: "github-copilot/gpt-5" }),
+        JSON.stringify({ llm: { provider: "github-copilot", model: "gpt-5" } }),
       );
       const result = await loadSettings(appDir);
-      expect(result).toEqual({ model: "github-copilot/gpt-5" });
+      expect(result.llm).toEqual({ provider: "github-copilot", model: "gpt-5" });
     });
 
     it("preserves unknown forward-compatible fields (AC-M1.3)", async () => {
       writeFileSync(
         join(appDir, "settings.json"),
-        JSON.stringify({ model: "openai/gpt-4o-mini", futureFlag: true }),
+        JSON.stringify({
+          llm: { provider: "openai", model: "gpt-4o-mini" },
+          futureFlag: true,
+        }),
       );
       const result = await loadSettings(appDir);
       expect(result).toMatchObject({
-        model: "openai/gpt-4o-mini",
+        llm: { provider: "openai", model: "gpt-4o-mini" },
         futureFlag: true,
       });
     });
@@ -69,9 +72,11 @@ describe("settings module", () => {
 
   describe("saveSettings", () => {
     it("writes JSON that round-trips through loadSettings (AC-M1.4)", async () => {
-      await saveSettings(appDir, { model: "github-copilot/gpt-5" });
+      await saveSettings(appDir, {
+        llm: { provider: "github-copilot", model: "gpt-5" },
+      });
       const loaded = await loadSettings(appDir);
-      expect(loaded).toEqual({ model: "github-copilot/gpt-5" });
+      expect(loaded.llm).toEqual({ provider: "github-copilot", model: "gpt-5" });
       expect(existsSync(join(appDir, "settings.json"))).toBe(true);
     });
   });
@@ -80,12 +85,17 @@ describe("settings module", () => {
     it("merges into existing without losing unknown fields (AC-M1.5)", async () => {
       writeFileSync(
         join(appDir, "settings.json"),
-        JSON.stringify({ model: "openai/gpt-4o-mini", futureFlag: true }),
+        JSON.stringify({
+          llm: { provider: "openai", model: "gpt-4o-mini" },
+          futureFlag: true,
+        }),
       );
-      await updateSettings(appDir, { model: "github-copilot/claude-sonnet-4" });
+      await updateSettings(appDir, {
+        llm: { provider: "github-copilot", model: "claude-sonnet-4" },
+      });
       const loaded = await loadSettings(appDir);
       expect(loaded).toMatchObject({
-        model: "github-copilot/claude-sonnet-4",
+        llm: { provider: "github-copilot", model: "claude-sonnet-4" },
         futureFlag: true,
       });
     });

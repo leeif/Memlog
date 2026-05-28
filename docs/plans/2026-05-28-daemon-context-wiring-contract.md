@@ -232,13 +232,13 @@ Complexity: medium
 
 ---
 
-## Task 10: Dead code removal
+## Task 10: Dead code removal ✅ DONE
 
 ### Acceptance Criteria
-- [ ] AC-10.1: Files removed: `packages/cli/src/index.ts`, `packages/core/src/source-registry.ts`, `packages/memory/src/jobs/trust-job.ts`.
-- [ ] AC-10.2: No source file imports the deleted exports (`registerSource`, `getSource`, `listSources`, `runTrustRecompute`, `conflictDetectStubHandler`).
-- [ ] AC-10.3: `packages/llm/src/providers.ts` and `packages/llm/src/copilot/auth.ts` read auth.json via `loadAuth()`; the ad-hoc `readFile("auth.json")` lines are gone (grep `auth\.json"` returns at most the one inside `loadAuth`).
-- [ ] AC-10.4: All package builds and tests still pass.
+- [x] AC-10.1: Files removed: `packages/cli/src/index.ts`, `packages/core/src/source-registry.ts`, `packages/memory/src/jobs/trust-job.ts`.
+- [x] AC-10.2: No source file imports the deleted exports (`registerSource`, `getSource`, `listSources`, `runTrustRecompute`, `conflictDetectStubHandler`).
+- [x] AC-10.3: `packages/llm/src/providers.ts` and `packages/llm/src/copilot/auth.ts` read auth.json via `loadAuth()`; the ad-hoc `readFile("auth.json")` lines are gone (grep `auth\.json"` returns at most the one inside `loadAuth`).
+- [x] AC-10.4: All package builds and tests still pass.
 
 Complexity: simple
 
@@ -287,12 +287,12 @@ Complexity: simple
 
 ---
 
-## Task 15: SettingsSchema refactor
+## Task 15: SettingsSchema refactor ✅ DONE
 
 ### Acceptance Criteria
-- [ ] AC-15.1: `SettingsSchema` (zod) drops `model: string`; adds `llm: {provider, model, baseUrl?}` and `embedding: {enable, provider, model?, baseUrl?}`.
-- [ ] AC-15.2: Reading a legacy file with `{model: "openai/gpt-4o-mini"}` after `loadSettings` returns the structured shape (via the migration plumbed in Task 1).
-- [ ] AC-15.3: No source file accesses `settings.model` (flat) — only `settings.llm.model` / `settings.embedding.model`.
+- [x] AC-15.1: `SettingsSchema` (zod) drops `model: string`; adds `llm: {provider, model, baseUrl?}` and `embedding: {enable, provider, model?, baseUrl?}`.
+- [x] AC-15.2: Reading a legacy file with `{model: "openai/gpt-4o-mini"}` after `loadSettings` returns the structured shape (via the migration plumbed in Task 1).
+- [x] AC-15.3: No source file accesses `settings.model` (flat) — only `settings.llm.model` / `settings.embedding.model`.
 
 Complexity: medium
 
