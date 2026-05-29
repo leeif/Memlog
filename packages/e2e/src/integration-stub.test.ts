@@ -53,8 +53,8 @@ describe("CLI subprocess ↔ daemon — stub e2e flow", () => {
       stdin: "Let's discuss Rust async programming with tokio.",
     });
     expect(ingestStdin.exitCode, ingestStdin.stderr).toBe(0);
-    const firstLine = ingestStdin.stdout.split("\n").find((l) => l.includes("\t")) ?? "";
-    const firstId = firstLine.split("\t")[0]!;
+    const firstLine = ingestStdin.stdout.split("\n").find((l) => l.startsWith("FragmentID:")) ?? "";
+    const firstId = firstLine.replace(/^FragmentID:\s*/, "").trim();
     expect(firstId).toMatch(ULID_RE);
 
     for (let i = 0; i < 3; i++) {
@@ -73,7 +73,7 @@ describe("CLI subprocess ↔ daemon — stub e2e flow", () => {
       { appDir, port },
     );
     expect(ingestFile.exitCode, ingestFile.stderr).toBe(0);
-    expect(ingestFile.stdout).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}\t/);
+    expect(ingestFile.stdout).toMatch(/^FragmentID:\s*[0-9A-HJKMNP-TV-Z]{26}/);
 
     const tags = await runCli(["tags", "--limit", "100"], { appDir, port });
     expect(tags.exitCode, tags.stderr).toBe(0);

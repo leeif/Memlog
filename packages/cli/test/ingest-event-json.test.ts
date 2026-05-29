@@ -69,8 +69,8 @@ describe("Task 9 — memo ingest --event-json", () => {
       },
     );
     expect(code).toBe(0);
-    expect(fetchMock.calls).toHaveLength(1);
     expect(fetchMock.calls[0]!.url).toBe("http://test/v2/ingest/conversation");
+    expect(fetchMock.calls[0]!.method).toBe("POST");
     const body = fetchMock.calls[0]!.body as {
       source: string;
       sessionId: string;

@@ -3,8 +3,10 @@ import type { Readable } from "node:stream";
 import { z } from "zod";
 import {
   IngestResponseSchema,
+  TagDetailResponseSchema,
   type IngestConversationRequest,
   type IngestFileRequest,
+  type IngestResponse,
 } from "@memlog/daemon";
 
 export interface CliIO {
@@ -17,6 +19,44 @@ export interface CliIO {
 
 function daemonUrl(io: CliIO): string {
   return io.daemonUrl ?? "http://127.0.0.1:39397";
+}
+
+async function resolveTagNames(
+  io: CliIO,
+  tagIds: number[],
+): Promise<Map<number, string>> {
+  const names = new Map<number, string>();
+  const unique = [...new Set(tagIds)];
+  const f = io.fetch ?? fetch;
+  await Promise.all(
+    unique.map(async (id) => {
+      try {
+        const res = await f(`${daemonUrl(io)}/v2/tags/${id}`);
+        if (!res.ok) return;
+        const detail = TagDetailResponseSchema.parse(await res.json());
+        names.set(id, detail.tag.name);
+      } catch {
+        // Leave unresolved; caller falls back to the numeric id.
+      }
+    }),
+  );
+  return names;
+}
+
+async function printFragments(io: CliIO, data: IngestResponse): Promise<void> {
+  const allTagIds = data.fragments.flatMap((f) => f.tagIds);
+  const tagNames =
+    allTagIds.length > 0 ? await resolveTagNames(io, allTagIds) : new Map<number, string>();
+
+  data.fragments.forEach((fragment, index) => {
+    if (index > 0) io.stdout.write("\n");
+    const tags = fragment.tagIds
+      .map((id) => tagNames.get(id) ?? String(id))
+      .join(", ");
+    io.stdout.write(`FragmentID: ${fragment.id}\n`);
+    io.stdout.write(`Content: ${fragment.contentSummary}\n`);
+    io.stdout.write(`Tags: ${tags}\n`);
+  });
 }
 
 async function postJson<T>(
@@ -124,9 +164,7 @@ export async function ingestCommand(rest: string[], io: CliIO): Promise<number> 
       return 1;
     }
     const data = IngestResponseSchema.parse(r.data);
-    for (const f of data.fragments) {
-      io.stdout.write(`${f.id}\t${f.tagIds.join(",")}\n`);
-    }
+    await printFragments(io, data);
     return 0;
   }
 
@@ -134,6 +172,7 @@ export async function ingestCommand(rest: string[], io: CliIO): Promise<number> 
     const text = await readStream(io.stdin);
     const body: IngestConversationRequest = {
       source: parsed.source,
+      // FIXME: stdin is a json array of messages, not a single string.
       messages: [{ speaker: "user", text: text.trim() || " " }],
       ...(parsed.occurredAt ? { occurred_at: parsed.occurredAt } : {}),
     };
@@ -143,9 +182,7 @@ export async function ingestCommand(rest: string[], io: CliIO): Promise<number> 
       return 1;
     }
     const data = IngestResponseSchema.parse(r.data);
-    for (const f of data.fragments) {
-      io.stdout.write(`${f.id}\t${f.tagIds.join(",")}\n`);
-    }
+    await printFragments(io, data);
     return 0;
   }
 
@@ -173,9 +210,7 @@ export async function ingestCommand(rest: string[], io: CliIO): Promise<number> 
       return 1;
     }
     const data = IngestResponseSchema.parse(r.data);
-    for (const f of data.fragments) {
-      io.stdout.write(`${f.id}\t${f.tagIds.join(",")}\n`);
-    }
+    await printFragments(io, data);
     return 0;
   }
 
