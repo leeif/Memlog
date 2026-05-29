@@ -32,7 +32,7 @@ export interface DaemonServiceLayer {
   readonly scheduler: Scheduler;
   readonly worker: InProcessJobWorker<unknown>;
   readonly knownJobTypes: readonly string[];
-  readonly state: { schedulerRunning: boolean; workerRunning: boolean };
+  readonly state: { schedulerRunning: boolean; workerRunning: boolean; startedAt: Date };
   readonly ingest: IngestService;
   readonly retrieve: RetrieveService;
   readonly reports: ReportService;
@@ -225,7 +225,7 @@ export function buildServicesLayer(repos: DaemonRepoLayer, providers: DaemonProv
   });
   scheduler.start();
   worker.start();
-  const state = { schedulerRunning: true, workerRunning: true };
+  const state = { schedulerRunning: true, workerRunning: true, startedAt: new Date() };
   const ingest = createIngestService({
     handle: providers.handle,
     llm: providers.llm,

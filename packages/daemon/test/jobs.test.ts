@@ -14,7 +14,7 @@ function makeCtx(): DaemonContext {
     },
     reports: { async getOrCreateReport() { return { markdown: "", generated_at: "", model: "" }; } },
     jobs: { knownTypes: ["runTagMerge", "dailyReport"], runJob: () => ({ jobId: ++id }), listInflight: () => ({ jobs: [] }), getJob: () => null },
-    lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
+    lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1, startedAt: "2026-05-29T00:00:00.000Z", uptimeMs: 0 }),
   };
 }
 

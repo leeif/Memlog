@@ -26,7 +26,7 @@ function makeCtx(opts: {
     },
     reports: { async getOrCreateReport() { return { markdown: "", generated_at: "", model: "" }; } },
     jobs: { knownTypes: [], runJob: () => ({ jobId: 1 }), listInflight: () => ({ jobs: [] }), getJob: () => null },
-    lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
+    lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1, startedAt: "2026-05-29T00:00:00.000Z", uptimeMs: 0 }),
   };
 }
 

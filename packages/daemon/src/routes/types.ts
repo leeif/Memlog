@@ -88,6 +88,8 @@ export interface DaemonLifecycleStatus {
   scheduler: "running" | "stopped";
   worker: "running" | "stopped";
   dbVersion: number;
+  startedAt: string;
+  uptimeMs: number;
 }
 
 export interface DaemonContext {

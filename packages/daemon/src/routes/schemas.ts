@@ -134,6 +134,8 @@ export const HealthzResponseSchema = z.object({
   scheduler: z.enum(["running", "stopped"]),
   worker: z.enum(["running", "stopped"]),
   dbVersion: z.number().int(),
+  startedAt: z.string(),
+  uptimeMs: z.number().int().nonnegative(),
 });
 
 // ---- Tag graph ----

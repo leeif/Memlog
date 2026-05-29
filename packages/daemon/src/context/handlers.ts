@@ -132,6 +132,8 @@ export function buildHandlersLayer(
       scheduler: services.state.schedulerRunning ? "running" : "stopped",
       worker: services.state.workerRunning ? "running" : "stopped",
       dbVersion: providers.handle.schemaVersion,
+      startedAt: services.state.startedAt.toISOString(),
+      uptimeMs: Math.max(0, Date.now() - services.state.startedAt.getTime()),
     }),
   };
 }
