@@ -1,4 +1,5 @@
 import type { EmbeddingConfig } from "@memlog/storage";
+import type { Logger } from "@memlog/core/logger.js";
 import type { DaemonContext } from "../routes/types.js";
 import { buildConfigLayer } from "./config.js";
 import { buildProvidersLayer } from "./providers.js";
@@ -13,7 +14,7 @@ export interface DaemonHandles {
   workerRunning(): boolean;
 }
 
-export async function buildDaemonContext(args: { appDir: string; embedding?: EmbeddingConfig }): Promise<DaemonHandles> {
+export async function buildDaemonContext(args: { appDir: string; logger?: Logger; embedding?: EmbeddingConfig }): Promise<DaemonHandles> {
   const config = buildConfigLayer(args);
   const providers = await buildProvidersLayer(config);
   const repos = buildReposLayer(providers);

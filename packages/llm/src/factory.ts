@@ -1,4 +1,5 @@
 import { loadAuth } from "@memlog/core/auth.js";
+import type { Logger } from "@memlog/core/logger.js";
 import { z } from "zod";
 
 import { createAiSdkStructuredLLMClient } from "./adapters/ai-sdk.js";
@@ -21,7 +22,7 @@ export interface LlmFactoryConfig {
 export interface CreateLLMClientOptions {
   appDir: string;
   env?: Record<string, string | undefined>;
-  logger?: { warn(message: string, metadata?: Record<string, unknown>): void };
+  logger?: Logger;
 }
 
 export const STUB_LLM_PLACEHOLDER = '{"tags":[]}';
@@ -79,7 +80,7 @@ export async function createLLMClient(
     if (!envKey && !matched) {
       throw new LlmAuthError("openai");
     }
-    return createAiSdkStructuredLLMClient({ model: `openai/${cfg.model}` });
+    return createAiSdkStructuredLLMClient({ model: `openai/${cfg.model}`, ...(options.logger ? { logger: options.logger } : {}) });
   }
 
   if (cfg.provider === "anthropic") {
@@ -89,7 +90,7 @@ export async function createLLMClient(
     if (!envKey && !matched) {
       throw new LlmAuthError("anthropic");
     }
-    return createAiSdkStructuredLLMClient({ model: `anthropic/${cfg.model}` });
+    return createAiSdkStructuredLLMClient({ model: `anthropic/${cfg.model}`, ...(options.logger ? { logger: options.logger } : {}) });
   }
 
   if (cfg.provider === "github-copilot") {

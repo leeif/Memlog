@@ -17,15 +17,6 @@ mkdirSync(appDir, { recursive: true });
 const settings = await loadSettings(appDir);
 const logger: Logger = createLogger({ appDir, level: settings.logLevel });
 
-function bindConsole(): void {
-  console.debug = (...args: unknown[]) => logger.debug(...args);
-  console.log = (...args: unknown[]) => logger.info(...args);
-  console.info = (...args: unknown[]) => logger.info(...args);
-  console.warn = (...args: unknown[]) => logger.warn(...args);
-  console.error = (...args: unknown[]) => logger.error(...args);
-}
-bindConsole();
-
 process.on("uncaughtException", (err) => {
   logger.error("uncaughtException", err);
 });

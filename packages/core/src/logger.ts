@@ -73,6 +73,18 @@ export function logDir(appDir: string, subdir = "log"): string {
   return join(appDir, subdir);
 }
 
+export function createNoopLogger(level: LogLevel = DEFAULT_LOG_LEVEL): Logger {
+  return {
+    level,
+    debug: () => undefined,
+    info: () => undefined,
+    warn: () => undefined,
+    error: () => undefined,
+    filePath: () => "",
+    close: () => Promise.resolve(),
+  };
+}
+
 export function createLogger(options: CreateLoggerOptions): Logger {
   const subdir = options.subdir ?? "log";
   const prefix = options.prefix ?? "daemon";

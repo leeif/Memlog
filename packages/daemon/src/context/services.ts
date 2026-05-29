@@ -230,6 +230,7 @@ export function buildServicesLayer(repos: DaemonRepoLayer, providers: DaemonProv
     handle: providers.handle,
     llm: providers.llm,
     embeddingProvider: providers.embeddingProvider,
+    logger: providers.logger,
   });
   const retrieve = createRetrieveService({
     handle: providers.handle,

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { Logger } from "@memlog/core/logger.js";
+
 import { normalizeRetryPolicy, type RetryPolicy } from "./retry.js";
 
 export type LLMStageErrorCode =
@@ -43,7 +45,7 @@ export type StageResult<T> =
 export interface StructuredLLMClientOptions {
   provider: StructuredLLMProvider;
   retry?: Partial<RetryPolicy>;
-  logger?: { warn(message: string, metadata?: Record<string, unknown>): void };
+  logger?: Logger;
 }
 
 export interface GenerateObjectOptions<T> {
@@ -72,7 +74,7 @@ export class StructuredLLMClient {
           schema: options.schema,
           signal: options.signal,
         });
-        const parsedJson = parseJson(generated.text);
+        const parsedJson = parseJson(generated.text, this.options.logger, options.stage);
         const parsedSchema = options.schema.safeParse(parsedJson);
 
         if (!parsedSchema.success) {
@@ -121,11 +123,31 @@ export class StructuredLLMClient {
   }
 }
 
-function parseJson(text: string): unknown {
+function sanitizeJson(text: string): string {
+  let s = text.trim();
+  // Strip ```json ... ``` or ``` ... ``` fences (with optional language tag).
+  const fenceMatch = s.match(/^```(?:[a-zA-Z0-9_-]+)?\s*\n?([\s\S]*?)\n?```\s*$/);
+  if (fenceMatch && fenceMatch[1] !== undefined) {
+    s = fenceMatch[1].trim();
+  }
+  return s;
+}
+
+function parseJson(
+  text: string,
+  logger?: Logger,
+  stage?: string,
+): unknown {
+  const cleaned = sanitizeJson(text);
   try {
-    return JSON.parse(text) as unknown;
+    return JSON.parse(cleaned) as unknown;
   } catch {
-    throw new LLMStageError("llm_invalid_json", "LLM output was not valid JSON");
+    const snippet = text.length > 1000 ? `${text.slice(0, 1000)}…` : text;
+    logger?.warn("llm_invalid_json_raw", { stage, length: text.length, rawSnippet: snippet });
+    throw new LLMStageError(
+      "llm_invalid_json",
+      `LLM output was not valid JSON (length=${text.length}): ${snippet}`,
+    );
   }
 }
 

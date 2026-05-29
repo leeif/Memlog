@@ -27,13 +27,13 @@ export async function createDaemonServer(options: CreateDaemonServerOptions = {}
 
   if (log) {
     server.addHook("onRequest", async (req) => {
-      log.debug(`-> ${req.method} ${req.url}`);
+      log.info(`-> ${req.method} ${req.url}`);
     });
     server.addHook("onResponse", async (req, reply) => {
-      log.debug(`<- ${req.method} ${req.url} ${reply.statusCode} ${reply.elapsedTime.toFixed(1)}ms`);
+      log.info(`<- ${req.method} ${req.url} ${reply.statusCode} ${reply.elapsedTime.toFixed(1)}ms`);
     });
     server.addHook("onError", async (req, _reply, err) => {
-      log.error(`!! ${req.method} ${req.url}`, err);
+      log.info(`!! ${req.method} ${req.url}`, err);
     });
   }
 
@@ -41,6 +41,7 @@ export async function createDaemonServer(options: CreateDaemonServerOptions = {}
   if (!ctx && options.appDir) {
     const built = await buildDaemonContext({
       appDir: options.appDir,
+      ...(options.logger ? { logger: options.logger } : {}),
       ...(options.embedding ? { embedding: options.embedding } : {}),
     });
     ctx = built.context;

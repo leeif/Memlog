@@ -34,6 +34,7 @@ import {
 import type { JobQueue } from "@memlog/memory";
 import type { FileType, CodeLang } from "@memlog/memory";
 import type { FragmentId } from "@memlog/core";
+import { createNoopLogger, type Logger } from "@memlog/core/logger.js";
 
 const SUMMARY_LIMIT = 80;
 const DEFAULT_CONFLICT_BATCH_SIZE = 20;
@@ -84,10 +85,12 @@ export interface IngestServiceDeps {
   handle: MemoryDbHandle;
   llm: StructuredLLMClient;
   embeddingProvider: EmbeddingProvider;
+  logger?: Logger;
 }
 
 export function createIngestService(deps: IngestServiceDeps): IngestService {
   const db: Database = deps.handle.db;
+  const logger = deps.logger ?? createNoopLogger();
   const fragmentRepo = new FragmentRepo(db);
   const tagRepo = new TagRepo(db);
   const tagEdgeRepo = new TagEdgeRepo(db);
@@ -113,10 +116,25 @@ export function createIngestService(deps: IngestServiceDeps): IngestService {
     embeddingEnabled: deps.handle.embeddingEnabled,
   };
 
-  async function wrapLlm<T>(fn: () => Promise<T>): Promise<T> {
+  async function wrapLlm<T>(label: string, fn: () => Promise<T>): Promise<T> {
+    const t0 = Date.now();
+    logger.info(`[ingest] ${label} start`);
     try {
-      return await fn();
+      const result = await fn();
+      logger.info(`[ingest] ${label} ok (${Date.now() - t0}ms)`);
+      return result;
     } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const stack = err instanceof Error ? err.stack : undefined;
+      const code = (err as { code?: unknown })?.code;
+      const cause = (err as { cause?: unknown })?.cause;
+      logger.error(`[ingest] ${label} FAILED (${Date.now() - t0}ms): ${msg}`);
+      if (code !== undefined) logger.error(`[ingest] ${label} err.code=${String(code)}`);
+      if (cause !== undefined) {
+        const causeMsg = cause instanceof Error ? cause.message : String(cause);
+        logger.error(`[ingest] ${label} err.cause=${causeMsg}`);
+      }
+      if (stack) logger.error(`[ingest] ${label} stack:\n${stack}`);
       throw new IngestError("llm_unavailable", err);
     }
   }
@@ -124,7 +142,11 @@ export function createIngestService(deps: IngestServiceDeps): IngestService {
   return {
     async ingestConversation(args) {
       const sessionId = args.sessionId ?? `${args.source}:${ulid()}`;
+      logger.info(
+        `[ingest] ingestConversation source=${args.source} sessionId=${sessionId} messages=${args.messages.length}`,
+      );
       const out: IngestServiceFragment[] = [];
+      // // FIXME: messages is actually one turn, not an array of turns.
       for (let turnId = 0; turnId < args.messages.length; turnId++) {
         const msg = args.messages[turnId]!;
         const turn: ConversationTurn = {
@@ -134,7 +156,11 @@ export function createIngestService(deps: IngestServiceDeps): IngestService {
           ...(msg.agentId !== undefined ? { agentId: msg.agentId } : {}),
           text: msg.text,
         };
-        const refs = await wrapLlm(() => ingestConversationTurn({ turn, deps: ingestDeps }));
+        const refs = await wrapLlm(
+          `conversation turn ${turnId} (speaker=${msg.speaker}, chars=${msg.text.length})`,
+          () => ingestConversationTurn({ turn, deps: ingestDeps }),
+        );
+        logger.info(`[ingest] turn ${turnId} produced ${refs.length} fragments`);
         for (const ref of refs) {
           const row = fragmentRepo.getById(ref.fragmentId as FragmentId);
           if (!row) continue;
@@ -150,7 +176,10 @@ export function createIngestService(deps: IngestServiceDeps): IngestService {
 
     async ingestFile(args) {
       const { fileType, codeLang } = detectFileType(args.path);
-      const refs = await wrapLlm(() =>
+      logger.info(
+        `[ingest] ingestFile path=${args.path} type=${fileType}${codeLang ? `/${codeLang}` : ""} chars=${args.content.length}`,
+      );
+      const refs = await wrapLlm(`file ${args.path}`, () =>
         ingestFileMemory({
           filePath: args.path,
           content: args.content,
@@ -159,6 +188,7 @@ export function createIngestService(deps: IngestServiceDeps): IngestService {
           deps: ingestDeps,
         }),
       );
+      logger.info(`[ingest] file produced ${refs.length} fragments`);
       const out: IngestServiceFragment[] = [];
       for (const ref of refs) {
         const row = fragmentRepo.getById(ref.fragmentId as FragmentId);

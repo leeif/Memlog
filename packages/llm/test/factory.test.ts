@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { saveAuth } from "@memlog/core/auth.js";
+import { createNoopLogger } from "@memlog/core/logger.js";
 import { z } from "zod";
 
 import {
@@ -135,8 +136,9 @@ describe("createLLMClient", () => {
   it("AC-1.10: stub LLM startup emits exactly one WARN containing 'stub LLM'", async () => {
     const warns: string[] = [];
     const logger = {
-      warn: (msg: string) => {
-        warns.push(msg);
+      ...createNoopLogger(),
+      warn: (...args: unknown[]) => {
+        warns.push(String(args[0]));
       },
     };
     await createLLMClient(

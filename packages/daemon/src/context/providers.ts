@@ -1,6 +1,7 @@
 import { openMemoryDb, type MemoryDbHandle } from "@memlog/storage";
 import { createLLMClient, type StructuredLLMClient } from "@memlog/llm";
 import { createEmbeddingProvider, type EmbeddingProvider } from "@memlog/embedding";
+import type { Logger } from "@memlog/core/logger.js";
 import type { DaemonContextConfig } from "./config.js";
 import { loadDaemonProviderConfig } from "../config/load.js";
 
@@ -9,6 +10,7 @@ export interface DaemonProviderLayer {
   readonly llm: StructuredLLMClient;
   readonly llmModel: string;
   readonly embeddingProvider: EmbeddingProvider;
+  readonly logger: Logger;
 }
 
 export async function buildProvidersLayer(config: DaemonContextConfig): Promise<DaemonProviderLayer> {
@@ -18,7 +20,7 @@ export async function buildProvidersLayer(config: DaemonContextConfig): Promise<
   });
 
   const providerConfig = await loadDaemonProviderConfig(config.appDir);
-  const llm = await createLLMClient(providerConfig.llm, { appDir: config.appDir });
+  const llm = await createLLMClient(providerConfig.llm, { appDir: config.appDir, logger: config.logger });
 
   const real = createEmbeddingProvider(providerConfig.embedding);
   const embeddingProvider: EmbeddingProvider =
@@ -30,5 +32,11 @@ export async function buildProvidersLayer(config: DaemonContextConfig): Promise<
       },
     };
 
-  return { handle, llm, llmModel: providerConfig.llm.model, embeddingProvider };
+  return {
+    handle,
+    llm,
+    llmModel: providerConfig.llm.model,
+    embeddingProvider,
+    logger: config.logger,
+  };
 }
