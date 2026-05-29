@@ -113,7 +113,6 @@ describe.skipIf(!HAS_VEC)("ingestFile (P1V26)", () => {
       heading: "Alpha",
     });
 
-    expect(queue.jobs.filter((j) => j.kind === "trust-recompute")).toHaveLength(0);
     expect(queue.jobs.filter((j) => j.kind === "conflict-detect")).toHaveLength(0);
   });
 });

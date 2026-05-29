@@ -99,7 +99,6 @@ describe.skipIf(!HAS_VEC)("ingest pending-conflict buffer (AC-6.7)", () => {
     expect(refs).toHaveLength(2);
     expect(queue.jobs.filter((j) => j.kind === "conflict-detect")).toHaveLength(0);
     expect(bufferRepo.count()).toBe(2);
-    expect(queue.jobs.filter((j) => j.kind === "trust-recompute")).toHaveLength(0);
   });
 
   it("size-trigger flush: at conflictBatchSize, drains buffer into one batched conflict-detect job", async () => {

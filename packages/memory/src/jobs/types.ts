@@ -1,6 +1,10 @@
 import type { FragmentId } from "@memlog/core/domain/index.js";
 
-export type JobKind = "trust-recompute" | "conflict-detect" | "dailyConsolidation";
+export type JobKind =
+  | "conflict-detect"
+  | "dailyConsolidation"
+  | "dailyReport"
+  | "weeklyReport";
 
 export interface EnqueueJobArgs {
   readonly kind: JobKind;

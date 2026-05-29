@@ -25,6 +25,8 @@ import type { DaemonProviderLayer } from "./providers.js";
 import { createIngestService, type IngestService } from "../services/ingest-service.js";
 import { createRetrieveService, type RetrieveService } from "../services/retrieve-service.js";
 import { createReportService, type ReportService } from "../services/report-service.js";
+import type { ClusterNamer } from "@memlog/memory";
+import type { ReportPeriod } from "@memlog/storage";
 
 export interface DaemonServiceLayer {
   readonly scheduler: Scheduler;
@@ -37,6 +39,38 @@ export interface DaemonServiceLayer {
 }
 
 const ReportMarkdownSchema = z.object({ markdown: z.string().min(1) });
+
+const ClusterNamesSchema = z.object({ names: z.array(z.string().min(1)) });
+
+function buildClusterNamer(llm: StructuredLLMClient): ClusterNamer {
+  return {
+    async nameClusters({ tagName, clusters }) {
+      const clusterText = clusters
+        .map((c, i) => {
+          const samples = c.sampleTexts.slice(0, 5).map((s) => `  - ${s}`).join("\n");
+          return `Cluster ${i} (${c.fragmentIds.length} fragments):\n${samples}`;
+        })
+        .join("\n\n");
+      const prompt = `The tag "${tagName}" has been detected as semantically split across multiple clusters of fragments. \
+Propose a short, distinct, lowercase descriptive name for each cluster (1-3 words each). \
+Names should be specific enough to differentiate the clusters but still relate to the original tag.
+
+${clusterText}
+
+Respond as JSON: {"names": ["name-for-cluster-0", "name-for-cluster-1", ...]} with exactly ${clusters.length} entries, in order.`;
+      const res = await llm.generateObject({
+        stage: "cluster_naming",
+        prompt,
+        schema: ClusterNamesSchema,
+      });
+      if (res.ok && res.value.names.length === clusters.length) {
+        return res.value.names;
+      }
+      // Fallback: deterministic suffixes so the split still proceeds even if the LLM misbehaves.
+      return clusters.map((_, i) => `${tagName}-${i + 1}`);
+    },
+  };
+}
 
 const ConflictVerdictSchema = z.enum(["supersede", "conflict", "supplement", "duplicate", "independent"]);
 
@@ -69,11 +103,7 @@ function buildConsolidationSteps(
 ): Record<ConsolidationStepName, () => Promise<void>> {
   const db = providers.handle.db;
   const now = () => new Date();
-  const clusterNamer = {
-    async nameClusters({ clusters }: { tagName: string; clusters: Array<{ fragmentIds: readonly string[]; sampleTexts: readonly string[] }> }): Promise<string[]> {
-      return clusters.map((_, i) => `cluster-${i}`);
-    },
-  };
+  const clusterNamer = buildClusterNamer(providers.llm);
   return {
     tagMerge: async () => {
       await runTagMerge({
@@ -162,11 +192,29 @@ export function buildServicesLayer(repos: DaemonRepoLayer, providers: DaemonProv
     steps: consolidationSteps,
   };
 
+  const reports = createReportService({
+    handle: providers.handle,
+    llm: buildReportLlm(providers.llm, providers.llmModel),
+  });
+
+  const reportHandler =
+    (period: ReportPeriod): JobHandler<unknown> =>
+    async (payload, _deps, _row) => {
+      const key =
+        payload && typeof payload === "object" && "scheduledFor" in payload &&
+        typeof (payload as { scheduledFor: unknown }).scheduledFor === "string"
+          ? (payload as { scheduledFor: string }).scheduledFor
+          : new Date().toISOString().slice(0, 10);
+      await reports.getOrCreateReport({ period, key });
+    };
+
   const handlers: Record<string, JobHandler<unknown>> = {
     "conflict-detect": (payload, _deps, row) =>
       conflictDetectHandler(payload, conflictDeps, row),
     dailyConsolidation: (payload, _deps, row) =>
       dailyConsolidationHandler(payload, consolidationDeps, row),
+    dailyReport: reportHandler("daily"),
+    weeklyReport: reportHandler("weekly"),
   };
 
   const worker = new InProcessJobWorker<unknown>({
@@ -188,14 +236,10 @@ export function buildServicesLayer(repos: DaemonRepoLayer, providers: DaemonProv
     llm: providers.llm,
     embeddingProvider: providers.embeddingProvider,
   });
-  const reports = createReportService({
-    handle: providers.handle,
-    llm: buildReportLlm(providers.llm, providers.llmModel),
-  });
   return {
     scheduler,
     worker,
-    knownJobTypes: ["trust-recompute", "conflict-detect", ...CONSOLIDATION_JOB_TYPES, ...REPORT_JOB_TYPES],
+    knownJobTypes: ["conflict-detect", ...CONSOLIDATION_JOB_TYPES, ...REPORT_JOB_TYPES],
     state,
     ingest,
     retrieve,
