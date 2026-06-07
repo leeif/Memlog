@@ -4,7 +4,7 @@ import { join } from "node:path";
 import BetterSqlite3 from "better-sqlite3";
 import * as sqliteVec from "sqlite-vec";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FakeEmbeddingProvider } from "@memlog/embedding";
+import { FakeEmbeddingProvider } from "@memlog/embedding/test-fixtures";
 import {
   StructuredLLMClient,
   type StructuredLLMProvider,
@@ -13,6 +13,7 @@ import {
   AccessLogRepo,
   ActivityRepo,
   FragmentRepo,
+  PendingConflictBufferRepo,
   TagEdgeRepo,
   TagRepo,
   openMemoryDb,
@@ -113,6 +114,7 @@ describe.skipIf(!HAS_VEC)("retrieve end-to-end (P1V210)", () => {
           embeddingProvider,
           repos: { fragmentRepo, tagRepo, tagEdgeRepo, activityRepo, embeddingIndex: handle.embeddingIndex },
           jobQueue: queue,
+          pendingConflictBuffer: new PendingConflictBufferRepo(handle.db),
           now: () => new Date("2026-05-26T12:00:00Z"),
         },
       });

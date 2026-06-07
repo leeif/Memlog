@@ -1,6 +1,5 @@
 
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { loadAuth } from "@memlog/core/auth.js";
 
 export interface ProviderAuthRef {
   type: "env" | "stored" | "none";
@@ -157,23 +156,10 @@ export async function hasCredential(
 
 async function checkStoredCredential(appDir: string, providerName: string): Promise<boolean> {
   try {
-    const raw = await readFile(join(appDir, "auth.json"), "utf8");
-    const parsed: unknown = JSON.parse(raw);
-    const entries: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
-    for (const entry of entries) {
-      if (
-        entry &&
-        typeof entry === "object" &&
-        (entry as { provider?: unknown }).provider === providerName &&
-        typeof (entry as { accessToken?: unknown }).accessToken === "string" &&
-        ((entry as { accessToken: string }).accessToken).length > 0
-      ) {
-        return true;
-      }
-    }
-    return false;
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") return false;
+    const stored = await loadAuth(appDir);
+    if (!stored) return false;
+    return stored.provider === providerName && stored.accessToken.length > 0;
+  } catch {
     return false;
   }
 }

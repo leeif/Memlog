@@ -9,7 +9,7 @@ export {
 } from "./fs-util.js";
 export { openMemoryDb } from "./db.js";
 export type { OpenMemoryDbOptions, MemoryDbHandle } from "./db.js";
-export { MAX_EMBEDDING_DIM, initSchema } from "./schema.js";
+export { MAX_EMBEDDING_DIM, SCHEMA_VERSION, initSchema } from "./schema.js";
 export type { InitSchemaOptions } from "./schema.js";
 export {
   DEFAULT_LOCAL_MODEL,
@@ -38,3 +38,6 @@ export { ActivityRepo } from "./repos/activity-repo.js";
 export { AccessLogRepo } from "./repos/access-log-repo.js";
 export { JobRepo } from "./repos/job-repo.js";
 export type { JobRow, JobStatus } from "./repos/job-repo.js";
+export { ReportRepo } from "./repos/report-repo.js";
+export { PendingConflictBufferRepo } from "./repos/pending-conflict-buffer-repo.js";
+export type { ReportRow, ReportPeriod, InsertReportArgs } from "./repos/report-repo.js";

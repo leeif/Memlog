@@ -30,17 +30,17 @@ describe("openMemoryDb", () => {
     }
   });
 
-  it("creates _schema row on first open, no duplicate on reopen", () => {
+  it("creates _schema rows on first open (one per applied version), no duplicates on reopen", () => {
     const appDir = join(tmpRoot, "app");
     const h1 = openMemoryDb({ appDir });
-    const c1 = (h1.db.prepare("SELECT COUNT(*) AS c FROM _schema").get() as { c: number }).c;
+    const v1 = (h1.db.prepare("SELECT version FROM _schema ORDER BY version").all()) as Array<{ version: number }>;
     h1.close();
-    expect(c1).toBe(1);
+    expect(v1.map((r) => r.version)).toEqual([1, 2]);
 
     const h2 = openMemoryDb({ appDir });
     try {
-      const c2 = (h2.db.prepare("SELECT COUNT(*) AS c FROM _schema").get() as { c: number }).c;
-      expect(c2).toBe(1);
+      const v2 = (h2.db.prepare("SELECT version FROM _schema ORDER BY version").all()) as Array<{ version: number }>;
+      expect(v2.map((r) => r.version)).toEqual([1, 2]);
     } finally {
       h2.close();
     }

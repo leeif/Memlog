@@ -33,6 +33,7 @@ function makeFragment(overrides: Partial<Fragment> = {}): Fragment {
     },
     raw_tags: ["topic:auth"],
     accessed_count: 0,
+    last_accessed_at: null,
     created_at: ISO,
     ...overrides,
   };
@@ -123,6 +124,21 @@ describe("FragmentRepo (P0V28)", () => {
     repo.incrementAccessCount(id);
     repo.incrementAccessCount(id);
     expect(repo.getById(id)!.accessed_count).toBe(2);
+  });
+
+  it("AC-6.9: incrementAccessCount also writes fragments.last_accessed_at", () => {
+    const id = ulid("01HZX5E2AAAAAAAAAAAAAAAAAA");
+    repo.insert(makeFragment({ id }));
+    const before = handle.db
+      .prepare("SELECT last_accessed_at FROM fragments WHERE id = ?")
+      .get(id) as { last_accessed_at: string | null };
+    expect(before.last_accessed_at).toBeNull();
+    repo.incrementAccessCount(id);
+    const after = handle.db
+      .prepare("SELECT last_accessed_at FROM fragments WHERE id = ?")
+      .get(id) as { last_accessed_at: string | null };
+    expect(after.last_accessed_at).not.toBeNull();
+    expect(typeof after.last_accessed_at).toBe("string");
   });
 
   it("listByTimeRange orders ASC and filters status", () => {

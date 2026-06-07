@@ -13,17 +13,14 @@ function makeCtx(): DaemonContext {
       getGraph: () => ({ nodes: [], edges: [] }),
     },
     reports: { async getOrCreateReport() { return { markdown: "", generated_at: "", model: "" }; } },
-    jobs: {
-      knownTypes: ["runTagMerge", "dailyReport"],
-      runJob: () => ({ jobId: ++id }),
-    },
-    lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1 }),
+    jobs: { knownTypes: ["runTagMerge", "dailyReport"], runJob: () => ({ jobId: ++id }), listInflight: () => ({ jobs: [] }), getJob: () => null },
+    lifecycle: () => ({ scheduler: "running", worker: "running", dbVersion: 1, startedAt: "2026-05-29T00:00:00.000Z", uptimeMs: 0 }),
   };
 }
 
 describe("P3V21 — /v2/jobs/:type/run", () => {
   it("AC-P3V21.9: known type → 200 with jobId; unknown → 400", async () => {
-    const server = createDaemonServer({ daemonContext: makeCtx() });
+    const server = await createDaemonServer({ daemonContext: makeCtx() });
     const ok = await server.inject({ method: "POST", url: "/v2/jobs/runTagMerge/run" });
     expect(ok.statusCode).toBe(200);
     expect(ok.json()).toEqual({ jobId: 1 });

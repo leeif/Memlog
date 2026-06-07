@@ -34,7 +34,7 @@ export const opencodeAdapter: HookAdapter = {
     const writeText = options.writeText ?? defaultWriteText;
 
     const pluginBefore = await readTextIfExists(paths.pluginFile);
-    const pluginAfter = await renderPluginFile(options.cliBinPath);
+    const pluginAfter = await renderPluginFile();
     let changed = false;
 
     if (pluginBefore !== pluginAfter) {
@@ -104,10 +104,9 @@ function opencodeConfigPath(configDir: string): string {
   return opencodePaths(configDir).opencodeJson;
 }
 
-async function renderPluginFile(cliBinPath?: string): Promise<string> {
-  const runner = cliBinPath ? `node ${JSON.stringify(cliBinPath)}` : "memlog";
+async function renderPluginFile(): Promise<string> {
   const template = await readPluginTemplate();
-  return template.replace("{{RUNNER}}", runner);
+  return template;
 }
 
 async function readPluginTemplate(): Promise<string> {

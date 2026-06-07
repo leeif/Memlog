@@ -5,7 +5,7 @@ import type { EmbeddingConfig } from "@memlog/storage";
 import { DEFAULT_PRIVILEGED_API_HOST } from "./security.js";
 import { registerRoutes } from "./routes/index.js";
 import type { DaemonContext } from "./routes/types.js";
-import { buildDaemonContext, type DaemonHandles } from "./context.js";
+import { buildDaemonContext, type DaemonHandles } from "./context/index.js";
 
 export interface CreateDaemonServerOptions {
   appDir?: string;
@@ -13,9 +13,7 @@ export interface CreateDaemonServerOptions {
   logger?: Logger;
   host?: string;
   port?: number;
-  /** Inject a daemon context (used by tests). If absent and `appDir` is provided, a production context is built. */
   daemonContext?: DaemonContext;
-  /** Embedding configuration forwarded to `openMemoryDb`. Defaults to disabled (keyword-only) unless callers opt in. */
   embedding?: EmbeddingConfig;
 }
 
@@ -23,27 +21,29 @@ export interface DaemonServer extends FastifyInstance {
   handles?: DaemonHandles;
 }
 
-export function createDaemonServer(options: CreateDaemonServerOptions = {}): DaemonServer {
+export async function createDaemonServer(options: CreateDaemonServerOptions = {}): Promise<DaemonServer> {
   const server: DaemonServer = Fastify({ logger: false });
   const log = options.logger;
 
   if (log) {
     server.addHook("onRequest", async (req) => {
-      log.debug(`-> ${req.method} ${req.url}`);
+      log.info(`-> ${req.method} ${req.url}`);
     });
     server.addHook("onResponse", async (req, reply) => {
-      log.debug(`<- ${req.method} ${req.url} ${reply.statusCode} ${reply.elapsedTime.toFixed(1)}ms`);
+      log.info(`<- ${req.method} ${req.url} ${reply.statusCode} ${reply.elapsedTime.toFixed(1)}ms`);
     });
     server.addHook("onError", async (req, _reply, err) => {
-      log.error(`!! ${req.method} ${req.url}`, err);
+      log.info(`!! ${req.method} ${req.url}`, err);
     });
   }
 
-  server.get("/healthz", async () => ({ ok: true }));
-
   let ctx: DaemonContext | undefined = options.daemonContext;
   if (!ctx && options.appDir) {
-    const built = buildDaemonContext({ appDir: options.appDir, ...(options.embedding ? { embedding: options.embedding } : {}) });
+    const built = await buildDaemonContext({
+      appDir: options.appDir,
+      ...(options.logger ? { logger: options.logger } : {}),
+      ...(options.embedding ? { embedding: options.embedding } : {}),
+    });
     ctx = built.context;
     server.handles = built;
   }
@@ -63,7 +63,7 @@ export function createDaemonServer(options: CreateDaemonServerOptions = {}): Dae
 export async function startDaemonServer(options: CreateDaemonServerOptions = {}): Promise<FastifyInstance> {
   const host = options.host ?? DEFAULT_PRIVILEGED_API_HOST;
   const port = options.port ?? 39397;
-  const server = createDaemonServer(options);
+  const server = await createDaemonServer(options);
   await server.listen({ host, port });
   return server;
 }

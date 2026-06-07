@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { Logger } from "@memlog/core/logger.js";
+
 import { LLMStageError, StructuredLLMClient, type LLMUsage, type StructuredLLMProvider } from "../client.js";
 import { GitHubCopilotTokenManager, mapCopilotHttpError } from "../copilot/token.js";
 import type { RetryPolicy } from "../retry.js";
@@ -33,7 +35,7 @@ export interface GitHubCopilotStructuredLLMClientOptions {
   retry?: Partial<RetryPolicy>;
   fetch?: typeof fetch;
   now?: () => Date;
-  logger?: { warn(message: string, metadata?: Record<string, unknown>): void };
+  logger?: Logger;
 }
 
 export function createGitHubCopilotStructuredLLMClient(options: GitHubCopilotStructuredLLMClientOptions): StructuredLLMClient {
@@ -75,7 +77,7 @@ class GitHubCopilotProvider implements StructuredLLMProvider {
       : timeoutController.signal;
 
     const startedAt = Date.now();
-    logger?.warn("copilot_request_start", { stage: request.stage, model: this.options.model, url, promptChars: request.prompt.length });
+    logger?.debug("copilot_request_start", { stage: request.stage, model: this.options.model, url, promptChars: request.prompt.length });
 
     let response: Response;
     try {
@@ -104,7 +106,7 @@ class GitHubCopilotProvider implements StructuredLLMProvider {
       clearTimeout(timeoutHandle);
     }
 
-    logger?.warn("copilot_response", { stage: request.stage, status: response.status, elapsedMs: Date.now() - startedAt });
+    logger?.debug("copilot_response", { stage: request.stage, status: response.status, elapsedMs: Date.now() - startedAt });
 
     if (!response.ok) {
       const bodyText = await response.text().catch(() => "");

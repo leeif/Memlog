@@ -2,7 +2,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMBEDDING_DIM, FakeEmbeddingProvider } from "@memlog/embedding";
+import { EMBEDDING_DIM } from "@memlog/embedding";
+import { FakeEmbeddingProvider } from "@memlog/embedding/test-fixtures";
 import {
   FragmentRepo,
   JobRepo,
@@ -64,6 +65,7 @@ function mk(overrides: Partial<Fragment> = {}): Fragment {
     provenance: { source_type: "conversation", session_id: "s", turn_id: 0, speaker: "user" },
     raw_tags: [],
     accessed_count: 0,
+    last_accessed_at: null,
     created_at: new Date().toISOString(),
     ...overrides,
   };
@@ -178,5 +180,21 @@ describe("conflictDetectHandler (P2V26)", () => {
     await conflictDetectHandler({ fragmentId: inc.id }, deps(judge), {} as any);
     const calls = (judge.judgeRelation as any).mock.calls.map((c: any) => c[0].old.id);
     expect(calls).not.toContain(oldFrag.id);
+  });
+
+  it("AC-6.6: handler accepts batched {fragmentIds: string[]} and loops per-fragment", async () => {
+    const { inc: inc1, judge } = setup("supplement");
+    const cand2 = mk({ content: "duplicate of 1", embedding: new Float32Array(EMBEDDING_DIM).fill(1) });
+    fragmentRepo.insert(cand2);
+    const tagIds = tagRepo.tagsForFragment(inc1.id);
+    tagRepo.linkFragment({ fragmentId: cand2.id, canonicalTagId: tagIds[0] });
+    await conflictDetectHandler({ fragmentIds: [inc1.id, cand2.id] }, deps(judge), {} as any);
+    expect(judge.judgeRelation).toHaveBeenCalled();
+  });
+
+  it("AC-6.6: batched handler skips missing fragments without throwing", async () => {
+    const { inc, judge } = setup("supplement");
+    await conflictDetectHandler({ fragmentIds: ["MISSING-1", inc.id, "MISSING-2"] }, deps(judge), {} as any);
+    expect(judge.judgeRelation).toHaveBeenCalled();
   });
 });

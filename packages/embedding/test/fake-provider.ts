@@ -1,4 +1,4 @@
-import { EMBEDDING_DIM, type EmbeddingProvider } from "./types.js";
+import { EMBEDDING_DIM, type EmbeddingProvider } from "../src/types.js";
 
 // FNV-1a 32-bit; deterministic, non-cryptographic.
 function fnv1a32(input: string, seed: number): number {

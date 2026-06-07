@@ -8,7 +8,7 @@ describe("daemon lifecycle", () => {
   it("healthz reports running, then stopped after close", async () => {
     const appDir = mkdtempSync(join(tmpdir(), "memlog-lifecycle-"));
     try {
-      const server = createDaemonServer({ appDir, embedding: { enable: false } });
+      const server = await createDaemonServer({ appDir, embedding: { enable: false } });
       const start = await server.inject({ method: "GET", url: "/v2/healthz" });
       expect(start.statusCode).toBe(200);
       expect(start.json()).toMatchObject({ ok: true, scheduler: "running", worker: "running" });

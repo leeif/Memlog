@@ -6,6 +6,7 @@ import type {
 } from "@memlog/core/domain/index.js";
 import { canonicalizeTags } from "./canonicalize.js";
 import { chunkFile, type CodeLang, type FileType } from "./chunk-file.js";
+import { bufferFragmentForConflictDetect, flushConflictBufferIfFull } from "./conflict-detect-router.js";
 import { updateCoOccurrenceOnInsert } from "./co-occurrence.js";
 import { extractOccurredAt } from "./occurred-at.js";
 import { extractTagsFromText } from "./tag-extractor.js";
@@ -70,6 +71,7 @@ export async function ingestFile(args: IngestFileArgs): Promise<IngestedFragment
       provenance,
       raw_tags: rawTags,
       accessed_count: 0,
+    last_accessed_at: null,
       created_at: observedAt,
     };
 
@@ -89,10 +91,11 @@ export async function ingestFile(args: IngestFileArgs): Promise<IngestedFragment
       if (embeddingEnabled) {
         deps.repos.embeddingIndex.upsert(fragmentId, vector);
       }
+      // pending_conflict_check write inside the ingest tx (Task 6 architectural constraint).
+      bufferFragmentForConflictDetect(deps, fragmentId);
     })();
 
-    deps.jobQueue.enqueue({ kind: "trust-recompute", fragmentId });
-    deps.jobQueue.enqueue({ kind: "conflict-detect", fragmentId });
+    flushConflictBufferIfFull(deps);
 
     refs.push({ fragmentId, canonicalTagIds: canon.canonicalTagIds });
   }

@@ -26,3 +26,14 @@ export type {
 
 export { runColdMark } from "./cold-mark.js";
 export type { ColdMarkArgs, ColdMarkResult } from "./cold-mark.js";
+
+export {
+  CONSOLIDATION_STEP_NAMES,
+  dailyConsolidationHandler,
+} from "./daily-consolidation.js";
+export type {
+  ConsolidationStepName,
+  DailyConsolidationDeps,
+  DailyConsolidationHandler,
+  DailyConsolidationPayload,
+} from "./daily-consolidation.js";

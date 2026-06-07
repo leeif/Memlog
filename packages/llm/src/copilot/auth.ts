@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { loadAuth } from "@memlog/core/auth.js";
 import { z } from "zod";
 
 const CopilotAuthSchema = z.object({
@@ -13,6 +12,9 @@ export interface GitHubCopilotAuth {
 }
 
 export async function loadGitHubCopilotAuth(appDir: string): Promise<GitHubCopilotAuth> {
-  const auth = JSON.parse(await readFile(join(appDir, "auth.json"), "utf8")) as unknown;
-  return CopilotAuthSchema.parse(auth);
+  const stored = await loadAuth(appDir);
+  if (!stored) {
+    throw new Error("auth file not found");
+  }
+  return CopilotAuthSchema.parse(stored);
 }

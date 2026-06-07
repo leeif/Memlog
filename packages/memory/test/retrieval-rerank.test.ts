@@ -55,6 +55,7 @@ function makeFragment(overrides: Partial<Fragment> = {}): Fragment {
     provenance: { source_type: "conversation", session_id: "s", turn_id: 1, speaker: "user" },
     raw_tags: [],
     accessed_count: 0,
+    last_accessed_at: null,
     created_at: "2026-05-01T00:00:00Z",
     ...overrides,
   };
@@ -92,7 +93,7 @@ describe("rerank (P1V29)", () => {
       vector: 0.5,
       seedOverlap: 0.25,
       expandedOverlap: 0.1,
-      trust: 0.1,
+      weight: 0.1,
       recency: 0.05,
     });
   });

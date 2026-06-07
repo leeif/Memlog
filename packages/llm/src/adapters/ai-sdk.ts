@@ -1,6 +1,8 @@
 import { generateText, Output } from "ai";
 import { z } from "zod";
 
+import type { Logger } from "@memlog/core/logger.js";
+
 import { LLMStageError, StructuredLLMClient, type LLMUsage, type StructuredLLMProvider } from "../client.js";
 import type { RetryPolicy } from "../retry.js";
 
@@ -8,7 +10,7 @@ export interface AiSdkStructuredLLMClientOptions {
   model: string;
   retry?: Partial<RetryPolicy>;
   timeoutMs?: number;
-  logger?: { warn(message: string, metadata?: Record<string, unknown>): void };
+  logger?: Logger;
 }
 
 export function createAiSdkStructuredLLMClient(options: AiSdkStructuredLLMClientOptions): StructuredLLMClient {

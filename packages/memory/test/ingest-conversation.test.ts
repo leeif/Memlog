@@ -4,7 +4,7 @@ import { join } from "node:path";
 import BetterSqlite3 from "better-sqlite3";
 import * as sqliteVec from "sqlite-vec";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FakeEmbeddingProvider } from "@memlog/embedding";
+import { FakeEmbeddingProvider } from "@memlog/embedding/test-fixtures";
 import {
   StructuredLLMClient,
   type StructuredLLMProvider,
@@ -12,6 +12,7 @@ import {
 import {
   ActivityRepo,
   FragmentRepo,
+  PendingConflictBufferRepo,
   TagEdgeRepo,
   TagRepo,
   openMemoryDb,
@@ -105,6 +106,7 @@ describe.skipIf(!HAS_VEC)("ingestConversationTurn (P1V26)", () => {
           embeddingIndex: handle.embeddingIndex,
         },
         jobQueue: queue,
+        pendingConflictBuffer: new PendingConflictBufferRepo(handle.db),
         now: () => new Date("2026-05-26T12:00:00Z"),
       },
     });
@@ -118,8 +120,7 @@ describe.skipIf(!HAS_VEC)("ingestConversationTurn (P1V26)", () => {
     expect(stored?.source_type).toBe("conversation");
     expect(stored?.trust).toBeGreaterThan(0.8);
 
-    expect(queue.jobs.filter((j) => j.kind === "trust-recompute")).toHaveLength(1);
-    expect(queue.jobs.filter((j) => j.kind === "conflict-detect")).toHaveLength(1);
+    expect(queue.jobs.filter((j) => j.kind === "conflict-detect")).toHaveLength(0);
   });
 
   it("AC-P1V26.6: multiple fragments from a long turn each ingest independently", async () => {
@@ -166,11 +167,12 @@ describe.skipIf(!HAS_VEC)("ingestConversationTurn (P1V26)", () => {
           embeddingIndex: handle.embeddingIndex,
         },
         jobQueue: queue,
+        pendingConflictBuffer: new PendingConflictBufferRepo(handle.db),
         now: () => new Date("2026-05-26T12:00:00Z"),
       },
     });
 
     expect(refs).toHaveLength(2);
-    expect(queue.jobs).toHaveLength(4);
+    expect(queue.jobs).toHaveLength(0);
   });
 });

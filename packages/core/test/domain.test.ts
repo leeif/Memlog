@@ -71,6 +71,7 @@ describe("Fragment", () => {
     },
     raw_tags: ["tag1"],
     accessed_count: 0,
+    last_accessed_at: null,
     created_at: ISO,
   };
   it("parses a full fragment", () => {

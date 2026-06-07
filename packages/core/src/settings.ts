@@ -7,10 +7,20 @@ export const LOG_LEVELS = ["debug", "info", "warn", "error"] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
 export const DEFAULT_LOG_LEVEL: LogLevel = "debug";
 
+export const LlmSettingsSchema = z
+  .object({
+    provider: z.string(),
+    model: z.string(),
+    baseUrl: z.string().optional(),
+  })
+  .loose();
+
+export type LlmSettings = z.infer<typeof LlmSettingsSchema>;
+
 export const EmbeddingSettingsSchema = z
   .object({
-    enable: z.boolean().optional(),
-    provider: z.enum(["local", "openai"]),
+    enable: z.boolean(),
+    provider: z.string(),
     model: z.string().optional(),
     apiKey: z.string().optional(),
     baseUrl: z.string().optional(),
@@ -21,10 +31,7 @@ export type EmbeddingSettings = z.infer<typeof EmbeddingSettingsSchema>;
 
 export const SettingsSchema = z
   .object({
-    model: z
-      .string()
-      .regex(/^[^/]+\/[^/].*$/, "model must be in the form '<providerId>/<modelId>'")
-      .optional(),
+    llm: LlmSettingsSchema.optional(),
     logLevel: z.enum(LOG_LEVELS).optional(),
     embedding: EmbeddingSettingsSchema.optional(),
   })
@@ -46,7 +53,10 @@ export async function loadSettings(appDir: string): Promise<Settings> {
   }
 
   const json: unknown = JSON.parse(raw);
-  const result = SettingsSchema.safeParse(json);
+  const migrated = migrateSettings(
+    (json && typeof json === "object" ? (json as Record<string, unknown>) : {}),
+  ).settings;
+  const result = SettingsSchema.safeParse(migrated);
   if (!result.success) {
     const details = result.error.issues
       .map((i) => `${i.path.join(".") || "value"}: ${i.message}`)
@@ -96,4 +106,33 @@ export function parseModelString(value: string): ParsedModelString {
     );
   }
   return { providerId, modelId };
+}
+
+export interface MigrateSettingsResult {
+  settings: Settings;
+  migrated: boolean;
+}
+
+export function migrateSettings(
+  input: Settings | Record<string, unknown>,
+): MigrateSettingsResult {
+  let migrated = false;
+  const out: Record<string, unknown> = { ...(input as Record<string, unknown>) };
+
+  if (typeof out.model === "string" && !out.llm) {
+    const { providerId, modelId } = parseModelString(out.model);
+    out.llm = { provider: providerId, model: modelId };
+    delete out.model;
+    migrated = true;
+  } else if (typeof out.model === "string" && out.llm) {
+    delete out.model;
+    migrated = true;
+  }
+
+  if (!out.embedding) {
+    out.embedding = { enable: false, provider: "local" };
+    migrated = true;
+  }
+
+  return { settings: out as Settings, migrated };
 }

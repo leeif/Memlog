@@ -7,12 +7,14 @@ import type { Fragment, FragmentId } from "@memlog/core";
 import type { EmbeddingProvider } from "@memlog/embedding";
 import type BetterSqlite3 from "better-sqlite3";
 import type { JobHandler } from "./worker.js";
+import { cosineSim } from "../math/cosine.js";
 
 export const ConflictVerdictSchema = z.enum([
   "supersede",
   "conflict",
   "supplement",
   "duplicate",
+  "independent",
 ]);
 export type ConflictVerdict = z.infer<typeof ConflictVerdictSchema>;
 
@@ -40,29 +42,28 @@ export interface ConflictDetectDeps {
   }) => void;
 }
 
-interface ConflictDetectPayload {
+interface ConflictDetectSinglePayload {
   readonly fragmentId: string;
 }
 
-function cosineSim(a: Float32Array, b: Float32Array): number {
-  const n = Math.min(a.length, b.length);
-  let dot = 0;
-  let na = 0;
-  let nb = 0;
-  for (let i = 0; i < n; i++) {
-    dot += a[i] * b[i];
-    na += a[i] * a[i];
-    nb += b[i] * b[i];
-  }
-  const denom = Math.sqrt(na) * Math.sqrt(nb);
-  return denom === 0 ? 0 : dot / denom;
+interface ConflictDetectBatchPayload {
+  readonly fragmentIds: readonly string[];
 }
+
+type ConflictDetectPayload = ConflictDetectSinglePayload | ConflictDetectBatchPayload;
 
 export const conflictDetectHandler: JobHandler<ConflictDetectDeps> = async (
   payload,
   deps,
 ) => {
-  const { fragmentId } = payload as ConflictDetectPayload;
+  const p = payload as ConflictDetectPayload;
+  const ids: readonly string[] = "fragmentIds" in p ? p.fragmentIds : [p.fragmentId];
+  for (const fragmentId of ids) {
+    await processFragment(fragmentId, deps);
+  }
+};
+
+async function processFragment(fragmentId: string, deps: ConflictDetectDeps): Promise<void> {
   const incoming = deps.fragmentRepo.getById(fragmentId);
   if (!incoming) {
     deps.onLog?.({
@@ -82,7 +83,6 @@ export const conflictDetectHandler: JobHandler<ConflictDetectDeps> = async (
   const tagIds = deps.tagRepo.tagsForFragment(fragmentId);
   if (tagIds.length === 0) return;
 
-  // Find candidates sharing any tag, active, occurred_at in window, sorted occurred_at DESC.
   const placeholders = tagIds.map(() => "?").join(",");
   const sql = `
     SELECT DISTINCT f.id FROM fragments f
@@ -117,7 +117,7 @@ export const conflictDetectHandler: JobHandler<ConflictDetectDeps> = async (
       applyVerdict(deps, cand, incoming, verdict);
     })();
   }
-};
+}
 
 function applyVerdict(
   deps: ConflictDetectDeps,
@@ -155,6 +155,9 @@ function applyVerdict(
       deps.fragmentRepo.incrementAccessCount(oldFrag.id as FragmentId);
       return;
     case "supplement":
+      return;
+    case "independent":
+      // Fragments are semantically unrelated despite cosine overlap; no state change.
       return;
   }
 }

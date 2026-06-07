@@ -2,7 +2,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FakeEmbeddingProvider, EMBEDDING_DIM } from "@memlog/embedding";
+import { EMBEDDING_DIM } from "@memlog/embedding";
+import { FakeEmbeddingProvider } from "@memlog/embedding/test-fixtures";
 import {
   FragmentRepo,
   TagRepo,
@@ -68,6 +69,7 @@ async function insertFragment(content: string, vec: Float32Array): Promise<strin
     },
     raw_tags: [],
     accessed_count: 0,
+    last_accessed_at: null,
     created_at: new Date().toISOString(),
   });
   return id;

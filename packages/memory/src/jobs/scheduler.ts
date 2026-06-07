@@ -1,5 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
-import type { JobRepo } from "@memlog/storage";
+import type BetterSqlite3 from "better-sqlite3";
+import type { JobRepo, PendingConflictBufferRepo } from "@memlog/storage";
 
 export type SchedulerTimer = ReturnType<typeof setTimeout>;
 
@@ -19,20 +20,17 @@ export interface SchedulerIntervals {
 }
 
 export interface SchedulerArgs {
+  readonly db: BetterSqlite3.Database;
   readonly jobRepo: JobRepo;
+  readonly bufferRepo: PendingConflictBufferRepo;
   readonly now: () => Date;
   readonly intervals?: SchedulerIntervals;
   readonly setTimeoutFn?: (cb: () => void, ms: number) => SchedulerTimer;
   readonly clearTimeoutFn?: (handle: SchedulerTimer) => void;
 }
 
-export const CONSOLIDATION_JOB_TYPES = [
-  "runTagMerge",
-  "runTagSplit",
-  "runNpmiRecompute",
-  "runEdgePruneAndDecay",
-  "runColdMark",
-] as const;
+// AC-6.2: single orchestrator job; legacy per-step types removed.
+export const CONSOLIDATION_JOB_TYPES = ["dailyConsolidation"] as const;
 
 export const REPORT_JOB_TYPES = ["dailyReport", "weeklyReport"] as const;
 
@@ -48,6 +46,9 @@ export class Scheduler {
   private readonly clearTimeoutFn: (h: SchedulerTimer) => void;
   private timer: SchedulerTimer | null = null;
   private running = false;
+  // AC-6.8: hour-gate the buffer flush so it fires at most once per local hour,
+  // even when tickIntervalMs is sub-hour (default 60s).
+  private lastFlushHourKey: string | null = null;
 
   constructor(args: SchedulerArgs) {
     this.args = args;
@@ -97,6 +98,28 @@ export class Scheduler {
     ) {
       this.enqueueIfMissing("weeklyReport", dateKey, zNow);
     }
+    this.flushPendingConflictBuffer(zNow);
+  }
+
+  private flushPendingConflictBuffer(z: Temporal.ZonedDateTime): void {
+    const hourKey = `${z.toPlainDate().toString()}T${String(z.hour).padStart(2, "0")}${z.offset}`;
+    if (this.lastFlushHourKey === hourKey) return;
+    // Atomic drain+enqueue: one SQLite tx wraps the buffer delete and the job
+    // insert, so an enqueue failure rolls back the drain (no lost ids). We set
+    // `lastFlushHourKey` only after a SUCCESSFUL non-empty flush so that an
+    // empty first tick of the hour does not suppress later same-hour arrivals.
+    const tx = this.args.db.transaction(() => {
+      const ids = this.args.bufferRepo.drainAll();
+      if (ids.length === 0) return 0;
+      this.args.jobRepo.enqueue({
+        type: "conflict-detect",
+        payload: { fragmentIds: ids },
+        scheduledAt: z.toInstant().toString(),
+      });
+      return ids.length;
+    });
+    const flushed = tx();
+    if (flushed > 0) this.lastFlushHourKey = hourKey;
   }
 
   private enqueueIfMissing(

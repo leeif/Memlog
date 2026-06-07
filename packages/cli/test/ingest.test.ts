@@ -100,4 +100,91 @@ describe("P3V22 — memo ingest", () => {
     expect(io.err()).toContain("HTTP 500");
     rmSync(appDir, { recursive: true, force: true });
   });
+
+  it("prints friendly output with resolved tag names and blank-line separators", async () => {
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-cli-"));
+    const io = makeIO();
+    const calls: string[] = [];
+    const tagNames: Record<string, string> = { "1": "backend", "2": "testing" };
+    const f: typeof fetch = async (input, init) => {
+      const url = typeof input === "string" ? input : (input as URL).toString();
+      calls.push(url);
+      if (init?.method === "POST") {
+        return new Response(
+          JSON.stringify({
+            fragments: [
+              { id: "frag-a", contentSummary: "first note", tagIds: [1, 2] },
+              { id: "frag-b", contentSummary: "second note", tagIds: [1] },
+            ],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      const id = url.split("/").pop()!;
+      return new Response(
+        JSON.stringify({
+          tag: {
+            id: Number(id),
+            name: tagNames[id] ?? `tag-${id}`,
+            namespace: "default",
+            status: "active",
+            fragment_count: 1,
+            last_seen_at: null,
+            created_at: "2026-05-29T00:00:00Z",
+          },
+          edges: [],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    };
+    const stdin = Readable.from(["hello"]);
+    const code = await main(["ingest", "--source", "manual", "--stdin", "--app-dir", appDir], {
+      env: { MEMLOG_APP_DIR: appDir },
+      stdin,
+      stdout: io.stdout,
+      stderr: io.stderr,
+      fetch: f,
+      daemonUrl: "http://test",
+    });
+    expect(code).toBe(0);
+    expect(io.out()).toBe(
+      "FragmentID: frag-a\nContent: first note\nTags: backend, testing\n" +
+        "\n" +
+        "FragmentID: frag-b\nContent: second note\nTags: backend\n",
+    );
+    expect(calls).toContain("http://test/v2/tags/1");
+    expect(calls).toContain("http://test/v2/tags/2");
+    rmSync(appDir, { recursive: true, force: true });
+  });
+
+  it("falls back to tag ids when tag lookup fails", async () => {
+    const appDir = mkdtempSync(join(tmpdir(), "memlog-cli-"));
+    const io = makeIO();
+    const f: typeof fetch = async (input, init) => {
+      if (init?.method === "POST") {
+        return new Response(
+          JSON.stringify({
+            fragments: [{ id: "frag-x", contentSummary: "note", tagIds: [7] }],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify({ error: { code: "NOT_FOUND" } }), {
+        status: 404,
+        headers: { "content-type": "application/json" },
+      });
+    };
+    const stdin = Readable.from(["hello"]);
+    const code = await main(["ingest", "--source", "manual", "--stdin", "--app-dir", appDir], {
+      env: { MEMLOG_APP_DIR: appDir },
+      stdin,
+      stdout: io.stdout,
+      stderr: io.stderr,
+      fetch: f,
+      daemonUrl: "http://test",
+    });
+    expect(code).toBe(0);
+    expect(io.out()).toBe("FragmentID: frag-x\nContent: note\nTags: 7\n");
+    rmSync(appDir, { recursive: true, force: true });
+  });
 });
